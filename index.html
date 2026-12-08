@@ -64,7 +64,7 @@ header::after{content:"";position:absolute;left:0;right:0;bottom:-12px;height:3p
 <header>
   <div class="wrap">
     <div class="top">
-      <svg class="logo" viewBox="0 0 48 48" aria-hidden="true"><rect x="6" y="4" width="34" height="40" rx="4" fill="#7d1010"/><rect x="9" y="4" width="31" height="40" rx="3" fill="#c42a2a"/><path d="M9 14h31M9 34h31" stroke="#f2b705" stroke-width="2.5"/><circle cx="24.5" cy="24" r="5" fill="none" stroke="#f2b705" stroke-width="2.5"/><path d="M42 10v28" stroke="#f2b705" stroke-width="2" stroke-dasharray="3 3"/></svg>
+      <button type="button" id="logoBtn" aria-label="Settings · सेटिंग"><svg class="logo" viewBox="0 0 48 48" aria-hidden="true"><rect x="6" y="4" width="34" height="40" rx="4" fill="#7d1010"/><rect x="9" y="4" width="31" height="40" rx="3" fill="#c42a2a"/><path d="M9 14h31M9 34h31" stroke="#f2b705" stroke-width="2.5"/><circle cx="24.5" cy="24" r="5" fill="none" stroke="#f2b705" stroke-width="2.5"/><path d="M42 10v28" stroke="#f2b705" stroke-width="2" stroke-dasharray="3 3"/></svg><i class="gearDot" aria-hidden="true"><svg viewBox="0 0 24 24" width="11" height="11"><path fill="#7d1010" d="M19.4 13a7.5 7.5 0 0 0 0-2l2.1-1.6-2-3.5-2.5 1a7.6 7.6 0 0 0-1.7-1l-.4-2.7h-4l-.4 2.7a7.6 7.6 0 0 0-1.7 1l-2.5-1-2 3.5L4.6 11a7.5 7.5 0 0 0 0 2l-2.1 1.6 2 3.5 2.5-1a7.6 7.6 0 0 0 1.7 1l.4 2.7h4l.4-2.7a7.6 7.6 0 0 0 1.7-1l2.5 1 2-3.5zM12 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7z"/></svg></i></button>
       <div id="ttl" style="flex:1"><h1>Daksh Enterprises</h1><p id="bizSub">डिजिटल बही खाता और बिक्री · Khata &amp; billing</p></div>
       <div class="navb"><button id="instBtn" type="button" style="display:none;width:auto!important;border-radius:20px!important;padding:0 12px!important;font-size:14px!important;font-weight:700;background:#f2b705!important;color:#3a1d00!important;border-color:#f2b705!important">⬇ ऐप डाउनलोड</button></div>
       <div id="who"><span id="whoE"></span><button id="gOut">लॉगआउट</button></div>
@@ -139,6 +139,15 @@ body.staff #dash,body.staff .tabs,body.staff #tot,body.staff .bk,body.staff #see
 #staffBox{margin-top:18px;background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:16px;display:grid;gap:10px}
 #staffBox h3{margin:0;font-size:20px}.str{display:flex;align-items:center;gap:10px;border-top:1px solid var(--line);padding-top:10px}.str .who{flex:1;min-width:0}.str small{display:block;color:var(--mute)}
 .bzck{display:flex;gap:8px;flex-wrap:wrap}.bzck label{display:flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:10px;padding:6px 10px;font-weight:600}
+#logoBtn{all:unset;position:relative;flex:none;cursor:pointer;line-height:0;border-radius:12px;-webkit-tap-highlight-color:transparent;transition:transform .12s}
+#logoBtn:active{transform:scale(.92)}#logoBtn:focus-visible{outline:3px solid var(--yel);outline-offset:3px}
+.gearDot{position:absolute;right:-5px;bottom:-4px;width:17px;height:17px;border-radius:50%;background:#f2b705;display:grid;place-items:center;box-shadow:0 1px 3px rgba(0,0,0,.35)}
+#who,#langBtn,.navb #instBtn{display:none!important}
+#dlgSet{width:min(420px,94vw)}.setf{display:grid;gap:10px}.setf h3{margin:0}
+.setg small{display:block;color:var(--mute);margin-bottom:6px}.setl{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.setl button{background:var(--paper);color:var(--ink);border:1px solid var(--line);font-weight:600}.setl button[aria-pressed=true]{background:var(--red);color:#fff;border-color:var(--red)}
+.seti{text-align:left;background:var(--paper);color:var(--ink);border:1px solid var(--line);font-weight:600;padding:12px 14px;border-radius:12px}
+.seti.out{color:var(--redk);border-color:var(--redk)}body.staff .seti.own{display:none}
 #who button{background:rgba(255,255,255,.15);color:#fff;border:1px solid rgba(255,255,255,.35);min-height:34px;padding:0 10px;font-size:13px}
 @media(max-width:600px){#whoE{display:none}}
 </style>
@@ -443,6 +452,14 @@ dialog .big{font-size:26px;font-weight:800}
   <div><small style="color:var(--mute)">किस business की बिलिंग करेगा</small><div class="bzck" id="stB"></div></div>
   <p class="err" id="eSt" style="margin:0"></p>
   <div class="dact"><button type="button" class="cancel" data-close>रद्द</button><button class="ok" id="stSave">स्टाफ बनाएँ</button></div></form></dialog>
+<dialog id="dlgSet"><form method="dialog" class="setf"><h3>⚙️ सेटिंग</h3><p class="hint" id="setWho" style="margin:0"></p>
+  <div class="setg"><small>भाषा</small><div class="setl"><button type="button" data-lang="hi">हिंदी</button><button type="button" data-lang="en">English</button></div></div>
+  <button type="button" class="seti" id="setInst">📲 ऐप इंस्टॉल करें</button>
+  <button type="button" class="seti own" id="setStaff">👥 सेल्समैन / स्टाफ</button>
+  <button type="button" class="seti own" id="setBk">💾 बैकअप / डाउनलोड</button>
+  <button type="button" class="seti" id="setRef">🔄 ऐप रिफ्रेश करें</button>
+  <button type="button" class="seti out" id="setOut">🚪 लॉगआउट</button>
+  <div class="dact"><button class="cancel">बंद करें</button></div></form></dialog>
 <dialog id="dlgX"><form id="fX"><h3>पक्का हटाना है?</h3><p id="xMsg" style="margin:0"></p>
   <label><span>पक्का करने के लिए यह कोड नीचे लिखें:</span><b id="xCode" class="num" style="font-size:24px;letter-spacing:4px;background:#fff3d6;border:1px dashed var(--redk);border-radius:10px;padding:6px 12px;justify-self:start;user-select:none;font-family:ui-monospace,monospace"></b><input id="xTxt" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="कोड लिखें"></label>
   <div class="dact"><button type="button" class="cancel" data-close>नहीं</button><button class="ok" id="xOk" disabled>हाँ, हटाएँ</button></div></form></dialog>
@@ -1061,6 +1078,9 @@ const FULL={
  'किस business की बिलिंग करेगा':['किस business की बिलिंग करेगा','Which business can they bill for'],
  'स्टाफ बनाएँ':['स्टाफ बनाएँ','Create staff'],'अभी कोई स्टाफ नहीं है।':['अभी कोई स्टाफ नहीं है।','No staff yet.'],
  'यूज़र ID या पासवर्ड गलत है':['यूज़र ID या पासवर्ड गलत है','Wrong user ID or password'],
+ '⚙️ सेटिंग':['⚙️ सेटिंग','⚙️ Settings'],'भाषा':['भाषा','Language'],'📲 ऐप इंस्टॉल करें':['📲 ऐप इंस्टॉल करें','📲 Install app'],
+ '👥 सेल्समैन / स्टाफ':['👥 सेल्समैन / स्टाफ','👥 Salesmen / staff'],'💾 बैकअप / डाउनलोड':['💾 बैकअप / डाउनलोड','💾 Backup / download'],
+ '🔄 ऐप रिफ्रेश करें':['🔄 ऐप रिफ्रेश करें','🔄 Refresh app'],'🚪 लॉगआउट':['🚪 लॉगआउट','🚪 Logout'],
  'खाता PDF डाउनलोड':['खाता PDF डाउनलोड','Download khata (PDF)'],
  'बिक्री PDF डाउनलोड':['बिक्री PDF डाउनलोड','Download sales (PDF)'],
  'आइटम PDF डाउनलोड':['आइटम PDF डाउनलोड','Download items (PDF)'],
@@ -1134,6 +1154,23 @@ btn.addEventListener('click',()=>{L=L==='hi'?'en':'hi';try{localStorage.setItem(
 const top=document.querySelector('.top');if(top)top.appendChild(btn);
 apply();
 mo.observe(document.body,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:['placeholder','aria-label','title']});
+}
+</script>
+<script>
+{const $=id=>document.getElementById(id),d=$('dlgSet');
+ const sync=()=>{const L=window.khataLang?khataLang():'hi',on=getComputedStyle($('login')).display==='none';
+   d.querySelectorAll('[data-lang]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.lang===L));
+   $('setWho').textContent=on?($('whoE').textContent||''):'';
+   $('setInst').style.display=$('instBtn').style.display==='none'?'none':'';
+   $('setOut').style.display=on?'':'none';d.querySelectorAll('.own').forEach(b=>b.style.display=on&&!document.body.classList.contains('staff')?'':'none')};
+ $('logoBtn').addEventListener('click',()=>{sync();d.showModal()});
+ d.querySelectorAll('[data-lang]').forEach(b=>b.addEventListener('click',()=>{if(window.khataLang&&khataLang()!==b.dataset.lang)$('langBtn').click();sync()}));
+ $('setInst').addEventListener('click',()=>{d.close();$('instBtn').click()});
+ $('setRef').addEventListener('click',()=>location.reload());
+ $('setOut').addEventListener('click',()=>{d.close();$('gOut').click()});
+ const go=(sel,fn)=>{d.close();fn();setTimeout(()=>{const t=document.querySelector(sel);if(t)t.scrollIntoView({behavior:'smooth',block:'start'})},120)};
+ $('setStaff').addEventListener('click',()=>go('#staffBox',()=>{const b=document.querySelector('#biz [data-b=dash]');if(b)b.click()}));
+ $('setBk').addEventListener('click',()=>go('main .bk',()=>{if(!document.querySelector('#biz [aria-pressed=true]:not([data-b=dash])')){const b=document.querySelector('#biz [data-b=vprep]');if(b)b.click()}}));
 }
 </script>
 </body>
