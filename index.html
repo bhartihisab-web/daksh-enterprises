@@ -202,6 +202,8 @@ img,svg{-webkit-user-drag:none;user-drag:none}
 .ctot b{font-size:28px}
 .cart label{display:grid;gap:4px;font-size:14px;color:var(--mute);margin-bottom:8px}
 .cart select,.cart input{min-height:44px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);padding:0 10px}
+.pay3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-bottom:10px}.pay3 button{background:var(--bg);border:1px solid var(--line);color:var(--ink);padding:0 4px;font-size:14px}.pay3 button[aria-pressed=true]{background:var(--ink);color:var(--paper);font-weight:600}
+#udhBox{border:1px dashed var(--line);border-radius:10px;padding:8px;margin-bottom:10px}
 .pay{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:10px}
 .pay button{background:var(--bg);border:1px solid var(--line);color:var(--ink)}
 .pay button[aria-pressed=true]{background:var(--ink);color:var(--paper);font-weight:600}
@@ -226,8 +228,13 @@ img,svg{-webkit-user-drag:none;user-drag:none}
         <label>ग्राहक · Customer<select id="sCust"></select></label>
         <div id="wkBox"><label>ग्राहक का नाम (वैकल्पिक)<input id="wkN" maxlength="60" autocomplete="off"></label>
         <label>मोबाइल नंबर (वैकल्पिक)<input id="wkP" inputmode="numeric" maxlength="13" autocomplete="off"></label></div>
-        <div class="pay"><button id="pCash" aria-pressed="true">नकद / UPI</button><button id="pUdh" aria-pressed="false">उधार (खाते में)</button></div>
-        <label id="sDueL" style="display:none">भुगतान की तारीख (वैकल्पिक)<input id="sDue" type="date"></label>
+        <div class="pay3"><button id="pCash" aria-pressed="true">💵 नकद</button><button id="pUpi" aria-pressed="false">📱 UPI</button><button id="pUdh" aria-pressed="false">📒 उधार</button></div>
+        <div id="udhBox" style="display:none">
+          <label>अभी मिला ₹ (वैकल्पिक)<input id="sPaid" type="number" inputmode="decimal" min="0" step="0.01" placeholder="0"></label>
+          <label>किस तरह मिला<select id="sPaidMode"><option value="cash">नकद</option><option value="upi">UPI</option></select></label>
+          <p class="hint" id="sDueAmt"></p>
+          <label>भुगतान की तारीख (वैकल्पिक)<input id="sDue" type="date"></label>
+        </div>
         <button class="sellb" id="sell" disabled>बिल सेव करें</button>
         <p class="hint" id="sHint"></p>
       </aside>
@@ -333,8 +340,8 @@ dialog .big{font-size:26px;font-weight:800}
     <button type="button" id="prPdf">📄 PDF डाउनलोड</button>
     <button type="button" id="prBt">ब्लूटूथ थर्मल प्रिंटर से प्रिंट</button>
     <button type="button" id="prRaw">RawBT ऐप से प्रिंट (Android)</button>
-    <button type="button" id="prWa">WhatsApp पर बिल भेजें</button>
-    <button type="button" id="prShare" style="display:none;background:#25d366;color:#fff">PDF शेयर करें (WhatsApp आदि)</button>
+    <button type="button" id="prWaPdf" style="background:#25d366;color:#fff">PDF WhatsApp पर भेजें</button>
+    <button type="button" id="prWa">WhatsApp पर बिल (टेक्स्ट) भेजें</button>
     <button type="button" id="prDel">🗑 बिल हटाएँ (गलत बिल)</button>
   </div>
   <p id="prMsg"></p>
@@ -420,13 +427,13 @@ function renderSell(){
   const sel=$('sCust').value;
   $('sCust').innerHTML='<option value="">— नकद ग्राहक (Walk-in) —</option>'+mine(C).sort((a,b)=>a[1].name.localeCompare(b[1].name)).map(([id,c])=>'<option value="'+esc(id)+'">'+esc(c.name)+'</option>').join('');
   if(sel&&C[sel]&&bz(C[sel])===biz)$('sCust').value=sel;
-  if(!$('sCust').value&&payMode==='udh')payMode='cash';
-  $('pCash').setAttribute('aria-pressed',payMode==='cash');$('pUdh').setAttribute('aria-pressed',payMode==='udh');
+  $('pCash').setAttribute('aria-pressed',payMode==='cash');$('pUpi').setAttribute('aria-pressed',payMode==='upi');$('pUdh').setAttribute('aria-pressed',payMode==='udh');
+  {const pd=Math.min(r2(parseFloat($('sPaid').value)||0),tot);$('sDueAmt').textContent=payMode==='udh'&&tot?'बाकी (उधार): '+fmt(r2(tot-pd)):''}
   $('sell').disabled=!lines.length;
-  $('wkBox').style.display=$('sCust').value?'none':'';$('sDueL').style.display=payMode==='udh'?'':'none';
-  $('sHint').textContent=payMode==='udh'?'यह रकम ग्राहक के खाते में बाकी जुड़ जाएगी।':$('sCust').value?'भुगतान मिला — खाते में बिल और भुगतान दोनों दर्ज होंगे।':'';
+  $('wkBox').style.display=$('sCust').value?'none':'';$('udhBox').style.display=payMode==='udh'?'':'none';
+  $('sHint').textContent=payMode==='udh'?($('sCust').value?'बाकी रकम ग्राहक के खाते में जुड़ जाएगी।':'उधार के लिए ग्राहक का नाम डालें — नया खाता अपने आप बन जाएगा।'):$('sCust').value?'भुगतान मिला — खाते में बिल और भुगतान दोनों दर्ज होंगे।':'';
   const bills=mine(S).sort((a,b)=>(b[1].created||0)-(a[1].created||0)).slice(0,30);
-  $('bills').innerHTML=bills.length?bills.map(([id,s])=>'<div class="bill"><div><b class="num">'+fmt(s.total)+'</b><span class="tag">'+(s.pay==='udh'?'उधार':'नकद/UPI')+'</span> · '+esc(s.cname||'Walk-in')+(s.cphone?' · '+esc(s.cphone):'')+'</div><span><button class="del" data-pr="'+esc(id)+'">प्रिंट</button><button class="del" data-bill="'+esc(id)+'">हटाएँ</button></span><small>'+esc(dShow(s.date))+', '+esc(tShow(s.created))+' — '+esc((s.lines||[]).map(l=>l.name+' ×'+l.qty).join(', '))+'</small></div>').join(''):'<div class="empty">अभी कोई बिक्री नहीं।</div>';
+  $('bills').innerHTML=bills.length?bills.map(([id,s])=>'<div class="bill"><div><b class="num">'+fmt(s.total)+'</b><span class="tag">'+(s.pay==='udh'?'उधार'+(s.dueAmt!=null&&s.dueAmt<s.total?' (बाकी '+fmt(s.dueAmt)+')':''):s.pay==='upi'?'UPI':'नकद')+'</span> · '+esc(s.cname||'Walk-in')+(s.cphone?' · '+esc(s.cphone):'')+'</div><span><button class="del" data-pr="'+esc(id)+'">प्रिंट</button><button class="del" data-bill="'+esc(id)+'">हटाएँ</button></span><small>'+esc(dShow(s.date))+', '+esc(tShow(s.created))+' — '+esc((s.lines||[]).map(l=>l.name+' ×'+l.qty).join(', '))+'</small></div>').join(''):'<div class="empty">अभी कोई बिक्री नहीं।</div>';
 }
 function renderCust(){
   if(!cur)return;const c=C[cur];if(!c){show(null);return}
@@ -473,13 +480,13 @@ function receiptText(id,s,plain){
   if(s.cname)L.push(...wrap('Customer: '+s.cname));if(s.cphone)L.push('Mobile: '+s.cphone);
   L.push(line());L.push(lr('Item','Amount'));L.push(line());
   for(const l of s.lines||[]){L.push(...wrap(l.name||'-'));L.push(lr(l.qty+' x '+money(l.price),money(l.qty*l.price),'   '))}
-  L.push(line());L.push(lr('TOTAL','Rs. '+money(s.total)));L.push(lr('Payment',s.pay==='udh'?'Credit (Udhaar)':'Cash/UPI'));L.push(line('='));
+  L.push(line());L.push(lr('TOTAL','Rs. '+money(s.total)));if(s.pay==='udh'){const pd=s.paid!=null?+s.paid:0,du=s.dueAmt!=null?+s.dueAmt:+s.total;if(pd>0)L.push(lr('Paid ('+(s.paidMode==='upi'?'UPI':'Cash')+')','Rs. '+money(pd)));L.push(lr('DUE (Udhaar)','Rs. '+money(du)));if(s.due)L.push(lr('Due date',dShow(s.due)))}else L.push(lr('Payment',s.pay==='upi'?'UPI':s.pay==='cash'?'Cash':'Cash/UPI'));L.push(line('='));
   L.push(ctr('Thank you! Visit again'));return L.join('\n');
 }
 function escpos(text){const enc=[];const push=(...b)=>enc.push(...b);
   push(0x1B,0x40);push(0x1B,0x74,0x00);
   const lines=text.split('\n');
-  lines.forEach((ln,i)=>{const bold=i<2||/^TOTAL/.test(ln);if(bold)push(0x1B,0x45,1);if(i===0)push(0x1D,0x21,0x11);
+  lines.forEach((ln,i)=>{const bold=i<2||/^(TOTAL|DUE)/.test(ln);if(bold)push(0x1B,0x45,1);if(i===0)push(0x1D,0x21,0x11);
     for(const ch of ln)push(ch.charCodeAt(0)<128?ch.charCodeAt(0):0x3F);push(0x0A);
     if(i===0)push(0x1D,0x21,0x00);if(bold)push(0x1B,0x45,0)});
   push(0x0A,0x0A,0x0A,0x1D,0x56,0x42,0x00);return new Uint8Array(enc)}
@@ -487,7 +494,7 @@ function renderPr(){document.querySelectorAll('#dlgPr [data-w]').forEach(b=>b.se
   $('rcpt').textContent=receiptText(prId,prSale,prW!=='a4');
   $('prWa').style.display=prSale.cphone?'':'none';
   $('prRaw').style.display=/android/i.test(navigator.userAgent)?'':'none'}
-function openPrint(id,s){if(!s)return;prId=id;prSale=s;$('prMsg').textContent='';$('prShare').style.display='none';renderPr();$('dlgPr').showModal()}
+function openPrint(id,s){if(!s)return;prId=id;prSale=s;$('prMsg').textContent='';renderPr();$('dlgPr').showModal()}
 document.querySelectorAll('#dlgPr [data-w]').forEach(b=>b.addEventListener('click',()=>{prW=b.dataset.w;try{localStorage.setItem('khata-prw',prW)}catch{}renderPr()}));
 let pageStyle=null;
 $('prSys').addEventListener('click',()=>{$('printArea').textContent=receiptText(prId,prSale,false);
@@ -507,23 +514,28 @@ $('prBt').addEventListener('click',async()=>{const msg=$('prMsg');
   catch(err){btChar=null;msg.textContent=(err&&err.name==='NotFoundError')?'कोई प्रिंटर नहीं चुना गया।':'ब्लूटूथ प्रिंट नहीं हुआ: '+(err&&err.message||'error')+' — RawBT ऐप आज़माएँ।'}});
 let jspdfP=null;
 const loadJsPDF=()=>jspdfP||(jspdfP=new Promise((res,rej)=>{const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js';s.onload=()=>res(window.jspdf.jsPDF);s.onerror=()=>{jspdfP=null;rej(new Error('PDF tool load failed'))};document.head.appendChild(s)}));
-$('prPdf').addEventListener('click',async()=>{const msg=$('prMsg');msg.textContent='PDF बन रहा है…';
-  try{const jsPDF=await loadJsPDF();
+async function makePdf(){const jsPDF=await loadJsPDF();
     const text=receiptText(prId,prSale,false);const lines=text.split('\n');
     const pw=prW==='a4'?210:+prW;const mm=prW==='a4'?(210-28):pw-6;const cols=Math.max(...lines.map(l=>[...l].length),20);
     const fpx=28,cv=document.createElement('canvas'),cx=cv.getContext('2d');const font=fpx+'px "Courier New",ui-monospace,monospace';cx.font=font;
     const cw=cx.measureText('M').width,lh=fpx*1.35;cv.width=Math.ceil(cols*cw+20);cv.height=Math.ceil(lines.length*lh+20);
-    cx.fillStyle='#fff';cx.fillRect(0,0,cv.width,cv.height);cx.fillStyle='#000';cx.font=font;cx.textBaseline='top';
-    lines.forEach((l,i)=>{cx.font=(i<2||/^TOTAL/.test(l)?'bold ':'')+font;cx.fillText(l,10,10+i*lh)});
+    cx.fillStyle='#fff';cx.fillRect(0,0,cv.width,cv.height);cx.fillStyle='#000';cx.textBaseline='top';
+    lines.forEach((l,i)=>{cx.font=(i<2||/^(TOTAL|DUE)/.test(l)?'bold ':'')+font;cx.fillText(l,10,10+i*lh)});
     const imgH=cv.height*mm/cv.width;const ph=prW==='a4'?297:imgH+8;
     const doc=new jsPDF({unit:'mm',format:[pw,Math.max(ph,40)],orientation:'portrait'});
     doc.addImage(cv.toDataURL('image/png'),'PNG',prW==='a4'?14:3,prW==='a4'?14:4,mm,imgH);
-    const name='Bill-'+String(prId).slice(-6).toUpperCase()+'.pdf';
-    const blob=doc.output('blob');const file=new File([blob],name,{type:'application/pdf'});
-    const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500);
-    msg.textContent='PDF डाउनलोड हो गया ✓ ('+name+')';
-    if(navigator.canShare&&navigator.canShare({files:[file]})&&/android|iphone|ipad/i.test(navigator.userAgent)){$('prShare').style.display='';$('prShare').onclick=()=>navigator.share({files:[file],title:name}).catch(()=>{})}
-  }catch(err){msg.textContent='PDF नहीं बना: '+(err&&err.message||'error')}});
+    const name='Bill-'+String(prId).slice(-6).toUpperCase()+'.pdf';const blob=doc.output('blob');
+    return {name,blob,file:new File([blob],name,{type:'application/pdf'})}}
+function dlBlob(blob,name){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500)}
+$('prPdf').addEventListener('click',async()=>{const msg=$('prMsg');msg.textContent='PDF बन रहा है…';
+  try{const {name,blob}=await makePdf();dlBlob(blob,name);msg.textContent='PDF डाउनलोड हो गया ✓ ('+name+')'}
+  catch(err){msg.textContent='PDF नहीं बना: '+(err&&err.message||'error')}});
+$('prWaPdf').addEventListener('click',async()=>{const msg=$('prMsg');msg.textContent='PDF बन रहा है…';
+  try{const {name,blob,file}=await makePdf();
+    const t=(prSale.cname?prSale.cname+' — ':'')+'Bill '+String(prId).slice(-6).toUpperCase()+' — Rs. '+money(prSale.total);
+    if(navigator.canShare&&navigator.canShare({files:[file]})){msg.textContent='शेयर में WhatsApp चुनें';await navigator.share({files:[file],title:name,text:t});msg.textContent='PDF भेज दिया ✓'}
+    else{dlBlob(blob,name);const ph=String(prSale.cphone||'').replace(/\D/g,'').slice(-10);window.open('https://wa.me/'+(ph.length===10?'91'+ph:'')+'?text='+encodeURIComponent(t+' (PDF डाउनलोड हो गया है, WhatsApp में 📎 से लगाएँ)'),'_blank');msg.textContent='PDF डाउनलोड हो गया — WhatsApp में 📎 दबाकर लगाएँ।'}}
+  catch(err){if(err&&err.name==='AbortError'){msg.textContent='';return}msg.textContent='PDF नहीं भेजा जा सका: '+(err&&err.message||'error')}});
 $('prRaw').addEventListener('click',()=>{const d=escpos(receiptText(prId,prSale,true));let b='';d.forEach(x=>b+=String.fromCharCode(x));
   location.href='intent:base64,'+btoa(b)+'#Intent;scheme=rawbt;package=ru.a402d.rawbtprinter;end;'});
 $('prDel').addEventListener('click',()=>{if(!prId||!S[prId]){$('prMsg').textContent='बिल अभी सेव हो रहा है, थोड़ी देर में दोबारा दबाएँ।';return}$('dlgPr').close();pending={kind:'s',id:prId};$('xMsg').textContent=fmt(S[prId].total)+' का बिल हटेगा और खाते की एंट्री भी हटेगी।';$('dlgX').showModal()});
@@ -534,7 +546,7 @@ function sheetRows(){
   const k=Object.entries(E).sort((a,b)=>a[1].date<b[1].date?-1:a[1].date>b[1].date?1:(a[1].created||0)-(b[1].created||0))
     .map(([id,x])=>{const c=C[x.cid]||{};return [bnm(x),c.name||'(हटाया गया)',c.phone?"'"+c.phone:'',x.date,x.type==='gave'?'दिया':'मिला',+x.amt,x.note||'',id]});
   const s=Object.entries(S).sort((a,b)=>(a[1].created||0)-(b[1].created||0))
-    .map(([id,x])=>[bnm(x),x.date,tShow(x.created),x.cname||'Walk-in',x.pay==='udh'?'उधार':'नकद/UPI',(x.lines||[]).map(l=>l.name+' x'+l.qty).join(', '),+x.total,id]);
+    .map(([id,x])=>[bnm(x),x.date,tShow(x.created),x.cname||'Walk-in',x.pay==='udh'?'उधार':x.pay==='upi'?'UPI':'नकद',(x.lines||[]).map(l=>l.name+' x'+l.qty).join(', '),+x.total,id]);
   const i=Object.values(I).sort((a,b)=>bnm(a).localeCompare(bnm(b))||a.name.localeCompare(b.name)).map(x=>[bnm(x),x.name,+x.price]);
   return {k,s,i};
 }
@@ -626,23 +638,31 @@ $('fI').addEventListener('submit',async e=>{e.preventDefault();const name=$('iN'
 $('tiles').addEventListener('click',e=>{const t=e.target.closest('[data-add]');if(!t||t.disabled)return;cart[t.dataset.add]=(cart[t.dataset.add]||0)+1;renderSell()});
 $('cartL').addEventListener('click',e=>{const b=e.target.closest('[data-q]');if(!b)return;const id=b.dataset.q,i=I[id];let q=(cart[id]||0)+(+b.dataset.d);
   if(q<=0)delete cart[id];else cart[id]=q;renderSell()});
-$('pCash').addEventListener('click',()=>{payMode='cash';renderSell()});
-$('pUdh').addEventListener('click',()=>{if(!$('sCust').value){$('sHint').textContent='उधार के लिए पहले ग्राहक चुनें।';return}payMode='udh';renderSell()});
+$('pCash').addEventListener('click',()=>{payMode='cash';renderSell()});$('pUpi').addEventListener('click',()=>{payMode='upi';renderSell()});
+$('pUdh').addEventListener('click',()=>{payMode='udh';renderSell()});$('sPaid').addEventListener('input',renderSell);
 $('sCust').addEventListener('change',renderSell);
 $('sell').addEventListener('click',async()=>{
   const lines=Object.entries(cart).map(([id,qty])=>({id,name:I[id].name,price:+I[id].price,qty}));if(!lines.length)return;
   const total=r2(lines.reduce((a,l)=>a+l.price*l.qty,0)),cid=$('sCust').value||null,now=Date.now(),date=today(),sid=uid();
   const wkN=cid?'':$('wkN').value.trim(),wkP=cid?'':$('wkP').value.replace(/\s/g,'');
   if(wkP&&!/^(\+?91)?\d{10}$/.test(wkP)){$('sHint').textContent='10 अंकों का मोबाइल नंबर डालें';return}
+  if(payMode==='udh'&&!cid&&!wkN){$('sHint').textContent='उधार के लिए ग्राहक का नाम डालें';$('wkN').focus();return}
+  const paidNow=payMode==='udh'?Math.min(Math.max(r2(parseFloat($('sPaid').value)||0),0),total):total;
+  const paidMode=payMode==='udh'?$('sPaidMode').value:payMode,dueAmt=r2(total-paidNow),dueDate=payMode==='udh'?($('sDue').value||null):null;
   const note='बिल: '+lines.map(l=>l.name+' ×'+l.qty).join(', ');const entryIds=[];
   $('sell').disabled=true;
   try{
-    if(cid&&payMode==='udh'&&$('sDue').value){await save('customers',cid,{...C[cid],due:$('sDue').value});$('sDue').value=''}
-    if(cid){const a=uid();entryIds.push(a);await save('entries',a,{biz,cid,type:'gave',amt:total,note,date,created:now,sale:sid});
-      if(payMode==='cash'){const b=uid();entryIds.push(b);await save('entries',b,{biz,cid,type:'got',amt:total,note:'बिल का भुगतान (नकद/UPI)',date,created:now+1,sale:sid})}}
-    const sale={biz,cid,cname:cid?C[cid].name:wkN,cphone:cid?(C[cid].phone||''):wkP,lines,total,pay:cid?payMode:'cash',date,created:now,entryIds};
+    let cust=cid;
+    if(!cust&&payMode==='udh'){const p10=wkP.replace(/\D/g,'').slice(-10);
+      cust=Object.keys(C).find(k=>bz(C[k])===biz&&((p10&&(C[k].phone||'').replace(/\D/g,'').slice(-10)===p10)||(!p10&&C[k].name.trim().toLowerCase()===wkN.toLowerCase())))||null;
+      if(!cust){cust=uid();await save('customers',cust,{biz,name:wkN,phone:wkP,created:now})}}
+    if(cust&&dueDate&&dueAmt>0)await save('customers',cust,{...(C[cust]||{biz,name:wkN,phone:wkP,created:now}),due:dueDate});
+    if(cust){const a=uid();entryIds.push(a);await save('entries',a,{biz,cid:cust,type:'gave',amt:total,note,date,created:now,sale:sid});
+      if(paidNow>0){const b=uid();entryIds.push(b);await save('entries',b,{biz,cid:cust,type:'got',amt:paidNow,note:(payMode==='udh'?'बिल पर आंशिक भुगतान':'बिल का भुगतान')+' ('+(paidMode==='upi'?'UPI':'नकद')+')',date,created:now+1,sale:sid})}}
+    const cn=cust?((C[cust]&&C[cust].name)||wkN):wkN,cp=cust?((C[cust]&&C[cust].phone)||wkP):wkP;
+    const sale={biz,cid:cust,cname:cn,cphone:cp||'',lines,total,pay:payMode,paid:paidNow,paidMode,dueAmt,due:dueDate,date,created:now,entryIds};
     await save('sales',sid,sale);
-    cart={};payMode='cash';$('wkN').value='';$('wkP').value='';$('sHint').textContent='';renderSell();$('sHint').textContent='बिल सेव हो गया ✓ '+fmt(total);
+    cart={};payMode='cash';$('wkN').value='';$('wkP').value='';$('sPaid').value='';$('sDue').value='';$('sHint').textContent='';renderSell();$('sHint').textContent='बिल सेव हो गया ✓ '+fmt(total);
     openPrint(sid,sale);
   }catch(err){$('sHint').textContent='सेव नहीं हुआ: '+(err&&err.message||'error');$('sell').disabled=false}});
 $('bills').addEventListener('click',e=>{const pr=e.target.closest('[data-pr]');if(pr){openPrint(pr.dataset.pr,S[pr.dataset.pr]);return}const b=e.target.closest('[data-bill]');if(!b)return;const s=S[b.dataset.bill];pending={kind:'s',id:b.dataset.bill};$('xMsg').textContent=fmt(s.total)+' का बिल हटेगा और खाते की एंट्री भी हटेगी।';$('dlgX').showModal()});
@@ -666,7 +686,7 @@ $('bkK').addEventListener('click',e=>{const rows=[['Business','Customer','Phone'
   Object.values(E).sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:(a.created||0)-(b.created||0)).forEach(x=>{const c=C[x.cid]||{};rows.push([bn(x),c.name||'(हटाया गया)',c.phone||'',x.date,x.type==='gave'?'दिया':'मिला',x.amt,x.note||''])});
   copyBk(e.currentTarget,rows,'खाता कॉपी करें')});
 $('bkS').addEventListener('click',e=>{const rows=[['Business','Date','Time','Customer','Payment','Items','Total']];
-  Object.values(S).sort((a,b)=>(a.created||0)-(b.created||0)).forEach(s=>rows.push([bn(s),s.date,tShow(s.created),s.cname||'Walk-in',s.pay==='udh'?'उधार':'नकद/UPI',(s.lines||[]).map(l=>l.name+' x'+l.qty).join(', '),s.total]));
+  Object.values(S).sort((a,b)=>(a.created||0)-(b.created||0)).forEach(s=>rows.push([bn(s),s.date,tShow(s.created),s.cname||'Walk-in',s.pay==='udh'?'उधार':s.pay==='upi'?'UPI':'नकद',(s.lines||[]).map(l=>l.name+' x'+l.qty).join(', '),s.total]));
   copyBk(e.currentTarget,rows,'बिक्री कॉपी करें')});
 $('bkI').addEventListener('click',e=>{const rows=[['Business','Item','Price']];
   Object.values(I).sort((a,b)=>bn(a).localeCompare(bn(b))||a.name.localeCompare(b.name)).forEach(i=>rows.push([bn(i),i.name,i.price]));
@@ -746,6 +766,14 @@ const FULL={
  'दोबारा खोलने के लिए फिर से Google से लॉगिन करना होगा।':['दोबारा खोलने के लिए फिर से Google से लॉगिन करना होगा।','You will need to sign in with Google again to open it.'],
  'हाँ, लॉगआउट':['हाँ, लॉगआउट','Yes, log out'],
  'कुछ नहीं मिला।':['कुछ नहीं मिला।','Nothing found.'],
+ '💵 नकद':['💵 नकद','💵 Cash'],'📱 UPI':['📱 UPI','📱 UPI'],'📒 उधार':['📒 उधार','📒 Credit'],'नकद':['नकद','Cash'],
+ 'अभी मिला ₹ (वैकल्पिक)':['अभी मिला ₹ (वैकल्पिक)','Paid now ₹ (optional)'],'किस तरह मिला':['किस तरह मिला','Paid by'],
+ 'बाकी रकम ग्राहक के खाते में जुड़ जाएगी।':['बाकी रकम ग्राहक के खाते में जुड़ जाएगी।','The remaining amount goes to the customer’s khata.'],
+ 'उधार के लिए ग्राहक का नाम डालें — नया खाता अपने आप बन जाएगा।':['उधार के लिए ग्राहक का नाम डालें — नया खाता अपने आप बन जाएगा।','Enter the customer name for credit — a new khata is created automatically.'],
+ 'उधार के लिए ग्राहक का नाम डालें':['उधार के लिए ग्राहक का नाम डालें','Enter the customer name for credit'],
+ 'PDF WhatsApp पर भेजें':['PDF WhatsApp पर भेजें','Send PDF on WhatsApp'],'WhatsApp पर बिल (टेक्स्ट) भेजें':['WhatsApp पर बिल (टेक्स्ट) भेजें','Send bill as text on WhatsApp'],
+ 'शेयर में WhatsApp चुनें':['शेयर में WhatsApp चुनें','Choose WhatsApp in the share menu'],'PDF भेज दिया ✓':['PDF भेज दिया ✓','PDF sent ✓'],
+ 'PDF डाउनलोड हो गया — WhatsApp में 📎 दबाकर लगाएँ।':['PDF डाउनलोड हो गया — WhatsApp में 📎 दबाकर लगाएँ।','PDF downloaded — attach it in WhatsApp with 📎.'],
  '📄 PDF डाउनलोड':['📄 PDF डाउनलोड','📄 Download PDF'],'PDF बन रहा है…':['PDF बन रहा है…','Making PDF…'],
  'PDF शेयर करें (WhatsApp आदि)':['PDF शेयर करें (WhatsApp आदि)','Share PDF (WhatsApp etc.)'],
  'देय तारीख पहले':['देय तारीख पहले','Due date first'],'भुगतान की तारीख:':['भुगतान की तारीख:','Due date:'],
@@ -795,6 +823,9 @@ const RULES=[
  [/^“(.*)” से कोई ग्राहक नहीं मिला।$/,null,'No customer found for “$1”.'],
  [/^बिल सेव हो गया ✓ (.*)$/,null,'Bill saved ✓ $1'],
  [/^बिल: (.*)$/,null,'Bill: $1'],
+ [/^बाकी \(उधार\): (.*)$/,null,'Due (credit): $1'],[/^उधार \(बाकी (.*)\)$/,null,'Credit (due $1)'],
+ [/^बिल पर आंशिक भुगतान \((नकद|UPI)\)$/,null,'Part payment on bill ($1)'],[/^बिल का भुगतान \((नकद|UPI)\)$/,null,'Bill payment ($1)'],
+ [/^PDF नहीं भेजा जा सका: (.*)$/,null,'Could not send PDF: $1'],
  [/^PDF डाउनलोड हो गया ✓ \((.*)\)$/,null,'PDF downloaded ✓ ($1)'],[/^PDF नहीं बना: (.*)$/,null,'PDF failed: $1'],
  [/^(.*) · (.*) · (.*)$/,null,null],
  [/^देय तारीख निकल गई: (.*)$/,null,'Overdue since: $1'],[/^आज देय: (.*)$/,null,'Due today: $1'],[/^देय: (.*)$/,null,'Due: $1'],
