@@ -242,8 +242,9 @@ img,svg{-webkit-user-drag:none;user-drag:none}
         <div id="cartL"></div>
         <div class="ctot"><span>कुल · Total</span><b class="num" id="cTot">₹0</b></div>
         <label>ग्राहक · Customer<select id="sCust"></select></label>
-        <div id="wkBox"><label>ग्राहक का नाम (वैकल्पिक)<input id="wkN" maxlength="60" autocomplete="off"></label>
-        <label>मोबाइल नंबर (वैकल्पिक)<input id="wkP" inputmode="numeric" maxlength="13" autocomplete="off"></label></div>
+        <div id="wkBox"><label>मोबाइल नंबर (वैकल्पिक)<input id="wkP" type="tel" inputmode="numeric" maxlength="13" autocomplete="off"></label>
+        <small class="hint" id="wkMsg" style="display:block;margin:-4px 0 6px"></small>
+        <label>ग्राहक का नाम (वैकल्पिक)<input id="wkN" maxlength="60" autocomplete="off"></label></div>
         <button class="sellb" id="payNow" disabled>भुगतान करें</button>
         <p class="hint" id="sDone"></p>
       </aside>
@@ -304,8 +305,9 @@ dialog .big{font-size:26px;font-weight:800}
 .err{color:var(--redk);font-size:14px;min-height:18px;margin:0}
 </style>
 <dialog id="dlgC"><form id="fC"><h3 id="dCT">नया ग्राहक</h3>
+  <label>मोबाइल · Phone (10 अंक)<input id="cP" type="tel" inputmode="numeric" maxlength="13" autocomplete="off"></label>
+  <small class="hint" id="cPMsg" style="display:block;margin:-6px 0 0"></small>
   <label>नाम · Name<input id="cN" maxlength="60" autocomplete="off"></label>
-  <label>मोबाइल · Phone (10 अंक)<input id="cP" inputmode="numeric" maxlength="13" autocomplete="off"></label>
   <p class="err" id="eC"></p>
   <div class="dact"><button type="button" class="cancel" data-close>रद्द</button><button class="ok">सेव करें</button></div></form></dialog>
 <dialog id="dlgE"><form id="fE"><h3 id="dET"></h3>
@@ -676,7 +678,7 @@ $('cDue').addEventListener('change',async()=>{const v=$('cDue').value;try{await 
 $('cDueClr').addEventListener('click',async()=>{$('cDue').value='';try{await save('customers',cur,{...C[cur],due:null})}catch{}});
 document.querySelectorAll('[data-close]').forEach(b=>b.addEventListener('click',()=>b.closest('dialog').close()));
 
-$('addC').addEventListener('click',()=>{editId=null;$('dCT').textContent='नया ग्राहक';$('cN').value='';$('cP').value='';$('eC').textContent='';$('dlgC').showModal();$('cN').focus()});
+$('addC').addEventListener('click',()=>{editId=null;$('dCT').textContent='नया ग्राहक';$('cN').value='';$('cP').value='';$('eC').textContent='';$('dlgC').showModal();$('cP').focus()});
 $('editC').addEventListener('click',()=>{editId=cur;$('dCT').textContent='ग्राहक बदलें';$('cN').value=C[cur].name;$('cP').value=C[cur].phone||'';$('eC').textContent='';$('dlgC').showModal()});
 $('fC').addEventListener('submit',async e=>{e.preventDefault();const name=$('cN').value.trim(),phone=$('cP').value.trim();
   if(!name){$('eC').textContent='नाम लिखें';return}
@@ -706,6 +708,17 @@ $('pUdh').addEventListener('click',()=>{payMode='udh';renderSell()});$('sPaid').
 $('payNow').addEventListener('click',()=>{if(!Object.keys(cart).length)return;$('sHint').textContent='';$('sDone').textContent='';$('pN').value='';renderSell();$('sell').disabled=false;$('dlgPay').showModal()});
 $('pN').addEventListener('input',()=>{$('wkN').value=$('pN').value});
 $('sCust').addEventListener('change',renderSell);
+const p10=s=>String(s||'').replace(/\D/g,'').slice(-10);
+const findByPhone=(ph,bizId)=>{const k=Object.keys(C).filter(id=>p10(C[id].phone)===ph);return {same:k.find(id=>bz(C[id])===bizId)||null,any:k[0]||null}};
+$('wkP').addEventListener('input',()=>{const ph=p10($('wkP').value);$('wkMsg').textContent='';if(ph.length!==10)return;
+  const f=findByPhone(ph,biz);
+  if(f.same){$('sCust').value=f.same;$('wkP').value='';$('wkN').value='';renderSell();$('sDone').textContent='ग्राहक मिल गया: '+C[f.same].name}
+  else if(f.any){$('wkN').value=C[f.any].name;$('wkMsg').textContent='नाम मिल गया: '+C[f.any].name}
+  else $('wkMsg').textContent='नया ग्राहक — नाम लिखें'});
+$('cP').addEventListener('input',()=>{const ph=p10($('cP').value);$('cPMsg').textContent='';if(ph.length!==10)return;
+  const f=findByPhone(ph,biz);
+  if(f.same&&f.same!==editId){$('cPMsg').textContent='यह नंबर पहले से है: '+C[f.same].name;if(!$('cN').value.trim())$('cN').value=C[f.same].name}
+  else if(f.any&&!$('cN').value.trim()){$('cN').value=C[f.any].name;$('cPMsg').textContent='नाम मिल गया: '+C[f.any].name}});
 $('sell').addEventListener('click',async()=>{
   const lines=Object.entries(cart).map(([id,qty])=>({id,name:I[id].name,price:+I[id].price,qty}));if(!lines.length)return;
   const total=r2(lines.reduce((a,l)=>a+l.price*l.qty,0)),cid=$('sCust').value||null,now=Date.now(),date=today(),sid=uid();
@@ -833,6 +846,7 @@ const FULL={
  'दोबारा खोलने के लिए फिर से Google से लॉगिन करना होगा।':['दोबारा खोलने के लिए फिर से Google से लॉगिन करना होगा।','You will need to sign in with Google again to open it.'],
  'हाँ, लॉगआउट':['हाँ, लॉगआउट','Yes, log out'],
  'कुछ नहीं मिला।':['कुछ नहीं मिला।','Nothing found.'],
+ 'नया ग्राहक — नाम लिखें':['नया ग्राहक — नाम लिखें','New customer — enter name'],
  'कॉल':['कॉल','Call'],'कॉल करें':['कॉल करें','Call'],
  'एडवांस जमा':['एडवांस जमा','Advance'],'+ एडवांस जमा':['+ एडवांस जमा','+ Add advance'],'एडवांस':['एडवांस','Advance'],
  'अब देना है · To pay now':['अब देना है','To pay now'],
@@ -897,6 +911,7 @@ const RULES=[
  [/^“(.*)” से कोई ग्राहक नहीं मिला।$/,null,'No customer found for “$1”.'],
  [/^बिल सेव हो गया ✓ (.*)$/,null,'Bill saved ✓ $1'],
  [/^बिल: (.*)$/,null,'Bill: $1'],
+ [/^ग्राहक मिल गया: (.*)$/,null,'Customer found: $1'],[/^नाम मिल गया: (.*)$/,null,'Name found: $1'],[/^यह नंबर पहले से है: (.*)$/,null,'This number already exists: $1'],
  [/^एडवांस से काटें — जमा: (₹[^·]*)( · कटेगा: (₹.*))?$/,null,'Use advance — available: $1'],
  [/^(.*) \(एडवांस से कटा (₹.*)\)$/,null,'$1 (advance used $2)'],[/^(.*) \+ एडवांस$/,null,'$1 + Advance'],
  [/^ग्राहक: (.*)$/,null,'Customer: $1'],
