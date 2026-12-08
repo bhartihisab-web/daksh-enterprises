@@ -151,7 +151,21 @@ html,body{overscroll-behavior-y:contain}
 <style>
 #pSell{display:none;margin-bottom:40px}
 .pos-grid{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:14px;align-items:start}
-@media(max-width:700px){.pos-grid{grid-template-columns:1fr}}
+@media(max-width:700px){
+ .pos-grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
+ .tiles{grid-template-columns:1fr!important;gap:6px}
+ .tile{min-height:58px;padding:8px 10px;font-size:14px}
+ .cart{padding:10px;top:6px;max-height:calc(100vh - 12px);overflow:auto}
+ .cart h3{font-size:17px}
+ .cl{grid-template-columns:minmax(0,1fr) auto;gap:4px;font-size:13px}
+ .cl>div:first-child{grid-column:1/-1}
+ .cl>b{text-align:right;font-size:13px;align-self:center}
+ .cl .qty button{min-height:30px;width:30px}
+ .ctot b{font-size:22px}
+ .pay{grid-template-columns:1fr!important}
+ .pay button,.cart select{font-size:14px;min-height:40px}
+ .sellb{font-size:15px;min-height:46px}
+}
 .tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px}
 .tile{background:var(--paper);border:1px solid var(--line);color:var(--ink);text-align:left;padding:10px 12px;min-height:76px;display:flex;flex-direction:column;justify-content:space-between;position:relative}
 .tile:hover{border-color:var(--red)}
