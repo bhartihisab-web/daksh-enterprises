@@ -124,6 +124,14 @@ html,body{overscroll-behavior-y:contain}
 .bc h3{margin:0;font-size:20px;line-height:1.15}
 .bc .kv{display:grid;grid-template-columns:1fr 1fr;gap:8px 12px}
 .bc b{font-size:19px}
+.op{cursor:pointer;border-radius:10px;padding:6px 8px;margin:-6px -8px;transition:background .15s}
+.op:hover,.op:active{background:rgba(165,28,28,.08)}
+.grand .op{margin:0;padding:14px 16px}.grand .op::after,.bc .op small::after{content:" ›";color:var(--mute)}
+#dlgD{width:min(560px,96vw)}#dlgD form{gap:10px}#dlgD h3{font-size:21px}
+#dList{max-height:62vh;overflow:auto;border:1px solid var(--line);border-radius:12px}
+#dList .dr{display:flex;align-items:center;gap:10px;padding:10px 12px;border-bottom:1px solid var(--line);width:100%;background:none;border-left:0;border-right:0;border-top:0;color:inherit;text-align:left;border-radius:0;min-height:56px}
+#dList .dr:last-child{border-bottom:0}#dList .dr .who small{display:block}
+#dTot{margin:0;font-size:15px;color:var(--mute)}
 .bc .go{color:var(--redk);font-weight:600;font-size:14px}
 .share{margin-top:18px;background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
 .share .r{display:grid;grid-template-columns:9em minmax(0,1fr) auto;gap:10px;align-items:center;padding:5px 0;font-size:14px}
@@ -134,10 +142,10 @@ html,body{overscroll-behavior-y:contain}
   <h2>Dashboard · सभी business</h2>
   <div class="tools" id="seedBox" style="display:none;margin-bottom:14px;background:var(--paper);border:1px dashed var(--red);border-radius:14px;padding:14px;align-items:center;gap:10px;flex-wrap:wrap"><span>अभी कोई आइटम नहीं है। पुराने ऐप के 140 आइटम (तीनों business) एक बार में डालें:</span><button id="seed" class="add">पुराने 140 आइटम डालें</button></div>
   <div class="grand">
-    <div><small>कुल बिक्री · Total sales</small><b class="num" id="gSale">₹0</b></div>
-    <div><small>आज की बिक्री · Today</small><b class="num" id="gToday">₹0</b></div>
-    <div><small>बकाया मिलना · Dues to get</small><b class="num pos" id="gDue">₹0</b></div>
-    <div><small>देना है · To give</small><b class="num neg" id="gGive">₹0</b></div>
+    <div class="op" data-open="sale" role="button" tabindex="0"><small>कुल बिक्री · Total sales</small><b class="num" id="gSale">₹0</b></div>
+    <div class="op" data-open="today" role="button" tabindex="0"><small>आज की बिक्री · Today</small><b class="num" id="gToday">₹0</b></div>
+    <div class="op" data-open="get" role="button" tabindex="0"><small>बकाया मिलना · Dues to get</small><b class="num pos" id="gDue">₹0</b></div>
+    <div class="op" data-open="give" role="button" tabindex="0"><small>देना है · To give</small><b class="num neg" id="gGive">₹0</b></div>
   </div>
   <div class="bcs" id="bcs"></div>
   <div class="share"><small style="color:var(--mute)">कुल बिक्री में हिस्सा · Share of total sales</small><div id="shr"></div></div>
@@ -326,6 +334,8 @@ dialog .big{font-size:26px;font-weight:800}
   <p id="prMsg"></p>
   <div class="dact"><button type="button" class="cancel" data-close>बंद करें</button></div></form></dialog>
 <pre id="printArea"></pre>
+<dialog id="dlgD"><form method="dialog"><h3 id="dT"></h3><p id="dTot"></p><div id="dList"></div>
+  <div class="dact"><button class="cancel">बंद करें</button></div></form></dialog>
 <dialog id="dlgOut"><form id="fOut"><h3>पक्का लॉगआउट करना है?</h3><p style="margin:0">दोबारा खोलने के लिए फिर से Google से लॉगिन करना होगा।</p>
   <div class="dact"><button type="button" class="cancel" data-close>नहीं</button><button class="ok">हाँ, लॉगआउट</button></div></form></dialog>
 <dialog id="dlgX"><form id="fX"><h3>पक्का हटाना है?</h3><p id="xMsg" style="margin:0"></p>
@@ -368,10 +378,10 @@ function renderDash(){if(biz!=='dash')return;const all=BIZ.map(b=>({b,s:stats(b.
   const sum=k=>all.reduce((a,x)=>a+x.s[k],0);
   $('gSale').textContent=fmt(sum('sale'));$('gToday').textContent=fmt(sum('today'));$('gDue').textContent=fmt(sum('get'));$('gGive').textContent=fmt(sum('give'));
   $('bcs').innerHTML=all.map(({b,s})=>'<button class="bc" data-b="'+b.id+'"><h3>'+esc(b.name)+'</h3><div class="kv">'+
-    '<div><small>कुल बिक्री</small><b class="num">'+fmt(s.sale)+'</b></div><div><small>आज</small><b class="num">'+fmt(s.today)+'</b></div>'+
-    '<div><small>बकाया मिलना</small><b class="num pos">'+fmt(s.get)+'</b></div><div><small>देना है</small><b class="num neg">'+fmt(s.give)+'</b></div>'+
-    '<div><small>आइटम</small><b class="num">'+s.items+'</b></div><div><small>बिल</small><b class="num">'+s.bills+'</b></div>'+
-    '</div><small>'+s.cust+' ग्राहक</small>'+(s.over?'<small class="due over">'+s.over+' ग्राहकों की भुगतान तारीख आ गई / निकल गई</small>':'')+'<span class="go">खोलें →</span></button>').join('');
+    '<div class="op" data-open="sale" data-ob="'+b.id+'"><small>कुल बिक्री</small><b class="num">'+fmt(s.sale)+'</b></div><div class="op" data-open="today" data-ob="'+b.id+'"><small>आज</small><b class="num">'+fmt(s.today)+'</b></div>'+
+    '<div class="op" data-open="get" data-ob="'+b.id+'"><small>बकाया मिलना</small><b class="num pos">'+fmt(s.get)+'</b></div><div class="op" data-open="give" data-ob="'+b.id+'"><small>देना है</small><b class="num neg">'+fmt(s.give)+'</b></div>'+
+    '<div class="op" data-open="items" data-ob="'+b.id+'"><small>आइटम</small><b class="num">'+s.items+'</b></div><div class="op" data-open="sale" data-ob="'+b.id+'"><small>बिल</small><b class="num">'+s.bills+'</b></div>'+
+    '</div><small class="op" data-open="cust" data-ob="'+b.id+'">'+s.cust+' ग्राहक</small>'+(s.over?'<small class="due over">'+s.over+' ग्राहकों की भुगतान तारीख आ गई / निकल गई</small>':'')+'<span class="go">खोलें →</span></button>').join('');
   const tot=sum('sale');$('shr').innerHTML=all.map(({b,s})=>'<div class="r"><span>'+esc(b.name)+'</span><span class="t"><i style="width:'+(tot?Math.round(s.sale/tot*100):0)+'%"></i></span><b class="num">'+(tot?Math.round(s.sale/tot*100):0)+'%</b></div>').join('')}
 function renderTotals(){let g=0,v=0;for(const [id] of mine(C)){const b=bal(id);if(b>0)g+=b;else v-=b}
   const t=today();const s=mine(S).filter(([,x])=>x.date===t).reduce((a,[,x])=>a+(+x.total||0),0);
@@ -530,6 +540,31 @@ $('instBtn').addEventListener('click',async()=>{if(deferredInstall){deferredInst
   (isIOS?$('dlgIos'):$('dlgAnd')).showModal()});
 addEventListener('popstate',()=>{if(cur||biz!=='dash')goBack()});
 const pushNav=()=>{try{history.pushState({k:1},'')}catch{}};
+function openDetail(kind,ob){
+  const bn=id=>(BIZ.find(x=>x.id===id)||{}).name||'';const inB=o=>!ob||bz(o)===ob;
+  if(kind==='items'||kind==='cust'){biz=ob;try{localStorage.setItem('khata-biz',biz)}catch{}pushNav();renderAll();setTab(kind==='items'?'items':'khata');scrollTo(0,0);return}
+  const EN=window.khataLang&&window.khataLang()==='en',T=(a,b)=>EN?b:a;const title=(ob?bn(ob)+' — ':'');let rows='',tot=0,n=0;const t=today();
+  if(kind==='sale'||kind==='today'){
+    const ss=Object.entries(S).filter(([,s])=>inB(s)&&(kind==='sale'||s.date===t)).sort((a,b)=>(b[1].created||0)-(a[1].created||0));
+    n=ss.length;tot=ss.reduce((a,[,s])=>a+(+s.total||0),0);
+    rows=ss.map(([id,s])=>'<div class="dr"><span class="who"><b class="num">'+fmt(s.total)+'</b><small>'+esc(dShow(s.date))+', '+esc(tShow(s.created))+' · '+esc(ob?'':bn(bz(s))+' · ')+esc(s.cname||'Walk-in')+'</small><small>'+esc((s.lines||[]).map(l=>l.name+' ×'+l.qty).join(', '))+'</small></span><button type="button" class="del" data-dpr="'+esc(id)+'">प्रिंट</button></div>').join('');
+    $('dT').textContent=title+(kind==='sale'?T('कुल बिक्री','Total sales'):T('आज की बिक्री','Today\'s sales'));
+    $('dTot').textContent=n+T(' बिल — कुल ',' bills — total ')+fmt(tot);
+  }else{
+    const cs=Object.keys(C).filter(id=>inB(C[id])&&(kind==='get'?bal(id)>0:bal(id)<0)).sort((a,b)=>Math.abs(bal(b))-Math.abs(bal(a)));
+    n=cs.length;tot=cs.reduce((a,id)=>a+Math.abs(bal(id)),0);
+    rows=cs.map(id=>{const c=C[id],di=dueInfo(id);return '<button type="button" class="dr" data-dc="'+esc(id)+'"><span class="av">'+esc((c.name.trim()[0]||'?').toUpperCase())+'</span><span class="who" style="flex:1"><b>'+esc(c.name)+'</b><small>'+esc(ob?'':bn(bz(c))+' · ')+esc(c.phone||'')+'</small>'+(di?'<small class="due'+(di.over?' over':di.todayDue?' tday':'')+'">'+(di.over?'देय तारीख निकल गई: ':di.todayDue?'आज देय: ':'देय: ')+esc(dShow(di.d))+'</small>':'')+'</span>'+(kind==='get'&&c.phone?'<span class="wab" data-dwa="'+esc(id)+'">💬</span>':'')+'<b class="num '+(kind==='get'?'pos':'neg')+'">'+fmt(bal(id))+'</b></button>'}).join('');
+    $('dT').textContent=title+(kind==='get'?T('बकाया मिलना','Dues to get'):T('देना है','To give'));
+    $('dTot').textContent=n+T(' ग्राहक — कुल ',' customers — total ')+fmt(tot);
+  }
+  $('dList').innerHTML=rows||'<div class="empty">कुछ नहीं मिला।</div>';
+  $('dlgD').showModal();
+}
+$('dList').addEventListener('click',e=>{
+  const pr=e.target.closest('[data-dpr]');if(pr){$('dlgD').close();openPrint(pr.dataset.dpr,S[pr.dataset.dpr]);return}
+  const wa=e.target.closest('[data-dwa]');if(wa){e.stopPropagation();const id=wa.dataset.dwa,c=C[id];const ph=(c.phone||'').replace(/\D/g,'').slice(-10);window.open('https://wa.me/'+(ph.length===10?'91'+ph:'')+'?text='+encodeURIComponent(reminder(id)),'_blank');return}
+  const dc=e.target.closest('[data-dc]');if(dc){const id=dc.dataset.dc;$('dlgD').close();biz=bz(C[id]);try{localStorage.setItem('khata-biz',biz)}catch{}setTab('khata');pushNav();renderAll();show(id)}});
+$('dash').addEventListener('click',e=>{const o=e.target.closest('[data-open]');if(!o)return;e.preventDefault();e.stopPropagation();openDetail(o.dataset.open,o.dataset.ob||null)},true);
 const pickBiz=e=>{const b=e.target.closest('[data-b]');if(!b)return;if(b.dataset.b!=='dash'&&biz==='dash')pushNav();biz=b.dataset.b;cart={};try{localStorage.setItem('khata-biz',biz)}catch{}$('sCust').value='';renderAll();scrollTo(0,0)};
 $('biz').addEventListener('click',pickBiz);$('bcs').addEventListener('click',pickBiz);
 document.querySelector('.tabs').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(b)setTab(b.dataset.t)});
@@ -685,6 +720,7 @@ const FULL={
  'पक्का लॉगआउट करना है?':['पक्का लॉगआउट करना है?','Log out for sure?'],
  'दोबारा खोलने के लिए फिर से Google से लॉगिन करना होगा।':['दोबारा खोलने के लिए फिर से Google से लॉगिन करना होगा।','You will need to sign in with Google again to open it.'],
  'हाँ, लॉगआउट':['हाँ, लॉगआउट','Yes, log out'],
+ 'कुछ नहीं मिला।':['कुछ नहीं मिला।','Nothing found.'],
  'देय तारीख पहले':['देय तारीख पहले','Due date first'],'भुगतान की तारीख:':['भुगतान की तारीख:','Due date:'],
  'भुगतान की तारीख (वैकल्पिक)':['भुगतान की तारीख (वैकल्पिक)','Due date (optional)'],'तारीख निकल गई':['तारीख निकल गई','Overdue'],'आज देय':['आज देय','Due today'],
  '🗑 बिल हटाएँ (गलत बिल)':['🗑 बिल हटाएँ (गलत बिल)','🗑 Delete bill (wrong bill)'],
@@ -732,6 +768,7 @@ const RULES=[
  [/^“(.*)” से कोई ग्राहक नहीं मिला।$/,null,'No customer found for “$1”.'],
  [/^बिल सेव हो गया ✓ (.*)$/,null,'Bill saved ✓ $1'],
  [/^बिल: (.*)$/,null,'Bill: $1'],
+ [/^(.*) · (.*) · (.*)$/,null,null],
  [/^देय तारीख निकल गई: (.*)$/,null,'Overdue since: $1'],[/^आज देय: (.*)$/,null,'Due today: $1'],[/^देय: (.*)$/,null,'Due: $1'],
  [/^(\d+) ग्राहकों की भुगतान तारीख आ गई \/ निकल गई$/,null,'$1 customers due or overdue'],
  [/^प्रिंट भेज दिया ✓ \((.*)\)$/,null,'Sent to printer ✓ ($1)'],
