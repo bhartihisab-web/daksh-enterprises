@@ -67,7 +67,7 @@ header::after{content:"";position:absolute;left:0;right:0;bottom:-12px;height:3p
       <svg class="logo" viewBox="0 0 48 48" aria-hidden="true"><rect x="6" y="4" width="34" height="40" rx="4" fill="#7d1010"/><rect x="9" y="4" width="31" height="40" rx="3" fill="#c42a2a"/><path d="M9 14h31M9 34h31" stroke="#f2b705" stroke-width="2.5"/><circle cx="24.5" cy="24" r="5" fill="none" stroke="#f2b705" stroke-width="2.5"/><path d="M42 10v28" stroke="#f2b705" stroke-width="2" stroke-dasharray="3 3"/></svg>
       <div id="ttl" style="flex:1"><h1>Daksh Enterprises</h1><p id="bizSub">डिजिटल बही खाता और बिक्री · Khata &amp; billing</p></div>
       <div class="navb"><button id="instBtn" type="button" style="display:none;width:auto!important;border-radius:20px!important;padding:0 12px!important;font-size:14px!important;font-weight:700;background:#f2b705!important;color:#3a1d00!important;border-color:#f2b705!important">⬇ ऐप डाउनलोड</button></div>
-      <button type="button" id="setBtn" aria-label="Settings · सेटिंग" title="Settings"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path fill="#fff" d="M19.4 13a7.5 7.5 0 0 0 0-2l2.1-1.6-2-3.5-2.5 1a7.6 7.6 0 0 0-1.7-1l-.4-2.7h-4l-.4 2.7a7.6 7.6 0 0 0-1.7 1l-2.5-1-2 3.5L4.6 11a7.5 7.5 0 0 0 0 2l-2.1 1.6 2 3.5 2.5-1a7.6 7.6 0 0 0 1.7 1l.4 2.7h4l.4-2.7a7.6 7.6 0 0 0 1.7-1l2.5 1 2-3.5zM12 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7z"/></svg></button>
+      <button type="button" id="setBtn" aria-label="Settings · सेटिंग" title="Settings"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="#7d1010" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg></button>
       <div id="who"><span id="whoE"></span><button id="gOut">लॉगआउट</button></div>
     </div>
     <nav class="biz" id="biz" aria-label="Business"></nav>
@@ -140,8 +140,8 @@ body.staff #dash,body.staff .tabs,body.staff #tot,body.staff .bk,body.staff #see
 #staffBox{margin-top:18px;background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:16px;display:grid;gap:10px}
 #staffBox h3{margin:0;font-size:20px}.str{display:flex;align-items:center;gap:10px;border-top:1px solid var(--line);padding-top:10px}.str .who{flex:1;min-width:0}.str small{display:block;color:var(--mute)}
 .bzck{display:flex;gap:8px;flex-wrap:wrap}.bzck label{display:flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:10px;padding:6px 10px;font-weight:600}
-#setBtn{flex:none;width:44px;height:44px;min-height:0;padding:0;margin-left:auto;border-radius:50%;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.35);display:grid;place-items:center;transition:transform .2s}
-#setBtn:active{transform:rotate(60deg) scale(.92)}
+#setBtn{flex:none;width:44px;height:44px;min-height:0;padding:0;margin-left:auto;border-radius:14px;background:linear-gradient(145deg,#ffd75e,#f2a900);border:2px solid rgba(255,255,255,.7);display:grid;place-items:center;box-shadow:0 4px 12px rgba(0,0,0,.28),inset 0 1px 0 rgba(255,255,255,.6)}
+#setBtn svg{transition:transform .45s ease}#setBtn:hover svg,#setBtn:active svg{transform:rotate(90deg)}#setBtn:active{transform:scale(.94)}
 @media(max-width:600px){.top{flex-wrap:nowrap!important}#ttl{flex:1 1 0!important;min-width:0}#ttl h1{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#setBtn{width:40px;height:40px}}
 #who,#langBtn,.navb #instBtn{display:none!important}
 #dlgSet{width:min(420px,94vw)}.setf{display:grid;gap:10px}.setf h3{margin:0}
@@ -152,6 +152,7 @@ body.staff #dash,body.staff .tabs,body.staff #tot,body.staff .bk,body.staff #see
 .seti[aria-expanded=true]{border-color:var(--red);background:#fff5f0}
 #dlgSet{max-height:92vh;overflow:auto}.setp{margin:-4px 0 4px;border:1px solid var(--line);border-radius:12px;padding:12px;background:#fff}
 .setp #staffBox,.setp .bk{margin:0!important;border:0!important;padding:0!important;background:none!important}.setp #staffBox>h3,.setp .bk>h3{display:none}
+.abk{margin-top:12px;border-top:1px dashed var(--line);padding-top:12px}.abk input{width:100%}
 .setp .tools{display:grid!important;grid-template-columns:1fr 1fr;gap:8px}.setp .tools button{font-size:13.5px;width:100%;padding:8px 6px;white-space:normal}
 .seti.out{color:var(--redk);border-color:var(--redk)}body.staff .seti.own{display:none}
 #who button{background:rgba(255,255,255,.15);color:#fff;border:1px solid rgba(255,255,255,.35);min-height:34px;padding:0 10px;font-size:13px}
@@ -293,7 +294,10 @@ body.staff #dash,body.staff .tabs,body.staff #tot,body.staff .bk,body.staff #see
   <section class="bk"><h3>बैकअप · Backup</h3><p>Excel / Google Sheet में खोलने के लिए फ़ाइल डाउनलोड करें, या कॉपी करके Paste करें।</p>
     <div class="tools" style="margin-bottom:10px"><button id="dlK">खाता डाउनलोड (Excel)</button><button id="dlS">बिक्री डाउनलोड (Excel)</button><button id="dlI">आइटम डाउनलोड (Excel)</button></div>
     <div class="tools" style="margin-bottom:10px"><button id="pdK">खाता PDF डाउनलोड</button><button id="pdS">बिक्री PDF डाउनलोड</button><button id="pdI">आइटम PDF डाउनलोड</button></div><p id="pdMsg" class="hint" style="margin:0 0 8px"></p>
-    <div class="tools"><button id="bkK">खाता कॉपी करें</button><button id="bkS">बिक्री कॉपी करें</button><button id="bkI">आइटम कॉपी करें</button></div></section>
+    <div class="tools"><button id="bkK">खाता कॉपी करें</button><button id="bkS">बिक्री कॉपी करें</button><button id="bkI">आइटम कॉपी करें</button></div>
+    <div class="abk"><b>📧 रोज़ अपने-आप बैकअप (Drive + Email)</b><p class="hint" style="margin:4px 0 8px">हर रात पूरा हिसाब Google Drive के "Daksh Enterprises Backup" फ़ोल्डर में सेव होगा और नीचे लिखी Email ID पर भेजा जाएगा।</p>
+      <input id="abEm" type="text" inputmode="email" placeholder="email1@gmail.com, email2@gmail.com" autocomplete="off" autocapitalize="none" spellcheck="false">
+      <button type="button" class="ok" id="abSave" style="margin-top:8px">Email ID सेव करें</button><p class="hint" id="abMsg" style="margin:6px 0 0"></p></div></section>
 </main>
 <style>.bk{background:var(--paper);border:1px dashed var(--line);border-radius:14px;padding:16px;margin:0 0 40px}.bk h3{margin:0;font-size:18px}.bk p{margin:4px 0 10px;color:var(--mute);font-size:14px}</style>
 
@@ -709,6 +713,13 @@ $('instBtn').addEventListener('click',async()=>{if(deferredInstall){deferredInst
   (isIOS?$('dlgIos'):$('dlgAnd')).showModal()});
 addEventListener('popstate',()=>{if(cur||biz!=='dash')goBack()});
 const pushNav=()=>{try{history.pushState({k:1},'')}catch{}};
+let AB=null,abUnsub=null;
+function renderAB(){if(!$('abEm'))return;if(document.activeElement!==$('abEm'))$('abEm').value=(AB&&AB.emails||[]).join(', ');
+  const L=AB&&AB.last;$('abMsg').textContent=L?('आखिरी बैकअप: '+new Date(L.at).toLocaleString('en-IN')+(L.ok?' ✓':' — गड़बड़: '+(L.err||''))):'अभी तक कोई बैकअप नहीं हुआ।'}
+$('abSave').addEventListener('click',async()=>{const list=$('abEm').value.split(/[\s,;]+/).map(s=>s.trim().toLowerCase()).filter(Boolean);
+  const bad=list.filter(e=>!/^[^@\s]+@[^@\s]+\.[a-z]{2,}$/i.test(e));if(bad.length){$('abMsg').textContent='गलत Email: '+bad.join(', ');return}
+  if(list.length>5){$('abMsg').textContent='ज़्यादा से ज़्यादा 5 Email ID';return}
+  try{await db.collection('dk_private').doc('backup').set({...(AB||{}),emails:list,updated:Date.now()});$('abMsg').textContent='सेव हो गया ✓ — आज रात से बैकअप इन पर जाएगा।'}catch(err){$('abMsg').textContent='सेव नहीं हुआ: '+(err&&err.message||'error')}});
 function renderStaff(){const l=Object.entries(ST).sort((a,b)=>(a[1].created||0)-(b[1].created||0));
   $('stList').innerHTML=l.length?l.map(([id,s])=>'<div class="str"><span class="av">'+esc((s.name||'?')[0].toUpperCase())+'</span><span class="who"><b>'+esc(s.name)+'</b><small>ID: '+esc(s.user)+' · '+esc((s.biz||[]).map(b=>(BIZ.find(x=>x.id===b)||{}).name).join(', '))+'</small></span><button type="button" class="dlc" data-stdel="'+esc(id)+'" aria-label="स्टाफ हटाएँ" title="स्टाफ हटाएँ">🗑</button></div>').join(''):'<p class="hint" style="margin:0">अभी कोई स्टाफ नहीं है।</p>'}
 $('stAdd').addEventListener('click',()=>{$('stN').value='';$('stU').value='';$('stP').value='';$('eSt').textContent='';$('stSave').disabled=false;
@@ -988,6 +999,7 @@ else{
         if(err&&err.code==='permission-denied'){auth.signOut().then(()=>{$('lErr').textContent=(u.email||'यह खाता')+' को अनुमति नहीं है। मालिक से जुड़वाएँ या दूसरे खाते से लॉगिन करें।'})}
         else status('लोड नहीं हुआ: '+(err&&err.message||'error'),true)}));
     sub('customers',o=>C=o);sub('entries',o=>E=o);sub('items',o=>I=o);sub('sales',o=>S=o);
+    if(ROLE==='owner')unsubs.push(db.collection('dk_private').doc('backup').onSnapshot?db.collection('dk_private').doc('backup').onSnapshot(s=>{AB=s.exists?s.data():null;renderAB()},()=>{}):()=>{});
     if(ROLE==='owner')unsubs.push(db.collection('dk_staff').onSnapshot(s=>{const o={};s.docs.forEach(x=>o[x.id]=x.data());ST=o;renderStaff()},()=>{}));
     unsubs.push(db.collection('dk_settings').onSnapshot(s=>{const o={};s.docs.forEach(x=>o[x.id]=x.data());SET=o;lastQR='';if($('dlgPay').open)renderSell()},()=>{}));
   });
@@ -1087,6 +1099,9 @@ const FULL={
  '⚙️ सेटिंग':['⚙️ सेटिंग','⚙️ Settings'],'भाषा':['भाषा','Language'],'📲 ऐप इंस्टॉल करें':['📲 ऐप इंस्टॉल करें','📲 Install app'],
  '👥 सेल्समैन / स्टाफ':['👥 सेल्समैन / स्टाफ','👥 Salesmen / staff'],'💾 बैकअप / डाउनलोड':['💾 बैकअप / डाउनलोड','💾 Backup / download'],
  '🔄 ऐप रिफ्रेश करें':['🔄 ऐप रिफ्रेश करें','🔄 Refresh app'],'🚪 लॉगआउट':['🚪 लॉगआउट','🚪 Logout'],
+ '📧 रोज़ अपने-आप बैकअप (Drive + Email)':['📧 रोज़ अपने-आप बैकअप (Drive + Email)','📧 Daily auto backup (Drive + Email)'],
+ 'हर रात पूरा हिसाब Google Drive के "Daksh Enterprises Backup" फ़ोल्डर में सेव होगा और नीचे लिखी Email ID पर भेजा जाएगा।':['हर रात पूरा हिसाब Google Drive के "Daksh Enterprises Backup" फ़ोल्डर में सेव होगा और नीचे लिखी Email ID पर भेजा जाएगा।','Every night the full records are saved to the "Daksh Enterprises Backup" folder in Google Drive and emailed to the IDs below.'],
+ 'Email ID सेव करें':['Email ID सेव करें','Save email IDs'],'अभी तक कोई बैकअप नहीं हुआ।':['अभी तक कोई बैकअप नहीं हुआ।','No backup yet.'],
  'खाता PDF डाउनलोड':['खाता PDF डाउनलोड','Download khata (PDF)'],
  'बिक्री PDF डाउनलोड':['बिक्री PDF डाउनलोड','Download sales (PDF)'],
  'आइटम PDF डाउनलोड':['आइटम PDF डाउनलोड','Download items (PDF)'],
