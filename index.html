@@ -40,8 +40,9 @@ header::after{content:"";position:absolute;left:0;right:0;bottom:-12px;height:3p
 .logo{width:46px;height:46px;flex:none}
 .top h1{margin:0;font-size:clamp(24px,5vw,34px);line-height:1.05;font-weight:800}
 .top p{margin:0;opacity:.85;font-size:14px}
-.biz{display:flex;gap:8px;overflow-x:auto;padding:10px 0 4px;scrollbar-width:none}
-.biz button{flex:none;background:rgba(255,255,255,.14);color:#fff;padding:0 14px;border:1px solid rgba(255,255,255,.3);border-radius:22px;font-size:15px}
+.biz{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;padding:10px 0 4px}
+.biz button{background:rgba(255,255,255,.14);color:#fff;padding:4px 8px;border:1px solid rgba(255,255,255,.3);border-radius:14px;font-size:15px;line-height:1.15;white-space:normal;text-align:center}
+@media(max-width:600px){.biz{gap:5px}.biz button{font-size:12.5px;padding:4px 3px;min-height:46px;border-radius:12px}}
 .biz button[aria-pressed=true]{background:var(--yel);color:#3a1d00;border-color:var(--yel);font-weight:700}
 .tot{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1fr);background:var(--paper);color:var(--ink);border-radius:14px;margin:12px 0 26px;box-shadow:0 10px 24px rgba(0,0,0,.18);overflow:hidden}
 .tot div{padding:14px 16px}.tot div+div{border-left:1px solid var(--line)}
