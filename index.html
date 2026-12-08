@@ -84,6 +84,8 @@ header::after{content:"";position:absolute;left:0;right:0;bottom:-12px;height:3p
 .who{flex:1}.who b{display:block;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.who small{color:var(--mute);font-size:13px}
 .amt{text-align:right}
 .due{display:block;font-size:12px!important;color:#9a6700!important;font-weight:600}.due.over{color:var(--redk)!important}.due.tday{color:#c2410c!important}
+.dlc{flex:none;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;font-size:16px;color:var(--mute);border:1px solid var(--line);background:var(--bg)}
+.dlc:hover{color:var(--redk);border-color:var(--redk)}
 .wab{flex:none;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:#25d366;color:#fff;font-size:18px;text-decoration:none}
 .dueBox{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:8px;font-size:14px}.dueBox input{min-height:40px;border:1px solid var(--line);border-radius:10px;padding:0 10px;background:var(--bg);color:var(--ink)}
 .dueBox button{min-height:40px;padding:0 12px;background:var(--bg);border:1px solid var(--line);color:var(--ink)}
@@ -381,7 +383,7 @@ function renderList(){
   if(!all.length){$('list').innerHTML='<div class="empty">इस business में अभी कोई ग्राहक नहीं।<br>“+ ग्राहक” दबाकर पहला खाता शुरू करें।</div>';return}
   if(!ids.length){$('list').innerHTML='<div class="empty">“'+esc(q)+'” से कोई ग्राहक नहीं मिला।</div>';return}
   $('list').innerHTML=ids.map(id=>{const c=C[id],b=bal(id);
-    return '<button class="row" data-id="'+esc(id)+'"><span class="av">'+esc((c.name.trim()[0]||'?').toUpperCase())+'</span><span class="who"><b>'+esc(c.name)+'</b><small>'+(c.phone?esc(c.phone):'मोबाइल नहीं')+'</small>'+(dueInfo(id)?'<small class="due'+(dueInfo(id).over?' over':dueInfo(id).todayDue?' tday':'')+'">'+(dueInfo(id).over?'देय तारीख निकल गई: ':dueInfo(id).todayDue?'आज देय: ':'देय: ')+esc(dShow(dueInfo(id).d))+'</small>':'')+'</span>'+(b>0&&c.phone?'<a class="wab" data-wa="'+esc(id)+'" aria-label="WhatsApp" title="WhatsApp">💬</a>':'')+'<span class="amt"><b class="num '+(b>0?'pos':b<0?'neg':'')+'">'+fmt(b)+'</b><small>'+(b>0?'मिलेंगे':b<0?'देने हैं':'हिसाब बराबर')+'</small></span></button>'}).join('');
+    return '<button class="row" data-id="'+esc(id)+'"><span class="av">'+esc((c.name.trim()[0]||'?').toUpperCase())+'</span><span class="who"><b>'+esc(c.name)+'</b><small>'+(c.phone?esc(c.phone):'मोबाइल नहीं')+'</small>'+(dueInfo(id)?'<small class="due'+(dueInfo(id).over?' over':dueInfo(id).todayDue?' tday':'')+'">'+(dueInfo(id).over?'देय तारीख निकल गई: ':dueInfo(id).todayDue?'आज देय: ':'देय: ')+esc(dShow(dueInfo(id).d))+'</small>':'')+'</span>'+(b>0&&c.phone?'<a class="wab" data-wa="'+esc(id)+'" aria-label="WhatsApp" title="WhatsApp">💬</a>':'')+'<span class="amt"><b class="num '+(b>0?'pos':b<0?'neg':'')+'">'+fmt(b)+'</b><small>'+(b>0?'मिलेंगे':b<0?'देने हैं':'हिसाब बराबर')+'</small></span><span class="dlc" role="button" tabindex="0" data-delc="'+esc(id)+'" aria-label="ग्राहक हटाएँ" title="ग्राहक हटाएँ">🗑</span></button>'}).join('');
 }
 function renderItems(){
   const q=$('qt').value.trim().toLowerCase(),all=mine(I).sort((a,b)=>a[1].name.localeCompare(b[1].name));
@@ -531,7 +533,7 @@ const pushNav=()=>{try{history.pushState({k:1},'')}catch{}};
 const pickBiz=e=>{const b=e.target.closest('[data-b]');if(!b)return;if(b.dataset.b!=='dash'&&biz==='dash')pushNav();biz=b.dataset.b;cart={};try{localStorage.setItem('khata-biz',biz)}catch{}$('sCust').value='';renderAll();scrollTo(0,0)};
 $('biz').addEventListener('click',pickBiz);$('bcs').addEventListener('click',pickBiz);
 document.querySelector('.tabs').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(b)setTab(b.dataset.t)});
-$('list').addEventListener('click',e=>{const w=e.target.closest('[data-wa]');if(w){e.preventDefault();e.stopPropagation();const c=C[w.dataset.wa];const ph=(c.phone||'').replace(/\D/g,'').slice(-10);window.open('https://wa.me/'+(ph.length===10?'91'+ph:'')+'?text='+encodeURIComponent(reminder(w.dataset.wa)),'_blank');return}const r=e.target.closest('.row');if(r){pushNav();show(r.dataset.id)}});
+$('list').addEventListener('click',e=>{const dc=e.target.closest('[data-delc]');if(dc){e.preventDefault();e.stopPropagation();const c=C[dc.dataset.delc];if(!c)return;pending={kind:'c',id:dc.dataset.delc};$('xMsg').textContent=c.name+' और उनकी सारी एंट्री हमेशा के लिए हट जाएँगी।';$('dlgX').showModal();return}const w=e.target.closest('[data-wa]');if(w){e.preventDefault();e.stopPropagation();const c=C[w.dataset.wa];const ph=(c.phone||'').replace(/\D/g,'').slice(-10);window.open('https://wa.me/'+(ph.length===10?'91'+ph:'')+'?text='+encodeURIComponent(reminder(w.dataset.wa)),'_blank');return}const r=e.target.closest('.row');if(r){pushNav();show(r.dataset.id)}});
 $('q').addEventListener('input',renderList);$('sort').addEventListener('change',renderList);
 $('qt').addEventListener('input',renderItems);$('qi').addEventListener('input',renderSell);
 $('back').addEventListener('click',()=>history.back());
