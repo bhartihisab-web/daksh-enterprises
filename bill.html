@@ -26,7 +26,6 @@ button{min-height:50px;border:0;border-radius:12px;font:600 17px system-ui,sans-
 <main>
   <pre id="rc">बिल लोड हो रहा है… · Loading bill…</pre>
   <div class="btns" id="btns" style="display:none">
-    <button id="pdf" type="button">📄 PDF डाउनलोड करें · Download PDF</button>
     <button id="prn" type="button">🖨 प्रिंट · Print</button>
   </div>
   <p id="msg"></p>
@@ -46,7 +45,7 @@ else firebase.firestore().collection('dk_pub').doc(id).get().then(s=>{
   $('btns').style.display='';document.title='Bill '+(data.bill||'')+' · '+(data.biz||'Daksh Enterprises');
 }).catch(e=>{$('rc').textContent='बिल लोड नहीं हुआ · Could not load bill'});
 let jp=null;const loadJ=()=>jp||(jp=new Promise((r,j)=>{const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js';s.onload=()=>r(window.jspdf.jsPDF);s.onerror=()=>{jp=null;j(new Error('load failed'))};document.head.appendChild(s)}));
-$('pdf').addEventListener('click',async()=>{if(!data)return;$('msg').textContent='PDF बन रहा है…';
+($('pdf')||document.createElement('i')).addEventListener('click',async()=>{if(!data)return;$('msg').textContent='PDF बन रहा है…';
   try{const jsPDF=await loadJ();const lines=String(data.text).split('\n');const cols=Math.max(...lines.map(l=>[...l].length),20);
     const fpx=28,cv=document.createElement('canvas'),cx=cv.getContext('2d'),font=fpx+'px "Courier New",ui-monospace,monospace';cx.font=font;
     const cw=cx.measureText('M').width,lh=fpx*1.35;cv.width=Math.ceil(cols*cw+20);cv.height=Math.ceil(lines.length*lh+20);

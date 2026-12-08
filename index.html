@@ -349,12 +349,10 @@ dialog .big{font-size:26px;font-weight:800}
   <pre id="rcpt"></pre>
   <div class="prb">
     <button type="button" id="prSys">🖨 प्रिंट (कोई भी प्रिंटर)</button>
-    <button type="button" id="prPdf">📄 PDF डाउनलोड</button>
     <button type="button" id="prBt">ब्लूटूथ थर्मल प्रिंटर से प्रिंट</button>
     <button type="button" id="prRaw">RawBT ऐप से प्रिंट (Android)</button>
     <div id="waRow" style="display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px"><input id="prPh" inputmode="numeric" maxlength="13" placeholder="ग्राहक का WhatsApp नंबर" style="min-height:46px;border:1px solid var(--line);border-radius:10px;padding:0 10px;background:var(--bg);color:var(--ink)"><button type="button" id="prWaPdf" style="background:#25d366;color:#fff;padding:0 12px">बिल WhatsApp पर भेजें</button></div>
-    <button type="button" id="prShareF">PDF फ़ाइल शेयर करें</button>
-    <button type="button" id="prWa">WhatsApp पर बिल (टेक्स्ट) भेजें</button>
+
     <button type="button" id="prDel">🗑 बिल हटाएँ (गलत बिल)</button>
   </div>
   <p id="prMsg"></p>
@@ -566,7 +564,7 @@ function escpos(text){const enc=[];const push=(...b)=>enc.push(...b);
   push(0x0A,0x0A,0x0A,0x1D,0x56,0x42,0x00);return new Uint8Array(enc)}
 function renderPr(){document.querySelectorAll('#dlgPr [data-w]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.w===prW));
   $('rcpt').textContent=receiptText(prId,prSale,prW!=='a4');
-  $('prWa').style.display=prSale.cphone?'':'none';
+  
   $('prRaw').style.display=/android/i.test(navigator.userAgent)?'':'none'}
 function openPrint(id,s){if(!s)return;prId=id;prSale=s;$('prMsg').textContent='';$('prPh').value=s.cphone||'';renderPr();$('dlgPr').showModal()}
 document.querySelectorAll('#dlgPr [data-w]').forEach(b=>b.addEventListener('click',()=>{prW=b.dataset.w;try{localStorage.setItem('khata-prw',prW)}catch{}renderPr()}));
@@ -601,26 +599,18 @@ async function makePdf(){const jsPDF=await loadJsPDF();
     const name='Bill-'+String(prId).slice(-6).toUpperCase()+'.pdf';const blob=doc.output('blob');
     return {name,blob,file:new File([blob],name,{type:'application/pdf'})}}
 function dlBlob(blob,name){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500)}
-$('prPdf').addEventListener('click',async()=>{const msg=$('prMsg');msg.textContent='PDF बन रहा है…';
+($('prPdf')||document.createElement('i')).addEventListener('click',async()=>{const msg=$('prMsg');msg.textContent='PDF बन रहा है…';
   try{const {name,blob}=await makePdf();dlBlob(blob,name);msg.textContent='PDF डाउनलोड हो गया ✓ ('+name+')'}
   catch(err){msg.textContent='PDF नहीं बना: '+(err&&err.message||'error')}});
 const BASE=location.origin+location.pathname.replace(/[^/]*$/,'');
 const rid=()=>{const c='abcdefghijkmnopqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789';let s='';const a=new Uint8Array(20);crypto.getRandomValues(a);a.forEach(x=>s+=c[x%c.length]);return s};
-$('prWaPdf').addEventListener('click',async()=>{const msg=$('prMsg');
+$('prWaPdf').addEventListener('click',()=>{const msg=$('prMsg');
   const ph=$('prPh').value.replace(/\D/g,'').slice(-10);
   if(ph.length!==10){msg.textContent='10 अंकों का WhatsApp नंबर डालें';$('prPh').focus();return}
-  const w=window.open('about:blank','_blank');msg.textContent='लिंक बन रहा है…';
-  try{let pid=prSale.pub;
-    if(!pid){pid=rid();await db.collection('dk_pub').doc(pid).set({text:receiptText(prId,prSale,false),bill:String(prId).slice(-6).toUpperCase(),biz:(BIZ.find(x=>x.id===bz(prSale))||{}).name||'',total:+prSale.total,created:Date.now()});
-      await save('sales',prId,{...prSale,pub:pid});prSale={...prSale,pub:pid}}
-    const link=BASE+'bill.html?b='+pid;const bn=(BIZ.find(x=>x.id===bz(prSale))||{}).name||'';
-    const T=window.khataLang&&window.khataLang()==='en';
-    const txt=T?('Hello'+(prSale.cname?' '+prSale.cname:'')+', your bill from '+bn+' (Rs. '+money(prSale.total)+'). View / download PDF: '+link)
-               :('नमस्ते'+(prSale.cname?' '+prSale.cname+' जी':'')+', '+bn+' का आपका बिल (₹'+money(prSale.total)+')। बिल देखें / PDF डाउनलोड करें: '+link);
-    const url='https://wa.me/91'+ph+'?text='+encodeURIComponent(txt);
-    if(w)w.location.href=url;else location.href=url;msg.textContent='WhatsApp खुल गया ✓ — भेजें दबाएँ';
-  }catch(err){if(w)w.close();msg.textContent='लिंक नहीं बना: '+(err&&err.message||'error')}});
-$('prShareF').addEventListener('click',async()=>{const msg=$('prMsg');msg.textContent='PDF बन रहा है…';
+  const txt='```\n'+receiptText(prId,prSale,false)+'\n```';
+  const url='https://wa.me/91'+ph+'?text='+encodeURIComponent(txt);
+  const w=window.open(url,'_blank');if(!w)location.href=url;msg.textContent='WhatsApp खुल गया ✓ — भेजें दबाएँ'});
+($('prShareF')||document.createElement('i')).addEventListener('click',async()=>{const msg=$('prMsg');msg.textContent='PDF बन रहा है…';
   try{const {name,blob,file}=await makePdf();
     if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:name});msg.textContent='PDF भेज दिया ✓'}
     else{dlBlob(blob,name);msg.textContent='PDF डाउनलोड हो गया ✓ ('+name+')'}}
@@ -628,7 +618,7 @@ $('prShareF').addEventListener('click',async()=>{const msg=$('prMsg');msg.textCo
 $('prRaw').addEventListener('click',()=>{const d=escpos(receiptText(prId,prSale,true));let b='';d.forEach(x=>b+=String.fromCharCode(x));
   location.href='intent:base64,'+btoa(b)+'#Intent;scheme=rawbt;package=ru.a402d.rawbtprinter;end;'});
 $('prDel').addEventListener('click',()=>{if(!prId||!S[prId]){$('prMsg').textContent='बिल अभी सेव हो रहा है, थोड़ी देर में दोबारा दबाएँ।';return}$('dlgPr').close();pending={kind:'s',id:prId};$('xMsg').textContent=fmt(S[prId].total)+' का बिल हटेगा और खाते की एंट्री भी हटेगी।';$('dlgX').showModal()});
-$('prWa').addEventListener('click',()=>{const ph=String(prSale.cphone||'').replace(/\D/g,'').slice(-10);
+($('prWa')||document.createElement('i')).addEventListener('click',()=>{const ph=String(prSale.cphone||'').replace(/\D/g,'').slice(-10);
   window.open('https://wa.me/'+(ph.length===10?'91'+ph:'')+'?text='+encodeURIComponent(receiptText(prId,prSale,false)),'_blank')});
 function sheetRows(){
   const bnm=o=>BIZ.find(x=>x.id===bz(o))?.name||'';
