@@ -44,6 +44,13 @@ header::after{content:"";position:absolute;left:0;right:0;bottom:-12px;height:3p
 .biz button{background:rgba(255,255,255,.14);color:#fff;padding:4px 8px;border:1px solid rgba(255,255,255,.3);border-radius:14px;font-size:15px;line-height:1.15;white-space:normal;text-align:center}
 @media(max-width:600px){.biz{gap:5px}.biz button{font-size:12.5px;padding:4px 3px;min-height:46px;border-radius:12px}}
 .biz button[aria-pressed=true]{background:var(--yel);color:#3a1d00;border-color:var(--yel);font-weight:700}
+.biz button[data-b=vprep]{background:#2563c9;border-color:#2563c9}
+.biz button[data-b=vps]{background:#16804a;border-color:#16804a}
+.biz button[data-b=pizza]{background:#e06a12;border-color:#e06a12}
+.biz button[data-b=vprep],.biz button[data-b=vps],.biz button[data-b=pizza]{color:#fff;opacity:.78}
+.biz button[data-b][aria-pressed=true]:not([data-b=dash]){opacity:1;color:#fff;font-weight:700;box-shadow:0 0 0 3px #fff,0 0 0 5px var(--yel)}
+.bc[data-b=vprep]{--bcc:#2563c9}.bc[data-b=vps]{--bcc:#16804a}.bc[data-b=pizza]{--bcc:#e06a12}
+.bc[data-b]{border-top-color:var(--bcc)}.bc[data-b]:hover{border-color:var(--bcc)}.bc[data-b] h3,.bc[data-b] .go{color:var(--bcc)}
 .tot{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1fr);background:var(--paper);color:var(--ink);border-radius:14px;margin:12px 0 26px;box-shadow:0 10px 24px rgba(0,0,0,.18);overflow:hidden}
 .tot div{padding:14px 16px}.tot div+div{border-left:1px solid var(--line)}
 .tot small{display:block;color:var(--mute);font-size:13px;line-height:1.3}
@@ -360,8 +367,8 @@ dialog .big{font-size:26px;font-weight:800}
   <p id="prMsg"></p>
   <div class="dact"><button type="button" class="cancel" data-close>बंद करें</button></div></form></dialog>
 <pre id="printArea"></pre>
-<dialog id="dlgD"><form method="dialog"><h3 id="dT"></h3><p id="dTot"></p><div id="dList"></div>
-  <div class="dact"><button class="cancel">बंद करें</button></div></form></dialog>
+<dialog id="dlgD"><form method="dialog"><h3 id="dT"></h3><p id="dTot"></p><div id="dList"></div><p id="dMsg" class="hint" style="margin:0"></p>
+  <div class="dact"><button type="button" class="cancel" id="dPdf">📄 PDF डाउनलोड</button><button class="cancel">बंद करें</button></div></form></dialog>
 <style>
 #dlgPay{width:min(440px,96vw);max-height:94vh;overflow:auto}
 #dlgPay form{gap:12px}
@@ -659,6 +666,7 @@ $('instBtn').addEventListener('click',async()=>{if(deferredInstall){deferredInst
   (isIOS?$('dlgIos'):$('dlgAnd')).showModal()});
 addEventListener('popstate',()=>{if(cur||biz!=='dash')goBack()});
 const pushNav=()=>{try{history.pushState({k:1},'')}catch{}};
+let dPdf=null;
 function openDetail(kind,ob){
   const bn=id=>(BIZ.find(x=>x.id===id)||{}).name||'';const inB=o=>!ob||bz(o)===ob;
   if(kind==='items'||kind==='cust'){biz=ob;try{localStorage.setItem('khata-biz',biz)}catch{}pushNav();renderAll();setTab(kind==='items'?'items':'khata');scrollTo(0,0);return}
@@ -669,14 +677,16 @@ function openDetail(kind,ob){
     rows=ss.map(([id,s])=>'<div class="dr"><span class="who"><b class="num">'+fmt(s.total)+'</b><small>'+esc(dShow(s.date))+', '+esc(tShow(s.created))+' · '+esc(ob?'':bn(bz(s))+' · ')+esc(s.cname||'Walk-in')+'</small><small>'+esc((s.lines||[]).map(l=>l.name+' ×'+l.qty).join(', '))+'</small></span><button type="button" class="del" data-dpr="'+esc(id)+'">प्रिंट</button></div>').join('');
     $('dT').textContent=title+(kind==='sale'?T('कुल बिक्री','Total sales'):T('आज की बिक्री','Today\'s sales'));
     $('dTot').textContent=n+T(' बिल — कुल ',' bills — total ')+fmt(tot);
+    dPdf={title:$('dT').textContent+' — '+$('dTot').textContent,head:['Date','Time','Business','Customer','Payment','Items','Total'],rows:ss.map(([,s])=>[dShow(s.date),tShow(s.created),bn(bz(s)),s.cname||'Walk-in',({cash:'Cash',upi:'UPI',mix:'Cash+UPI',udh:'Udhaar',adv:'Advance'})[s.pay]||s.pay||'',(s.lines||[]).map(l=>l.name+' ×'+l.qty).join(', '),fmt(s.total)]),fname:kind==='sale'?'total-sales':'today-sales',num:[6]};
   }else{
     const cs=Object.keys(C).filter(id=>inB(C[id])&&(kind==='get'?bal(id)>0:bal(id)<0)).sort((a,b)=>Math.abs(bal(b))-Math.abs(bal(a)));
     n=cs.length;tot=cs.reduce((a,id)=>a+Math.abs(bal(id)),0);
     rows=cs.map(id=>{const c=C[id],di=dueInfo(id);return '<button type="button" class="dr" data-dc="'+esc(id)+'"><span class="av">'+esc((c.name.trim()[0]||'?').toUpperCase())+'</span><span class="who" style="flex:1"><b>'+esc(c.name)+'</b><small>'+esc(ob?'':bn(bz(c))+' · ')+esc(c.phone||'')+'</small>'+(di?'<small class="due'+(di.over?' over':di.todayDue?' tday':'')+'">'+(di.over?'देय तारीख निकल गई: ':di.todayDue?'आज देय: ':'देय: ')+esc(dShow(di.d))+'</small>':'')+'</span>'+(c.phone?'<a class="clb" href="tel:'+esc(String(c.phone).replace(/[^\\d+]/g,''))+'" data-call="1" aria-label="Call" title="Call"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="#fff" d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1A17 17 0 0 1 3 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.3 0 .7-.2 1l-2.3 2.2z"/></svg><span>कॉल</span></a>':'')+(kind==='get'&&c.phone?'<span class="wab" data-dwa="'+esc(id)+'"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="#fff" d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 2a8 8 0 1 1-4.1 14.9l-.3-.2-2.9.8.8-2.8-.2-.3A8 8 0 0 1 12 4zm-3.3 4c-.2 0-.5 0-.7.3-.3.3-.9.9-.9 2.2s.9 2.5 1 2.7c.1.2 1.8 2.9 4.5 3.9 2.2.9 2.7.7 3.2.7.5-.1 1.6-.7 1.8-1.3.2-.6.2-1.2.2-1.3-.1-.1-.3-.2-.6-.4l-1.8-.9c-.3-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.6.1-.3-.1-1.1-.4-2.1-1.3-.8-.7-1.3-1.5-1.4-1.8-.2-.3 0-.4.1-.5l.4-.5.3-.4v-.4l-.9-2.1c-.2-.5-.4-.5-.6-.5h-.5z"/></svg><span>WhatsApp</span></span>':'')+'<b class="num '+(kind==='get'?'pos':'neg')+'">'+fmt(bal(id))+'</b></button>'}).join('');
     $('dT').textContent=title+(kind==='get'?T('बकाया मिलना','Dues to get'):T('देना है','To give'));
     $('dTot').textContent=n+T(' ग्राहक — कुल ',' customers — total ')+fmt(tot);
+    dPdf={title:$('dT').textContent+' — '+$('dTot').textContent,head:['Customer','Business','Phone','Due date','Amount'],rows:cs.map(id=>{const c=C[id],di=dueInfo(id);return [c.name,bn(bz(c)),c.phone||'',di?dShow(di.d):'',fmt(Math.abs(bal(id)))]}),fname:kind==='get'?'dues':'advance',num:[4]};
   }
-  $('dList').innerHTML=rows||'<div class="empty">कुछ नहीं मिला।</div>';
+  $('dList').innerHTML=rows||'<div class="empty">कुछ नहीं मिला।</div>';$('dMsg').textContent='';
   $('dlgD').showModal();
 }
 $('dList').addEventListener('click',e=>{if(e.target.closest('[data-call]')){e.stopPropagation();return}
@@ -848,6 +858,8 @@ async function tablePdf(title,head,rows,fname,numCols){const jsPDF=await loadJsP
   dlBlob(doc.output('blob'),fname+'-'+today()+'.pdf')}
 const pdfBtn=(id,fn)=>$(id).addEventListener('click',async()=>{const b=$(id),m=$('pdMsg');b.disabled=true;m.textContent='PDF बन रहा है…';
   try{await fn();m.textContent='PDF डाउनलोड हो गया ✓'}catch(err){m.textContent='PDF नहीं बना: '+(err&&err.message||'error')}finally{b.disabled=false}});
+$('dPdf').addEventListener('click',async()=>{if(!dPdf)return;const b=$('dPdf'),m=$('dMsg');b.disabled=true;m.textContent='PDF बन रहा है…';
+  try{await tablePdf(dPdf.title,dPdf.head,dPdf.rows,dPdf.fname,dPdf.num);m.textContent='PDF डाउनलोड हो गया ✓'}catch(err){m.textContent='PDF नहीं बना: '+(err&&err.message||'error')}finally{b.disabled=false}});
 pdfBtn('pdK',()=>tablePdf('खाता · Khata',['Business','Customer','Phone','Date','Type','Amount','Note'],sheetRows().k.map(r=>{r=r.slice(0,7);r[2]=String(r[2]).replace(/^'/,'');return r}),'khata',[5]));
 pdfBtn('pdS',()=>tablePdf('बिक्री · Sales',['Business','Date','Time','Customer','Payment','Items','Total'],sheetRows().s.map(r=>r.slice(0,7)),'bikri',[6]));
 pdfBtn('pdI',()=>tablePdf('आइटम · Items',['Business','Item','Price'],sheetRows().i,'items',[2]));
@@ -980,6 +992,7 @@ const FULL={
  'Google से लॉगिन':['Google से लॉगिन','Sign in with Google'],
  'WhatsApp याद दिलाएँ':['WhatsApp पर याद दिलाएँ','WhatsApp reminder'],
  'आइटम डाउनलोड (Excel)':['आइटम डाउनलोड (Excel)','Download items (Excel)'],
+ '📄 PDF डाउनलोड':['📄 PDF डाउनलोड','📄 Download PDF'],
  'खाता PDF डाउनलोड':['खाता PDF डाउनलोड','Download khata (PDF)'],
  'बिक्री PDF डाउनलोड':['बिक्री PDF डाउनलोड','Download sales (PDF)'],
  'आइटम PDF डाउनलोड':['आइटम PDF डाउनलोड','Download items (PDF)'],
