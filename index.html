@@ -7,7 +7,8 @@
 <meta name="theme-color" content="#a51c1c">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
-<link rel="apple-touch-icon" href="icon.svg">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-title" content="Daksh Khata">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Mukta:wght@400;600;800&display=swap" rel="stylesheet">
@@ -54,7 +55,7 @@ header::after{content:"";position:absolute;left:0;right:0;bottom:-12px;height:3p
     <div class="top">
       <svg class="logo" viewBox="0 0 48 48" aria-hidden="true"><rect x="6" y="4" width="34" height="40" rx="4" fill="#7d1010"/><rect x="9" y="4" width="31" height="40" rx="3" fill="#c42a2a"/><path d="M9 14h31M9 34h31" stroke="#f2b705" stroke-width="2.5"/><circle cx="24.5" cy="24" r="5" fill="none" stroke="#f2b705" stroke-width="2.5"/><path d="M42 10v28" stroke="#f2b705" stroke-width="2" stroke-dasharray="3 3"/></svg>
       <div id="ttl" style="flex:1"><h1>Daksh Enterprises</h1><p id="bizSub">डिजिटल बही खाता और बिक्री · Khata &amp; billing</p></div>
-      <div class="navb"><button id="navBack" type="button" aria-label="वापस" title="वापस">←</button><button id="navRef" type="button" aria-label="रिफ्रेश" title="रिफ्रेश">↻</button></div>
+      <div class="navb"><button id="instBtn" type="button" style="display:none;width:auto!important;border-radius:20px!important;padding:0 12px!important;font-size:14px!important;font-weight:700;background:#f2b705!important;color:#3a1d00!important;border-color:#f2b705!important">⬇ ऐप डाउनलोड</button></div>
       <div id="who"><span id="whoE"></span><button id="gOut">लॉगआउट</button></div>
     </div>
     <nav class="biz" id="biz" aria-label="Business"></nav>
@@ -89,7 +90,11 @@ header::after{content:"";position:absolute;left:0;right:0;bottom:-12px;height:3p
 .gbtn svg{width:20px;height:20px}
 .top{flex-wrap:wrap}
 @media(max-width:600px){.top{row-gap:8px}#ttl{flex:1 1 calc(100% - 52px)!important}.navb{margin-left:auto}#who{flex-wrap:nowrap!important}.top h1{font-size:24px}.top .logo{width:36px;height:36px}.navb button{width:36px!important;min-height:36px!important;font-size:18px!important}#who button,#langBtn{min-height:34px!important;padding:0 9px!important;font-size:13px!important}}
-.navb{display:flex;gap:6px;flex:none}.navb button{width:40px;min-height:40px;padding:0;border-radius:50%;background:rgba(255,255,255,.15);color:#fff;border:1px solid rgba(255,255,255,.4);font-size:20px;line-height:1}
+.navb{display:flex;gap:6px;flex:none}
+html,body{overscroll-behavior-y:contain}
+#ptr{position:fixed;top:0;left:50%;z-index:50;width:40px;height:40px;border-radius:50%;background:#fff;color:#a51c1c;box-shadow:0 4px 14px rgba(0,0,0,.25);display:grid;place-items:center;font-size:22px;opacity:0;transform:translate(-50%,-50px);pointer-events:none;transition:opacity .15s}
+#ptr::before{content:"↻"}#ptr.go{background:#a51c1c;color:#fff}#ptr.spin{animation:ptrs .6s linear infinite;opacity:1}
+@keyframes ptrs{to{transform:translate(-50%,60px) rotate(360deg)}}.navb button{width:40px;min-height:40px;padding:0;border-radius:50%;background:rgba(255,255,255,.15);color:#fff;border:1px solid rgba(255,255,255,.4);font-size:20px;line-height:1}
 #who{display:none;align-items:center;gap:8px;font-size:13px;opacity:.95;flex-wrap:wrap;justify-content:flex-end}
 #who button{background:rgba(255,255,255,.15);color:#fff;border:1px solid rgba(255,255,255,.35);min-height:34px;padding:0 10px;font-size:13px}
 @media(max-width:600px){#whoE{display:none}}
@@ -261,6 +266,12 @@ dialog .big{font-size:26px;font-weight:800}
   <label>दाम · Price (₹)<input id="iP" type="number" inputmode="decimal" min="0" step="0.01"></label>
   <p class="err" id="eI"></p>
   <div class="dact"><button type="button" class="cancel" data-close>रद्द</button><button class="ok">सेव करें</button></div></form></dialog>
+<dialog id="dlgIos"><form method="dialog" style="padding:20px;display:grid;gap:10px"><h3 style="margin:0">ऐप कैसे डालें (iPhone)</h3>
+  <p style="margin:0">1. नीचे Share बटन (□↑) दबाएँ।</p><p style="margin:0">2. “Add to Home Screen” चुनें।</p><p style="margin:0">3. “Add” दबाएँ — होम स्क्रीन पर Daksh Khata का आइकन आ जाएगा।</p>
+  <div class="dact"><button class="ok">ठीक है</button></div></form></dialog>
+<dialog id="dlgAnd"><form method="dialog" style="padding:20px;display:grid;gap:10px"><h3 style="margin:0">ऐप कैसे डालें</h3>
+  <p style="margin:0">Chrome में ऊपर ⋮ मेन्यू खोलें और “ऐप इंस्टॉल करें” या “Add to Home screen” चुनें।</p>
+  <div class="dact"><button class="ok">ठीक है</button></div></form></dialog>
 <dialog id="dlgX"><form id="fX"><h3>पक्का हटाना है?</h3><p id="xMsg" style="margin:0"></p>
   <div class="dact"><button type="button" class="cancel" data-close>नहीं</button><button class="ok">हाँ, हटाएँ</button></div></form></dialog>
 
@@ -381,8 +392,29 @@ function sheetRows(){
 }
 
 function goBack(){if(cur){show(null)}else if(biz!=='dash'){biz='dash';try{localStorage.setItem('khata-biz',biz)}catch{}renderAll();scrollTo(0,0)}}
-$('navBack').addEventListener('click',()=>{if(cur||biz!=='dash')history.back();});
-$('navRef').addEventListener('click',()=>location.reload());
+/* gestures: pull down at top = refresh, swipe right from left edge = back */
+{const ind=document.createElement('div');ind.id='ptr';document.body.appendChild(ind);
+ let sx=0,sy=0,mode=null,dy=0;
+ addEventListener('touchstart',e=>{if(e.touches.length!==1||document.querySelector('dialog[open]'))return;const t=e.touches[0];sx=t.clientX;sy=t.clientY;dy=0;
+   mode=t.clientX<28&&(cur||biz!=='dash')?'back':(scrollY<=0?'pull':null)},{passive:true});
+ addEventListener('touchmove',e=>{if(!mode)return;const t=e.touches[0];const dx=t.clientX-sx;dy=t.clientY-sy;
+   if(mode==='pull'){if(dy>0&&Math.abs(dx)<dy){const p=Math.min(dy,140);ind.style.transform='translate(-50%,'+(p-50)+'px) rotate('+(p*2.5)+'deg)';ind.style.opacity=Math.min(1,p/90);ind.classList.toggle('go',p>=110)}else{ind.style.opacity=0}}
+   else if(mode==='back'){ind.style.opacity=0}},{passive:true});
+ addEventListener('touchend',e=>{const t=e.changedTouches[0];const dx=t.clientX-sx,ddy=t.clientY-sy;
+   if(mode==='pull'&&ddy>=110&&Math.abs(dx)<ddy){ind.classList.add('spin');setTimeout(()=>location.reload(),150)}
+   else{ind.style.opacity=0;ind.style.transform='translate(-50%,-50px)'}
+   if(mode==='back'&&dx>90&&Math.abs(ddy)<60)history.back();
+   mode=null},{passive:true});}
+/* install as app */
+let deferredInstall=null;
+const standalone=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+const isIOS=/iphone|ipad|ipod/i.test(navigator.userAgent);
+if('serviceWorker' in navigator&&location.protocol==='https:'){navigator.serviceWorker.register('sw.js').catch(()=>{})}
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredInstall=e;if(!standalone())$('instBtn').style.display=''});
+addEventListener('appinstalled',()=>{deferredInstall=null;$('instBtn').style.display='none'});
+if(!standalone()&&(isIOS||/android/i.test(navigator.userAgent)))$('instBtn').style.display='';
+$('instBtn').addEventListener('click',async()=>{if(deferredInstall){deferredInstall.prompt();try{await deferredInstall.userChoice}catch{}deferredInstall=null;return}
+  (isIOS?$('dlgIos'):$('dlgAnd')).showModal()});
 addEventListener('popstate',()=>{if(cur||biz!=='dash')goBack()});
 const pushNav=()=>{try{history.pushState({k:1},'')}catch{}};
 const pickBiz=e=>{const b=e.target.closest('[data-b]');if(!b)return;if(b.dataset.b!=='dash'&&biz==='dash')pushNav();biz=b.dataset.b;cart={};try{localStorage.setItem('khata-biz',biz)}catch{}$('sCust').value='';renderAll();scrollTo(0,0)};
@@ -520,7 +552,16 @@ else{
 let L='hi';try{const s=localStorage.getItem('khata-lang');if(s==='en'||s==='hi')L=s}catch{}
 window.khataLang=()=>L;
 const FULL={
- 'Dashboard':['डैशबोर्ड','Dashboard'],
+
+ '⬇ ऐप डाउनलोड':['⬇ ऐप डाउनलोड','⬇ Install app'],
+ 'ऐप कैसे डालें (iPhone)':['ऐप कैसे डालें (iPhone)','Install the app (iPhone)'],
+ '1. नीचे Share बटन (□↑) दबाएँ।':['1. नीचे Share बटन (□↑) दबाएँ।','1. Tap the Share button (□↑) below.'],
+ '2. “Add to Home Screen” चुनें।':['2. “Add to Home Screen” चुनें।','2. Choose “Add to Home Screen”.'],
+ '3. “Add” दबाएँ — होम स्क्रीन पर Daksh Khata का आइकन आ जाएगा।':['3. “Add” दबाएँ — होम स्क्रीन पर Daksh Khata का आइकन आ जाएगा।','3. Tap “Add” — the Daksh Khata icon appears on your home screen.'],
+ 'ऐप कैसे डालें':['ऐप कैसे डालें','Install the app'],
+ 'Chrome में ऊपर ⋮ मेन्यू खोलें और “ऐप इंस्टॉल करें” या “Add to Home screen” चुनें।':['Chrome में ऊपर ⋮ मेन्यू खोलें और “ऐप इंस्टॉल करें” या “Add to Home screen” चुनें।','In Chrome, open the ⋮ menu and choose “Install app” or “Add to Home screen”.'],
+ 'ठीक है':['ठीक है','OK'],
+ 'वापस':['वापस','Back'],'रिफ्रेश':['रिफ्रेश','Refresh'],'Dashboard':['डैशबोर्ड','Dashboard'],
  'Walk-in':['नकद ग्राहक','Walk-in'],
  '· Walk-in':['· नकद ग्राहक','· Walk-in'],
  'Dashboard · सभी business':['डैशबोर्ड · सभी व्यवसाय','Dashboard · All businesses'],
