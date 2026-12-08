@@ -100,6 +100,9 @@ header::after{content:"";position:absolute;left:0;right:0;bottom:-12px;height:3p
 @media(max-width:600px){.top{row-gap:8px}#ttl{flex:1 1 calc(100% - 52px)!important}.navb{margin-left:auto}#who{flex-wrap:nowrap!important}.top h1{font-size:24px}.top .logo{width:36px;height:36px}.navb button{width:36px!important;min-height:36px!important;font-size:18px!important}#who button,#langBtn{min-height:34px!important;padding:0 9px!important;font-size:13px!important}}
 .navb{display:flex;gap:6px;flex:none}
 html,body{overscroll-behavior-y:contain}
+html,body,*{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+input,textarea,[contenteditable]{-webkit-user-select:text!important;user-select:text!important;-webkit-touch-callout:default}
+img,svg{-webkit-user-drag:none;user-drag:none}
 #ptr{position:fixed;top:0;left:50%;z-index:50;width:40px;height:40px;border-radius:50%;background:#fff;color:#a51c1c;box-shadow:0 4px 14px rgba(0,0,0,.25);display:grid;place-items:center;font-size:22px;opacity:0;transform:translate(-50%,-50px);pointer-events:none;transition:opacity .15s}
 #ptr::before{content:"↻"}#ptr.go{background:#a51c1c;color:#fff}#ptr.spin{animation:ptrs .6s linear infinite;opacity:1}
 @keyframes ptrs{to{transform:translate(-50%,60px) rotate(360deg)}}.navb button{width:40px;min-height:40px;padding:0;border-radius:50%;background:rgba(255,255,255,.15);color:#fff;border:1px solid rgba(255,255,255,.4);font-size:20px;line-height:1}
