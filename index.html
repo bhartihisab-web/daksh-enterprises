@@ -26,6 +26,13 @@ button,input,select{font:inherit;font-size:16px}
 button{cursor:pointer;min-height:44px;border-radius:10px;border:0}
 :focus-visible{outline:3px solid var(--yel);outline-offset:2px}
 .wrap{max-width:900px;margin:0 auto;padding:0 max(4vw,14px)}
+@media(min-width:1100px){.wrap,.acts div{max-width:min(1500px,94vw)!important;padding:0 28px}
+ #list,#items{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 18px}
+ #bills{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 18px}
+ .bcs{grid-template-columns:repeat(3,minmax(0,1fr))!important}.grand{grid-template-columns:repeat(4,minmax(0,1fr))!important}
+ .tiles{grid-template-columns:repeat(auto-fill,minmax(170px,1fr))!important}
+ .top h1{font-size:34px}}
+@media(min-width:1600px){#list,#items{grid-template-columns:repeat(3,minmax(0,1fr))}}
 .num{white-space:nowrap;font-variant-numeric:tabular-nums}.pos{color:var(--grn)}.neg{color:var(--redk)}
 .empty{padding:32px 20px;text-align:center;color:var(--mute)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
