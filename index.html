@@ -269,7 +269,7 @@ th.n,td.n{text-align:right}td .note{display:block;color:var(--mute);font-size:13
   <div class="chead"><button class="back" id="back">← वापस</button><div><h2 id="cName"></h2><small id="cPhone"></small></div></div>
   <div class="cbal"><div><small id="cLbl"></small><br><b class="num" id="cBal"></b>
     <div class="dueBox" id="dueBox"><span>भुगतान की तारीख:</span><input type="date" id="cDue"><button type="button" id="cDueClr">हटाएँ</button><small id="cDueMsg" class="due"></small></div></div>
-    <div class="tools"><a id="wa" href="#" target="_blank" rel="noopener">WhatsApp याद दिलाएँ</a><button id="copyR">संदेश कॉपी</button><button id="editC">बदलें</button><button id="delC">ग्राहक हटाएँ</button></div></div>
+    <div class="tools"><a id="wa" href="#" target="_blank" rel="noopener">WhatsApp याद दिलाएँ</a><button id="advBtn" style="background:#ecfdf5;border-color:#10b981;color:#065f46;font-weight:600">+ एडवांस जमा</button><button id="copyR">संदेश कॉपी</button><button id="editC">बदलें</button><button id="delC">ग्राहक हटाएँ</button></div></div>
   <table><thead><tr><th>तारीख़ / विवरण</th><th class="n">दिया (−)</th><th class="n">मिला (+)</th><th class="n d">बाकी</th><th></th></tr></thead><tbody id="ent"></tbody></table>
   <div class="acts"><div><button class="gave" id="bGave">दिया ₹ · You gave</button><button class="got" id="bGot">मिला ₹ · You got</button></div></div>
 </section>
@@ -354,12 +354,15 @@ dialog .big{font-size:26px;font-weight:800}
 #dlgPay input,#dlgPay select{width:100%;min-height:46px;border:1px solid var(--line);border-radius:10px;padding:0 10px;background:var(--bg);color:var(--ink)}
 #dlgPay label{display:grid;gap:4px;font-size:14px;color:var(--mute)}
 #udhBox{display:grid;gap:10px}
+#dlgPay .advBox{display:flex;align-items:center;gap:10px;background:#ecfdf5;border:1px solid #10b981;border-radius:12px;padding:10px 12px;color:#065f46!important;font-weight:600;font-size:15px!important}.advBox input{width:22px!important;min-height:22px!important;accent-color:#059669}
 #dlgPay .sellb{min-height:54px;font-size:18px}
 </style>
 <dialog id="dlgPay"><form id="fPay" onsubmit="return false">
   <h3>भुगतान</h3>
   <div class="payTot"><small>कुल रकम · Total amount</small><b class="num" id="payAmt">₹0</b></div>
   <p id="payWho"></p>
+  <label id="advL" class="advBox" style="display:none"><input type="checkbox" id="useAdv" checked><span id="advTxt"></span></label>
+  <div class="payTot" id="needBox" style="display:none;padding:8px"><small>अब देना है · To pay now</small><b class="num" id="needAmt" style="font-size:30px">₹0</b></div>
   <div class="pay3"><button type="button" id="pCash" aria-pressed="true">💵<span>नकद</span></button><button type="button" id="pUpi" aria-pressed="false">📱<span>UPI</span></button><button type="button" id="pUdh" aria-pressed="false">📒<span>उधार</span></button></div>
   <div id="udhBox" style="display:none">
     <label id="pNL">ग्राहक का नाम (उधार के लिए ज़रूरी)<input id="pN" maxlength="60" autocomplete="off"></label>
@@ -429,7 +432,7 @@ function renderList(){
   if(!all.length){$('list').innerHTML='<div class="empty">इस business में अभी कोई ग्राहक नहीं।<br>“+ ग्राहक” दबाकर पहला खाता शुरू करें।</div>';return}
   if(!ids.length){$('list').innerHTML='<div class="empty">“'+esc(q)+'” से कोई ग्राहक नहीं मिला।</div>';return}
   $('list').innerHTML=ids.map(id=>{const c=C[id],b=bal(id);
-    return '<button class="row" data-id="'+esc(id)+'"><span class="av">'+esc((c.name.trim()[0]||'?').toUpperCase())+'</span><span class="who"><b>'+esc(c.name)+'</b><small>'+(c.phone?esc(c.phone):'मोबाइल नहीं')+'</small>'+(dueInfo(id)?'<small class="due'+(dueInfo(id).over?' over':dueInfo(id).todayDue?' tday':'')+'">'+(dueInfo(id).over?'देय तारीख निकल गई: ':dueInfo(id).todayDue?'आज देय: ':'देय: ')+esc(dShow(dueInfo(id).d))+'</small>':'')+'</span>'+(b>0&&c.phone?'<a class="wab" data-wa="'+esc(id)+'" aria-label="WhatsApp" title="WhatsApp">💬</a>':'')+'<span class="amt"><b class="num '+(b>0?'pos':b<0?'neg':'')+'">'+fmt(b)+'</b><small>'+(b>0?'मिलेंगे':b<0?'देने हैं':'हिसाब बराबर')+'</small></span><span class="dlc" role="button" tabindex="0" data-delc="'+esc(id)+'" aria-label="ग्राहक हटाएँ" title="ग्राहक हटाएँ">🗑</span></button>'}).join('');
+    return '<button class="row" data-id="'+esc(id)+'"><span class="av">'+esc((c.name.trim()[0]||'?').toUpperCase())+'</span><span class="who"><b>'+esc(c.name)+'</b><small>'+(c.phone?esc(c.phone):'मोबाइल नहीं')+'</small>'+(dueInfo(id)?'<small class="due'+(dueInfo(id).over?' over':dueInfo(id).todayDue?' tday':'')+'">'+(dueInfo(id).over?'देय तारीख निकल गई: ':dueInfo(id).todayDue?'आज देय: ':'देय: ')+esc(dShow(dueInfo(id).d))+'</small>':'')+'</span>'+(b>0&&c.phone?'<a class="wab" data-wa="'+esc(id)+'" aria-label="WhatsApp" title="WhatsApp">💬</a>':'')+'<span class="amt"><b class="num '+(b>0?'pos':b<0?'neg':'')+'">'+fmt(b)+'</b><small>'+(b>0?'मिलेंगे':b<0?'एडवांस जमा':'हिसाब बराबर')+'</small></span><span class="dlc" role="button" tabindex="0" data-delc="'+esc(id)+'" aria-label="ग्राहक हटाएँ" title="ग्राहक हटाएँ">🗑</span></button>'}).join('');
 }
 function renderItems(){
   const q=$('qt').value.trim().toLowerCase(),all=mine(I).sort((a,b)=>a[1].name.localeCompare(b[1].name));
@@ -451,19 +454,23 @@ function renderSell(){
   $('sCust').innerHTML='<option value="">— नकद ग्राहक (Walk-in) —</option>'+mine(C).sort((a,b)=>a[1].name.localeCompare(b[1].name)).map(([id,c])=>'<option value="'+esc(id)+'">'+esc(c.name)+'</option>').join('');
   if(sel&&C[sel]&&bz(C[sel])===biz)$('sCust').value=sel;
   $('pCash').setAttribute('aria-pressed',payMode==='cash');$('pUpi').setAttribute('aria-pressed',payMode==='upi');$('pUdh').setAttribute('aria-pressed',payMode==='udh');
-  {const pd=Math.min(r2(parseFloat($('sPaid').value)||0),tot);$('sDueAmt').textContent=payMode==='udh'&&tot?'बाकी (उधार): '+fmt(r2(tot-pd)):''}
   $('payNow').disabled=!lines.length;$('payNow').textContent=(window.khataLang&&window.khataLang()==='en'?'Pay ':'भुगतान करें ')+$('cTot').textContent;$('payAmt').textContent=$('cTot').textContent;
-  {const c=$('sCust').value;$('payWho').textContent=c&&C[c]?'ग्राहक: '+C[c].name:($('wkN').value.trim()?'ग्राहक: '+$('wkN').value.trim():'नकद ग्राहक');$('pNL').style.display=!c&&!$('wkN').value.trim()?'':'none'}
-  $('wkBox').style.display=$('sCust').value?'none':'';$('udhBox').style.display=payMode==='udh'?'':'none';
+  {const c=$('sCust').value;$('payWho').textContent=c&&C[c]?'ग्राहक: '+C[c].name:($('wkN').value.trim()?'ग्राहक: '+$('wkN').value.trim():'नकद ग्राहक');$('pNL').style.display=!c&&!$('wkN').value.trim()?'':'none';
+    const adv=c&&C[c]?Math.max(0,-bal(c)):0,use=$('useAdv').checked?Math.min(adv,tot):0,need=r2(tot-use);
+    $('advL').style.display=adv>0?'':'none';$('advTxt').textContent='एडवांस से काटें — जमा: '+fmt(adv)+(use?' · कटेगा: '+fmt(use):'');
+    $('needBox').style.display=use>0?'':'none';$('needAmt').textContent=fmt(need);
+    document.querySelector('#dlgPay .pay3').style.display=need>0?'':'none';$('udhBox').dataset.z=need<=0?'1':''
+    {const pd=Math.min(r2(parseFloat($('sPaid').value)||0),need);$('sDueAmt').textContent=payMode==='udh'&&need>0?'बाकी (उधार): '+fmt(r2(need-pd)):''}}
+  $('wkBox').style.display=$('sCust').value?'none':'';$('udhBox').style.display=payMode==='udh'&&$('udhBox').dataset.z!=='1'?'':'none';
   $('sHint').textContent=payMode==='udh'?($('sCust').value?'बाकी रकम ग्राहक के खाते में जुड़ जाएगी।':'उधार के लिए ग्राहक का नाम डालें — नया खाता अपने आप बन जाएगा।'):$('sCust').value?'भुगतान मिला — खाते में बिल और भुगतान दोनों दर्ज होंगे।':'';
   const bills=mine(S).sort((a,b)=>(b[1].created||0)-(a[1].created||0)).slice(0,30);
-  $('bills').innerHTML=bills.length?bills.map(([id,s])=>'<div class="bill"><div><b class="num">'+fmt(s.total)+'</b><span class="tag">'+(s.pay==='udh'?'उधार'+(s.dueAmt!=null&&s.dueAmt<s.total?' (बाकी '+fmt(s.dueAmt)+')':''):s.pay==='upi'?'UPI':'नकद')+'</span> · '+esc(s.cname||'Walk-in')+(s.cphone?' · '+esc(s.cphone):'')+'</div><span><button class="del" data-pr="'+esc(id)+'">प्रिंट</button><button class="del" data-bill="'+esc(id)+'">हटाएँ</button></span><small>'+esc(dShow(s.date))+', '+esc(tShow(s.created))+' — '+esc((s.lines||[]).map(l=>l.name+' ×'+l.qty).join(', '))+'</small></div>').join(''):'<div class="empty">अभी कोई बिक्री नहीं।</div>';
+  $('bills').innerHTML=bills.length?bills.map(([id,s])=>'<div class="bill"><div><b class="num">'+fmt(s.total)+'</b><span class="tag">'+(s.pay==='udh'?'उधार'+(s.dueAmt!=null&&s.dueAmt<s.total?' (बाकी '+fmt(s.dueAmt)+')':''):s.pay==='upi'?'UPI':s.pay==='adv'?'एडवांस':'नकद')+(+s.adv>0&&s.pay!=='adv'?' + एडवांस':'')+'</span> · '+esc(s.cname||'Walk-in')+(s.cphone?' · '+esc(s.cphone):'')+'</div><span><button class="del" data-pr="'+esc(id)+'">प्रिंट</button><button class="del" data-bill="'+esc(id)+'">हटाएँ</button></span><small>'+esc(dShow(s.date))+', '+esc(tShow(s.created))+' — '+esc((s.lines||[]).map(l=>l.name+' ×'+l.qty).join(', '))+'</small></div>').join(''):'<div class="empty">अभी कोई बिक्री नहीं।</div>';
 }
 function renderCust(){
   if(!cur)return;const c=C[cur];if(!c){show(null);return}
   const b=bal(cur);
   $('cName').textContent=c.name;$('cPhone').textContent=c.phone||'मोबाइल नंबर नहीं';
-  $('cLbl').textContent=b>0?'आपको मिलेंगे · You will get':b<0?'आपको देने हैं · You will give':'हिसाब बराबर · Settled';
+  $('cLbl').textContent=b>0?'आपको मिलेंगे · You will get':b<0?'एडवांस जमा · Advance':'हिसाब बराबर · Settled';
   $('cBal').textContent=fmt(b);$('cBal').className='num '+(b>0?'pos':b<0?'neg':'');
   $('dueBox').style.display=b>0?'':'none';if(document.activeElement!==$('cDue'))$('cDue').value=c.due||'';
   const di=dueInfo(cur);$('cDueMsg').textContent=di?(di.over?'तारीख निकल गई':di.todayDue?'आज देय':''):'';$('cDueMsg').className='due'+(di&&di.over?' over':di&&di.todayDue?' tday':'');
@@ -504,7 +511,7 @@ function receiptText(id,s,plain){
   if(s.cname)L.push(...wrap('Customer: '+s.cname));if(s.cphone)L.push('Mobile: '+s.cphone);
   L.push(line());L.push(lr('Item','Amount'));L.push(line());
   for(const l of s.lines||[]){L.push(...wrap(l.name||'-'));L.push(lr(l.qty+' x '+money(l.price),money(l.qty*l.price),'   '))}
-  L.push(line());L.push(lr('TOTAL','Rs. '+money(s.total)));if(s.pay==='udh'){const pd=s.paid!=null?+s.paid:0,du=s.dueAmt!=null?+s.dueAmt:+s.total;if(pd>0)L.push(lr('Paid ('+(s.paidMode==='upi'?'UPI':'Cash')+')','Rs. '+money(pd)));L.push(lr('DUE (Udhaar)','Rs. '+money(du)));if(s.due)L.push(lr('Due date',dShow(s.due)))}else L.push(lr('Payment',s.pay==='upi'?'UPI':s.pay==='cash'?'Cash':'Cash/UPI'));L.push(line('='));
+  L.push(line());L.push(lr('TOTAL','Rs. '+money(s.total)));if(+s.adv>0){L.push(lr('Advance used','- Rs. '+money(s.adv)));L.push(lr('Balance to pay','Rs. '+money(r2(s.total-s.adv))))}if(s.pay==='udh'){const pd=s.paid!=null?+s.paid:0,du=s.dueAmt!=null?+s.dueAmt:+s.total;if(pd>0)L.push(lr('Paid ('+(s.paidMode==='upi'?'UPI':'Cash')+')','Rs. '+money(pd)));L.push(lr('DUE (Udhaar)','Rs. '+money(du)));if(s.due)L.push(lr('Due date',dShow(s.due)))}else if(s.pay!=='adv')L.push(lr('Payment',s.pay==='upi'?'UPI':s.pay==='cash'?'Cash':'Cash/UPI'));if(+s.adv>0||s.advLeft>0)L.push(lr('Advance left','Rs. '+money(s.advLeft||0)));L.push(line('='));
   L.push(ctr('Thank you! Visit again'));return L.join('\n');
 }
 function escpos(text){const enc=[];const push=(...b)=>enc.push(...b);
@@ -585,7 +592,7 @@ function sheetRows(){
   const k=Object.entries(E).sort((a,b)=>a[1].date<b[1].date?-1:a[1].date>b[1].date?1:(a[1].created||0)-(b[1].created||0))
     .map(([id,x])=>{const c=C[x.cid]||{};return [bnm(x),c.name||'(हटाया गया)',c.phone?"'"+c.phone:'',x.date,x.type==='gave'?'दिया':'मिला',+x.amt,x.note||'',id]});
   const s=Object.entries(S).sort((a,b)=>(a[1].created||0)-(b[1].created||0))
-    .map(([id,x])=>[bnm(x),x.date,tShow(x.created),x.cname||'Walk-in',x.pay==='udh'?'उधार':x.pay==='upi'?'UPI':'नकद',(x.lines||[]).map(l=>l.name+' x'+l.qty).join(', '),+x.total,id]);
+    .map(([id,x])=>[bnm(x),x.date,tShow(x.created),x.cname||'Walk-in',x.pay==='udh'?'उधार':x.pay==='upi'?'UPI':x.pay==='adv'?'एडवांस':'नकद',(x.lines||[]).map(l=>l.name+' x'+l.qty).join(', '),+x.total,id]);
   const i=Object.values(I).sort((a,b)=>bnm(a).localeCompare(bnm(b))||a.name.localeCompare(b.name)).map(x=>[bnm(x),x.name,+x.price]);
   return {k,s,i};
 }
@@ -661,7 +668,7 @@ $('fC').addEventListener('submit',async e=>{e.preventDefault();const name=$('cN'
   try{await save('customers',id,obj);$('dlgC').close();if(!editId&&tab==='khata'){pushNav();show(id)}}catch(err){$('eC').textContent='सेव नहीं हुआ: '+(err&&err.message||'error')}});
 
 function openE(type){mode=type;$('dET').textContent=(type==='gave'?'आपने दिया · You gave':'आपको मिला · You got')+' — '+C[cur].name;$('eOk').className='ok'+(type==='got'?' g':'');$('eA').value='';$('eN').value='';$('eD').value=today();$('eDue').value=C[cur].due||'';$('eDueL').style.display=type==='gave'?'':'none';$('eE').textContent='';$('dlgE').showModal();$('eA').focus()}
-$('bGave').addEventListener('click',()=>openE('gave'));$('bGot').addEventListener('click',()=>openE('got'));
+$('bGave').addEventListener('click',()=>openE('gave'));$('advBtn').addEventListener('click',()=>{openE('got');$('dET').textContent=(window.khataLang&&khataLang()==='en'?'Advance deposit — ':'एडवांस जमा — ')+C[cur].name;$('eN').value='एडवांस जमा'});$('bGot').addEventListener('click',()=>openE('got'));
 $('fE').addEventListener('submit',async e=>{e.preventDefault();const amt=r2(parseFloat($('eA').value));
   if(!(amt>0)){$('eE').textContent='सही रकम डालें';return}
   try{await save('entries',uid(),{biz:bz(C[cur]),cid:cur,type:mode,amt,note:$('eN').value.trim(),date:$('eD').value||today(),created:Date.now()});if(mode==='gave'&&$('eDue').value&&$('eDue').value!==C[cur].due)await save('customers',cur,{...C[cur],due:$('eDue').value});$('dlgE').close()}catch(err){$('eE').textContent='सेव नहीं हुआ: '+(err&&err.message||'error')}});
@@ -678,7 +685,7 @@ $('tiles').addEventListener('click',e=>{const t=e.target.closest('[data-add]');i
 $('cartL').addEventListener('click',e=>{const b=e.target.closest('[data-q]');if(!b)return;const id=b.dataset.q,i=I[id];let q=(cart[id]||0)+(+b.dataset.d);
   if(q<=0)delete cart[id];else cart[id]=q;renderSell()});
 $('pCash').addEventListener('click',()=>{payMode='cash';renderSell()});$('pUpi').addEventListener('click',()=>{payMode='upi';renderSell()});
-$('pUdh').addEventListener('click',()=>{payMode='udh';renderSell()});$('sPaid').addEventListener('input',renderSell);
+$('pUdh').addEventListener('click',()=>{payMode='udh';renderSell()});$('sPaid').addEventListener('input',renderSell);$('useAdv').addEventListener('change',renderSell);
 $('payNow').addEventListener('click',()=>{if(!Object.keys(cart).length)return;$('sHint').textContent='';$('sDone').textContent='';$('pN').value='';renderSell();$('sell').disabled=false;$('dlgPay').showModal()});
 $('pN').addEventListener('input',()=>{$('wkN').value=$('pN').value});
 $('sCust').addEventListener('change',renderSell);
@@ -687,21 +694,23 @@ $('sell').addEventListener('click',async()=>{
   const total=r2(lines.reduce((a,l)=>a+l.price*l.qty,0)),cid=$('sCust').value||null,now=Date.now(),date=today(),sid=uid();
   const wkN=cid?'':$('wkN').value.trim(),wkP=cid?'':$('wkP').value.replace(/\s/g,'');
   if(wkP&&!/^(\+?91)?\d{10}$/.test(wkP)){$('sHint').textContent='10 अंकों का मोबाइल नंबर डालें';return}
-  if(payMode==='udh'&&!cid&&!wkN){$('sHint').textContent='उधार के लिए ग्राहक का नाम डालें';$('pNL').style.display='';$('pN').focus();return}
-  const paidNow=payMode==='udh'?Math.min(Math.max(r2(parseFloat($('sPaid').value)||0),0),total):total;
-  const paidMode=payMode==='udh'?$('sPaidMode').value:payMode,dueAmt=r2(total-paidNow),dueDate=payMode==='udh'?($('sDue').value||null):null;
+  const advAvail=cid&&C[cid]?Math.max(0,-bal(cid)):0,advUse=$('useAdv').checked?Math.min(advAvail,total):0,need=r2(total-advUse);
+  const pm=need<=0?'adv':payMode;
+  const paidNow=pm==='adv'?0:pm==='udh'?Math.min(Math.max(r2(parseFloat($('sPaid').value)||0),0),need):need;
+  if(pm==='udh'&&!cid&&!wkN){$('sHint').textContent='उधार के लिए ग्राहक का नाम डालें';$('pNL').style.display='';$('pN').focus();return}
+  const paidMode=pm==='udh'?$('sPaidMode').value:pm==='adv'?'adv':pm,dueAmt=r2(need-paidNow),dueDate=pm==='udh'?($('sDue').value||null):null;
   const note='बिल: '+lines.map(l=>l.name+' ×'+l.qty).join(', ');const entryIds=[];
   $('sell').disabled=true;
   try{
     let cust=cid;
-    if(!cust&&payMode==='udh'){const p10=wkP.replace(/\D/g,'').slice(-10);
+    if(!cust&&pm==='udh'){const p10=wkP.replace(/\D/g,'').slice(-10);
       cust=Object.keys(C).find(k=>bz(C[k])===biz&&((p10&&(C[k].phone||'').replace(/\D/g,'').slice(-10)===p10)||(!p10&&C[k].name.trim().toLowerCase()===wkN.toLowerCase())))||null;
       if(!cust){cust=uid();await save('customers',cust,{biz,name:wkN,phone:wkP,created:now})}}
     if(cust&&dueDate&&dueAmt>0)await save('customers',cust,{...(C[cust]||{biz,name:wkN,phone:wkP,created:now}),due:dueDate});
-    if(cust){const a=uid();entryIds.push(a);await save('entries',a,{biz,cid:cust,type:'gave',amt:total,note,date,created:now,sale:sid});
-      if(paidNow>0){const b=uid();entryIds.push(b);await save('entries',b,{biz,cid:cust,type:'got',amt:paidNow,note:(payMode==='udh'?'बिल पर आंशिक भुगतान':'बिल का भुगतान')+' ('+(paidMode==='upi'?'UPI':'नकद')+')',date,created:now+1,sale:sid})}}
+    if(cust){const a=uid();entryIds.push(a);await save('entries',a,{biz,cid:cust,type:'gave',amt:total,note:note+(advUse>0?' (एडवांस से कटा '+fmt(advUse)+')':''),date,created:now,sale:sid});
+      if(paidNow>0){const b=uid();entryIds.push(b);await save('entries',b,{biz,cid:cust,type:'got',amt:paidNow,note:(pm==='udh'?'बिल पर आंशिक भुगतान':'बिल का भुगतान')+' ('+(paidMode==='upi'?'UPI':'नकद')+')',date,created:now+1,sale:sid})}}
     const cn=cust?((C[cust]&&C[cust].name)||wkN):wkN,cp=cust?((C[cust]&&C[cust].phone)||wkP):wkP;
-    const sale={biz,cid:cust,cname:cn,cphone:cp||'',lines,total,pay:payMode,paid:paidNow,paidMode,dueAmt,due:dueDate,date,created:now,entryIds};
+    const sale={biz,cid:cust,cname:cn,cphone:cp||'',lines,total,pay:pm,paid:paidNow,paidMode,dueAmt,due:dueDate,adv:advUse,advLeft:r2(advAvail-advUse),date,created:now,entryIds};
     await save('sales',sid,sale);
     cart={};payMode='cash';$('wkN').value='';$('wkP').value='';$('pN').value='';$('sPaid').value='';$('sDue').value='';$('sHint').textContent='';$('dlgPay').close();renderSell();$('sDone').textContent='बिल सेव हो गया ✓ '+fmt(total);
     openPrint(sid,sale);
@@ -807,6 +816,8 @@ const FULL={
  'दोबारा खोलने के लिए फिर से Google से लॉगिन करना होगा।':['दोबारा खोलने के लिए फिर से Google से लॉगिन करना होगा।','You will need to sign in with Google again to open it.'],
  'हाँ, लॉगआउट':['हाँ, लॉगआउट','Yes, log out'],
  'कुछ नहीं मिला।':['कुछ नहीं मिला।','Nothing found.'],
+ 'एडवांस जमा':['एडवांस जमा','Advance'],'+ एडवांस जमा':['+ एडवांस जमा','+ Add advance'],'एडवांस':['एडवांस','Advance'],
+ 'अब देना है · To pay now':['अब देना है','To pay now'],
  'भुगतान':['भुगतान','Payment'],'भुगतान करें':['भुगतान करें','Pay'],'नकद ग्राहक':['नकद ग्राहक','Walk-in customer'],
  'ग्राहक का नाम (उधार के लिए ज़रूरी)':['ग्राहक का नाम (उधार के लिए ज़रूरी)','Customer name (needed for credit)'],'उधार':['उधार','Credit'],
  '💵 नकद':['💵 नकद','💵 Cash'],'📱 UPI':['📱 UPI','📱 UPI'],'📒 उधार':['📒 उधार','📒 Credit'],'नकद':['नकद','Cash'],
@@ -868,6 +879,8 @@ const RULES=[
  [/^“(.*)” से कोई ग्राहक नहीं मिला।$/,null,'No customer found for “$1”.'],
  [/^बिल सेव हो गया ✓ (.*)$/,null,'Bill saved ✓ $1'],
  [/^बिल: (.*)$/,null,'Bill: $1'],
+ [/^एडवांस से काटें — जमा: (₹[^·]*)( · कटेगा: (₹.*))?$/,null,'Use advance — available: $1'],
+ [/^(.*) \(एडवांस से कटा (₹.*)\)$/,null,'$1 (advance used $2)'],[/^(.*) \+ एडवांस$/,null,'$1 + Advance'],
  [/^ग्राहक: (.*)$/,null,'Customer: $1'],
  [/^भुगतान करें (₹.*)$/,null,'Pay $1'],
  [/^बाकी \(उधार\): (.*)$/,null,'Due (credit): $1'],[/^उधार \(बाकी (.*)\)$/,null,'Credit (due $1)'],
