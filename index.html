@@ -528,6 +528,7 @@ function renderCust(){
 function reminder(cid){cid=cid||cur;const c=C[cid],b=bal(cid),n=BIZ.find(x=>x.id===bz(c)).name,di=dueInfo(cid);
   if(window.khataLang&&window.khataLang()==='en')return b>0?'Hello '+c.name+', your dues of '+fmt(b)+' at '+n+' are pending.'+(di?(di.over?' The due date ('+dShow(di.d)+') has passed.':' Please pay by '+dShow(di.d)+'.'):' Please pay soon.')+' Thank you.':'Hello '+c.name+', your account with '+n+': '+fmt(b)+(b<0?' (we owe you)':' — settled')+'. Thank you.';
   return b>0?'नमस्ते '+c.name+' जी, '+n+' में आपका '+fmt(b)+' बकाया है।'+(di?(di.over?' भुगतान की तारीख ('+dShow(di.d)+') निकल चुकी है, कृपया जल्द भुगतान करें।':' कृपया '+dShow(di.d)+' तक भुगतान करें।'):' कृपया जल्द भुगतान करें।')+' धन्यवाद।':'नमस्ते '+c.name+' जी, '+n+' के साथ आपका हिसाब: '+fmt(b)+(b<0?' (हमें देना है)':' — बराबर')+'। धन्यवाद।'}
+let rq=0;function queueRender(){if(rq)return;rq=requestAnimationFrame(()=>{rq=0;renderAll()})}
 function renderAll(){renderBiz();renderDash();if(biz==='dash')return;renderTotals();renderList();renderItems();renderSell();renderCust()}
 function setTab(t){tab=t;document.querySelectorAll('.tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===t));
   $('pKhata').style.display=t==='khata'?'block':'none';$('pSell').style.display=t==='sell'?'block':'none';$('pItems').style.display=t==='items'?'block':'none'}
@@ -874,7 +875,13 @@ else{
   firebase.initializeApp(firebaseConfig);
   const auth=firebase.auth();
   $('gIn').addEventListener('click',async()=>{$('lErr').textContent='';const p=new firebase.auth.GoogleAuthProvider();p.setCustomParameters({prompt:'select_account'});
-    try{await auth.signInWithPopup(p)}catch(err){if(err&&/popup/.test(err.code||''))auth.signInWithRedirect(p);else $('lErr').textContent='लॉगिन नहीं हुआ: '+(err&&err.message||'error')}});
+    const inApp=standalone()||/; wv\)|FBAN|FBAV|Instagram|Line\//.test(navigator.userAgent);
+    try{if(inApp){await auth.signInWithRedirect(p);return}await auth.signInWithPopup(p)}
+    catch(err){const c=err&&err.code||'';if(/popup|operation-not-supported|web-storage/.test(c)&&c!=='auth/popup-closed-by-user'){try{await auth.signInWithRedirect(p)}catch(e2){$('lErr').textContent='लॉगिन नहीं हुआ: '+(e2&&e2.message||'error')}}
+      else if(c==='auth/popup-closed-by-user'||c==='auth/cancelled-popup-request'){$('lErr').textContent='लॉगिन बीच में बंद हो गया, फिर से दबाएँ।'}
+      else $('lErr').textContent='लॉगिन नहीं हुआ: '+(err&&err.message||'error')}});
+  try{auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL).catch(()=>{})}catch{}
+  try{auth.getRedirectResult().catch(err=>{$('lErr').textContent='लॉगिन नहीं हुआ: '+(err&&err.message||'error')})}catch{}
   $('gOut').addEventListener('click',()=>$('dlgOut').showModal());
   $('fOut').addEventListener('submit',e=>{e.preventDefault();$('dlgOut').close();auth.signOut()});
   auth.onAuthStateChanged(u=>{
@@ -887,7 +894,7 @@ else{
     let seeded=false;
     const sub=(col,set)=>unsubs.push(db.collection('dk_'+col).onSnapshot(s=>{if(col==='items'&&!seeded&&s.empty&&!s.metadata.fromCache){seeded=true;autoSeed()}const o={};s.docs.forEach(x=>o[x.id]=x.data());set(o);
       if(!seen.has(col)){seen.add(col);loaded++}if(loaded>=4){clearTimeout(timer);status('सारा हिसाब सुरक्षित सेव होता है');$('seedBox').style.display=Object.keys(I).length?'none':'flex'}
-      renderAll()},err=>{clearTimeout(timer);
+      queueRender()},err=>{clearTimeout(timer);
         if(err&&err.code==='permission-denied'){auth.signOut().then(()=>{$('lErr').textContent=(u.email||'यह खाता')+' को अनुमति नहीं है। मालिक से जुड़वाएँ या दूसरे खाते से लॉगिन करें।'})}
         else status('लोड नहीं हुआ: '+(err&&err.message||'error'),true)}));
     sub('customers',o=>C=o);sub('entries',o=>E=o);sub('items',o=>I=o);sub('sales',o=>S=o);
@@ -1022,7 +1029,8 @@ const RULES=[
  [/^(.*) को अनुमति नहीं है।.*$/,null,'$1 is not allowed. Ask the owner, or sign in with another account.']
 ];
 const DEV=/[ऀ-ॿ]/;
-function tr(src){
+const trC=new Map();function tr(src){const ck=L+'\u0001'+src;if(trC.has(ck))return trC.get(ck);const r=tr0(src);if(trC.size>5000)trC.clear();trC.set(ck,r);return r}
+function tr0(src){
   const m=src.match(/^(\s*)([\s\S]*?)(\s*)$/);const k=m[2];if(!k)return src;let out=null;
   const i=L==='hi'?0:1;
   if(FULL[k])out=FULL[k][i];
