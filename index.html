@@ -53,7 +53,8 @@ header::after{content:"";position:absolute;left:0;right:0;bottom:-12px;height:3p
   <div class="wrap">
     <div class="top">
       <svg class="logo" viewBox="0 0 48 48" aria-hidden="true"><rect x="6" y="4" width="34" height="40" rx="4" fill="#7d1010"/><rect x="9" y="4" width="31" height="40" rx="3" fill="#c42a2a"/><path d="M9 14h31M9 34h31" stroke="#f2b705" stroke-width="2.5"/><circle cx="24.5" cy="24" r="5" fill="none" stroke="#f2b705" stroke-width="2.5"/><path d="M42 10v28" stroke="#f2b705" stroke-width="2" stroke-dasharray="3 3"/></svg>
-      <div style="flex:1"><h1>Daksh Enterprises</h1><p id="bizSub">डिजिटल बही खाता और बिक्री · Khata &amp; billing</p></div>
+      <div id="ttl" style="flex:1"><h1>Daksh Enterprises</h1><p id="bizSub">डिजिटल बही खाता और बिक्री · Khata &amp; billing</p></div>
+      <div class="navb"><button id="navBack" type="button" aria-label="वापस" title="वापस">←</button><button id="navRef" type="button" aria-label="रिफ्रेश" title="रिफ्रेश">↻</button></div>
       <div id="who"><span id="whoE"></span><button id="gOut">लॉगआउट</button></div>
     </div>
     <nav class="biz" id="biz" aria-label="Business"></nav>
@@ -86,6 +87,9 @@ header::after{content:"";position:absolute;left:0;right:0;bottom:-12px;height:3p
 #login h2{margin:0 0 6px;font-size:26px}#login p{color:var(--mute);margin:0 0 18px}
 .gbtn{display:inline-flex;align-items:center;gap:10px;background:#fff;color:#1f1f1f;border:1px solid #c7c7c7;padding:0 20px;min-height:50px;font-weight:600}
 .gbtn svg{width:20px;height:20px}
+.top{flex-wrap:wrap}
+@media(max-width:600px){.top{row-gap:8px}#ttl{flex:1 1 calc(100% - 52px)!important}.navb{margin-left:auto}#who{flex-wrap:nowrap!important}.top h1{font-size:24px}.top .logo{width:36px;height:36px}.navb button{width:36px!important;min-height:36px!important;font-size:18px!important}#who button,#langBtn{min-height:34px!important;padding:0 9px!important;font-size:13px!important}}
+.navb{display:flex;gap:6px;flex:none}.navb button{width:40px;min-height:40px;padding:0;border-radius:50%;background:rgba(255,255,255,.15);color:#fff;border:1px solid rgba(255,255,255,.4);font-size:20px;line-height:1}
 #who{display:none;align-items:center;gap:8px;font-size:13px;opacity:.95;flex-wrap:wrap;justify-content:flex-end}
 #who button{background:rgba(255,255,255,.15);color:#fff;border:1px solid rgba(255,255,255,.35);min-height:34px;padding:0 10px;font-size:13px}
 @media(max-width:600px){#whoE{display:none}}
@@ -354,6 +358,7 @@ function renderCust(){
   $('ent').innerHTML=rows.length?rows.join(''):'<tr><td colspan="5" class="empty">कोई लेन-देन नहीं। नीचे “दिया” या “मिला” दबाएँ।</td></tr>';
 }
 function reminder(){const c=C[cur],b=bal(cur),n=BIZ.find(x=>x.id===bz(c)).name;
+  if(window.khataLang&&window.khataLang()==='en')return b>0?'Hello '+c.name+', your dues of '+fmt(b)+' at '+n+' are pending. Please pay soon. Thank you.':'Hello '+c.name+', your account with '+n+': '+fmt(b)+(b<0?' (we owe you)':' — settled')+'. Thank you.';
   return b>0?'नमस्ते '+c.name+' जी, '+n+' में आपका '+fmt(b)+' बकाया है। कृपया जल्द भुगतान करें। धन्यवाद।':'नमस्ते '+c.name+' जी, '+n+' के साथ आपका हिसाब: '+fmt(b)+(b<0?' (हमें देना है)':' — बराबर')+'। धन्यवाद।'}
 function renderAll(){renderBiz();renderDash();if(biz==='dash')return;renderTotals();renderList();renderItems();renderSell();renderCust()}
 function setTab(t){tab=t;document.querySelectorAll('.tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===t));
@@ -375,13 +380,18 @@ function sheetRows(){
   return {k,s,i};
 }
 
-const pickBiz=e=>{const b=e.target.closest('[data-b]');if(!b)return;biz=b.dataset.b;cart={};try{localStorage.setItem('khata-biz',biz)}catch{}$('sCust').value='';renderAll();scrollTo(0,0)};
+function goBack(){if(cur){show(null)}else if(biz!=='dash'){biz='dash';try{localStorage.setItem('khata-biz',biz)}catch{}renderAll();scrollTo(0,0)}}
+$('navBack').addEventListener('click',()=>{if(cur||biz!=='dash')history.back();});
+$('navRef').addEventListener('click',()=>location.reload());
+addEventListener('popstate',()=>{if(cur||biz!=='dash')goBack()});
+const pushNav=()=>{try{history.pushState({k:1},'')}catch{}};
+const pickBiz=e=>{const b=e.target.closest('[data-b]');if(!b)return;if(b.dataset.b!=='dash'&&biz==='dash')pushNav();biz=b.dataset.b;cart={};try{localStorage.setItem('khata-biz',biz)}catch{}$('sCust').value='';renderAll();scrollTo(0,0)};
 $('biz').addEventListener('click',pickBiz);$('bcs').addEventListener('click',pickBiz);
 document.querySelector('.tabs').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(b)setTab(b.dataset.t)});
-$('list').addEventListener('click',e=>{const r=e.target.closest('.row');if(r)show(r.dataset.id)});
+$('list').addEventListener('click',e=>{const r=e.target.closest('.row');if(r){pushNav();show(r.dataset.id)}});
 $('q').addEventListener('input',renderList);$('sort').addEventListener('change',renderList);
 $('qt').addEventListener('input',renderItems);$('qi').addEventListener('input',renderSell);
-$('back').addEventListener('click',()=>show(null));
+$('back').addEventListener('click',()=>history.back());
 document.querySelectorAll('[data-close]').forEach(b=>b.addEventListener('click',()=>b.closest('dialog').close()));
 
 $('addC').addEventListener('click',()=>{editId=null;$('dCT').textContent='नया ग्राहक';$('cN').value='';$('cP').value='';$('eC').textContent='';$('dlgC').showModal();$('cN').focus()});
@@ -390,7 +400,7 @@ $('fC').addEventListener('submit',async e=>{e.preventDefault();const name=$('cN'
   if(!name){$('eC').textContent='नाम लिखें';return}
   if(phone&&!/^(\+?91)?\d{10}$/.test(phone.replace(/\s/g,''))){$('eC').textContent='10 अंकों का मोबाइल नंबर डालें';return}
   const id=editId||uid();const obj=editId?{...C[editId],name,phone}:{biz,name,phone,created:Date.now()};
-  try{await save('customers',id,obj);$('dlgC').close();if(!editId&&tab==='khata')show(id)}catch(err){$('eC').textContent='सेव नहीं हुआ: '+(err&&err.message||'error')}});
+  try{await save('customers',id,obj);$('dlgC').close();if(!editId&&tab==='khata'){pushNav();show(id)}}catch(err){$('eC').textContent='सेव नहीं हुआ: '+(err&&err.message||'error')}});
 
 function openE(type){mode=type;$('dET').textContent=(type==='gave'?'आपने दिया · You gave':'आपको मिला · You got')+' — '+C[cur].name;$('eOk').className='ok'+(type==='got'?' g':'');$('eA').value='';$('eN').value='';$('eD').value=today();$('eE').textContent='';$('dlgE').showModal();$('eA').focus()}
 $('bGave').addEventListener('click',()=>openE('gave'));$('bGot').addEventListener('click',()=>openE('got'));
@@ -464,6 +474,7 @@ $('seed').addEventListener('click',async()=>{if(!db)return;const btn=$('seed');b
   try{const b=db.batch();const t=Date.now();SEED.forEach(([id,b2,name,price])=>b.set(db.collection('dk_items').doc(id),{biz:b2,name,price,stock:null,created:t}));await b.commit();btn.textContent='140 आइटम जुड़ गए ✓'}
   catch(err){btn.disabled=false;btn.textContent='पुराने 140 आइटम डालें';status('आइटम नहीं जुड़े: '+(err&&err.message||'error'),true)}});
 
+async function autoSeed(){try{const b=db.batch();const t=Date.now();SEED.forEach(([id,b2,name,price])=>b.set(db.collection('dk_items').doc(id),{biz:b2,name,price,stock:null,created:t}));await b.commit()}catch(err){status('आइटम नहीं जुड़े: '+(err&&err.message||'error'),true)}}
 /* ===== Firebase: login + database ===== */
 const firebaseConfig = {
   apiKey: "AIzaSyD6JFs88asY9zteY-q-LOB4kbZqGbKqYEk",
@@ -489,7 +500,8 @@ else{
     db=firebase.firestore();lockUI(false);status('लोड हो रहा है…');
     const timer=setTimeout(()=>{if(loaded<4)status('डेटा लोड होने में देर हो रही है… इंटरनेट जाँचें।',true)},10000);
     const seen=new Set();
-    const sub=(col,set)=>unsubs.push(db.collection('dk_'+col).onSnapshot(s=>{const o={};s.docs.forEach(x=>o[x.id]=x.data());set(o);
+    let seeded=false;
+    const sub=(col,set)=>unsubs.push(db.collection('dk_'+col).onSnapshot(s=>{if(col==='items'&&!seeded&&s.empty&&!s.metadata.fromCache){seeded=true;autoSeed()}const o={};s.docs.forEach(x=>o[x.id]=x.data());set(o);
       if(!seen.has(col)){seen.add(col);loaded++}if(loaded>=4){clearTimeout(timer);status('सारा हिसाब सुरक्षित सेव होता है');$('seedBox').style.display=Object.keys(I).length?'none':'flex'}
       renderAll()},err=>{clearTimeout(timer);
         if(err&&err.code==='permission-denied'){auth.signOut().then(()=>{$('lErr').textContent=(u.email||'यह खाता')+' को अनुमति नहीं है। मालिक से जुड़वाएँ या दूसरे खाते से लॉगिन करें।'})}
@@ -497,6 +509,86 @@ else{
     sub('customers',o=>C=o);sub('entries',o=>E=o);sub('items',o=>I=o);sub('sales',o=>S=o);
   });
 }
+}
+</script>
+<style>
+#langBtn{flex:none;background:rgba(255,255,255,.15);color:#fff;border:1px solid rgba(255,255,255,.4);min-height:36px;padding:0 12px;font-size:14px;font-weight:600;border-radius:18px}
+</style>
+<script>
+{
+/* Language switch: Hindi mode shows only Hindi, English mode only English */
+let L='hi';try{const s=localStorage.getItem('khata-lang');if(s==='en'||s==='hi')L=s}catch{}
+window.khataLang=()=>L;
+const FULL={
+ 'Dashboard':['डैशबोर्ड','Dashboard'],
+ 'Walk-in':['नकद ग्राहक','Walk-in'],
+ '· Walk-in':['· नकद ग्राहक','· Walk-in'],
+ 'Dashboard · सभी business':['डैशबोर्ड · सभी व्यवसाय','Dashboard · All businesses'],
+ 'Dashboard · सभी business का हिसाब':['सभी व्यवसाय का हिसाब','All businesses overview'],
+ '— नकद ग्राहक (Walk-in) —':['— नकद ग्राहक —','— Walk-in customer —'],
+ 'रकम · Amount (₹)':['रकम (₹)','Amount (₹)'],
+ 'दाम · Price (₹)':['दाम (₹)','Price (₹)'],
+ 'मोबाइल · Phone (10 अंक)':['मोबाइल (10 अंक)','Phone (10 digits)'],
+ 'विवरण · Note (optional)':['विवरण (वैकल्पिक)','Note (optional)'],
+ '“+ आइटम” से नाम, दाम और स्टॉक डालें।':['“+ आइटम” से नाम और दाम डालें।','Use “+ Item” to add a name and price.'],
+ 'Excel / Google Sheet में खोलने के लिए फ़ाइल डाउनलोड करें, या कॉपी करके Paste करें।':['Excel / Google Sheet में खोलने के लिए फ़ाइल डाउनलोड करें, या कॉपी करके चिपकाएँ।','Download a file to open in Excel / Google Sheets, or copy and paste.'],
+ 'अभी कोई आइटम नहीं है। पुराने ऐप के 140 आइटम (तीनों business) एक बार में डालें:':['अभी कोई आइटम नहीं है। पुराने ऐप के 140 आइटम (तीनों व्यवसाय) एक बार में डालें:','No items yet. Add the 140 items from the old app (all three businesses) in one go:'],
+ 'इस business में अभी कोई ग्राहक नहीं।':['इस व्यवसाय में अभी कोई ग्राहक नहीं।','No customers in this business yet.'],
+ 'Daksh Enterprises का खाता देखने के लिए अपने Google खाते से लॉगिन करें।':['Daksh Enterprises का खाता देखने के लिए अपने Google खाते से लॉगिन करें।','Sign in with your Google account to open the Daksh Enterprises khata.'],
+ 'Google से लॉगिन':['Google से लॉगिन','Sign in with Google'],
+ 'WhatsApp याद दिलाएँ':['WhatsApp पर याद दिलाएँ','WhatsApp reminder'],
+ 'आइटम डाउनलोड (Excel)':['आइटम डाउनलोड (Excel)','Download items (Excel)'],
+ 'खाता डाउनलोड (Excel)':['खाता डाउनलोड (Excel)','Download khata (Excel)'],
+ 'बिक्री डाउनलोड (Excel)':['बिक्री डाउनलोड (Excel)','Download sales (Excel)'],
+ 'नकद/UPI':['नकद/UPI','Cash/UPI'],'नकद / UPI':['नकद / UPI','Cash / UPI'],
+ 'बिल का भुगतान (नकद/UPI)':['बिल का भुगतान (नकद/UPI)','Bill payment (Cash/UPI)'],
+ 'भुगतान मिला — खाते में बिल और भुगतान दोनों दर्ज होंगे।':['भुगतान मिला — खाते में बिल और भुगतान दोनों दर्ज होंगे।','Paid — the bill and the payment both go into the khata.'],
+ 'सेटअप बाकी है: index.html में firebaseConfig भरें (README देखें)।':['सेटअप बाकी है।','Setup is not finished.']
+};
+const HI2EN={'आज':'Today','बिल':'Bills','रद्द':'Cancel','आइटम':'Items','बाकी':'Balance','उधार':'Credit','खाता':'Khata','नहीं':'No','हटाएँ':'Delete','बदलें':'Edit','लॉगआउट':'Logout','← वापस':'← Back','+ आइटम':'+ Item','खोलें →':'Open →','मिलेंगे':'to get','देने हैं':'to give','देना है':'To give','नाम A–Z':'Name A–Z','मिला (+)':'Got (+)','दिया (−)':'Gave (−)','नया आइटम':'New item','+ ग्राहक':'+ Customer','सेव करें':'Save','नाम लिखें':'Enter a name','नया ग्राहक':'New customer','कुल बिक्री':'Total sales','हाँ, हटाएँ':'Yes, delete','आइटम बदलें':'Edit item','संदेश कॉपी':'Copy message','लॉगिन करें':'Log in','ताज़ा पहले':'Recent first','आइटम खोजें':'Search items','(हटाया गया)':'(deleted)','मोबाइल नहीं':'No phone','हिसाब बराबर':'Settled','बकाया मिलना':'Dues to get','बिल सेव करें':'Save bill','ग्राहक बदलें':'Edit customer','ग्राहक हटाएँ':'Delete customer','कॉपी नहीं हुआ':'Copy failed','कॉपी हो गया ✓':'Copied ✓','सही दाम डालें':'Enter a valid price','सही रकम डालें':'Enter a valid amount','आइटम कॉपी करें':'Copy items','लोड हो रहा है…':'Loading…','खाता कॉपी करें':'Copy khata','तारीख़ / विवरण':'Date / Note','उधार (खाते में)':'Credit (to khata)','पक्का हटाना है?':'Delete for sure?','मोबाइल नंबर नहीं':'No phone number','बिक्री कॉपी करें':'Copy sales','आइटम का नाम लिखें':'Enter an item name','सबसे ज़्यादा बाकी':'Highest balance','जैसे: पिछला बकाया':'e.g. previous dues','अभी कोई आइटम नहीं।':'No items yet.','कोई आइटम नहीं मिला।':'No items found.','अभी कोई बिक्री नहीं।':'No sales yet.','पुराने 140 आइटम डालें':'Add old 140 items','डाल रहे हैं…':'Adding…','10 अंकों का मोबाइल नंबर डालें':'Enter a 10-digit phone number','उधार के लिए पहले ग्राहक चुनें।':'Select a customer first for credit.','सारा हिसाब सुरक्षित सेव होता है':'All records are saved securely','पहले “आइटम” टैब में आइटम जोड़ें।':'First add items in the “Items” tab.','ऊपर आइटम पर टैप करके बिल में जोड़ें।':'Tap items above to add them to the bill.','“+ ग्राहक” दबाकर पहला खाता शुरू करें।':'Tap “+ Customer” to start the first account.','यह रकम ग्राहक के खाते में बाकी जुड़ जाएगी।':'This amount will be added to the customer’s balance.','कोई लेन-देन नहीं। नीचे “दिया” या “मिला” दबाएँ।':'No transactions. Tap “You gave” or “You got” below.','डेटा लोड होने में देर हो रही है… इंटरनेट जाँचें।':'Loading is slow… check the internet.','जैसे: Margherita Pizza (M)':'e.g. Margherita Pizza (M)','मोबाइल नंबर':'Phone number'};
+const RULES=[
+ [/^(.+) · खाता और बिक्री$/,'$1 · खाता और बिक्री','$1 · Khata & sales'],
+ [/^(आपने दिया|आपको मिला) · (You gave|You got) — (.*)$/,'$1 — $3','$2 — $3'],
+ [/^(\d+) ग्राहक$/,'$1 ग्राहक','$1 customers'],
+ [/^“(.*)” से कोई ग्राहक नहीं मिला।$/,null,'No customer found for “$1”.'],
+ [/^बिल सेव हो गया ✓ (.*)$/,null,'Bill saved ✓ $1'],
+ [/^बिल: (.*)$/,null,'Bill: $1'],
+ [/^सेव नहीं हुआ: (.*)$/,null,'Not saved: $1'],
+ [/^लोड नहीं हुआ: (.*)$/,null,'Could not load: $1'],
+ [/^लॉगिन नहीं हुआ: (.*)$/,null,'Login failed: $1'],
+ [/^हटाया नहीं जा सका: (.*)$/,null,'Could not delete: $1'],
+ [/^आइटम नहीं जुड़े: (.*)$/,null,'Items not added: $1'],
+ [/^कॉपी ✓ \((\d+) लाइन\)$/,null,'Copied ✓ ($1 rows)'],
+ [/^(\d+) आइटम जुड़ गए ✓$/,null,'$1 items added ✓'],
+ [/^(.*) की (₹.*) वाली एंट्री हट जाएगी।$/,null,'The $2 entry of $1 will be deleted.'],
+ [/^(₹.*) का बिल हटेगा और खाते की एंट्री भी हटेगी।$/,null,'The $1 bill and its khata entries will be deleted.'],
+ [/^(.*) और उनकी सारी एंट्री हमेशा के लिए हट जाएँगी।$/,null,'$1 and all their entries will be deleted permanently.'],
+ [/^(.*) को अनुमति नहीं है।.*$/,null,'$1 is not allowed. Ask the owner, or sign in with another account.']
+];
+const DEV=/[ऀ-ॿ]/;
+function tr(src){
+  const m=src.match(/^(\s*)([\s\S]*?)(\s*)$/);const k=m[2];if(!k)return src;let out=null;
+  const i=L==='hi'?0:1;
+  if(FULL[k])out=FULL[k][i];
+  if(out==null)for(const [re,h,e] of RULES){if(re.test(k)){const r=i?e:h;out=r==null?k:k.replace(re,r);break}}
+  if(out==null&&k.includes(' · ')){const p=k.split(' · ');if(p.length===2&&p[0].trim()&&p[1].trim()){const a=DEV.test(p[0]),b=DEV.test(p[1]);if(a!==b)out=(L==='hi')===a?p[0]:p[1]}}
+  if(out==null&&L==='en'&&HI2EN[k])out=HI2EN[k];
+  return out==null?src:m[1]+out+m[3];
+}
+const rec=new WeakMap();
+function doNode(n){if(n.nodeType!==3)return;const p=n.parentNode;if(!p||/^(SCRIPT|STYLE|TEXTAREA)$/.test(p.nodeName))return;
+  const r=rec.get(n);const cur=n.nodeValue;let src=cur;if(r&&cur===r.out)src=r.src;
+  const out=tr(src);rec.set(n,{src,out});if(out!==cur)n.nodeValue=out}
+function doAttr(el){for(const a of ['placeholder','aria-label','title']){if(!el.hasAttribute||!el.hasAttribute(a))continue;const k='data-src-'+a;const cur=el.getAttribute(a);let src=el.getAttribute(k);if(src==null||cur!==el.__trOut?.[a])src=cur;el.setAttribute(k,src);const out=tr(src);el.__trOut={...(el.__trOut||{}),[a]:out};if(out!==cur)el.setAttribute(a,out)}}
+function walk(root){if(root.nodeType===3){doNode(root);return}if(root.nodeType!==1)return;doAttr(root);const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT|NodeFilter.SHOW_ELEMENT);let n;while(n=w.nextNode()){if(n.nodeType===3)doNode(n);else doAttr(n)}}
+let busy=false;
+const mo=new MutationObserver(ms=>{if(busy)return;busy=true;try{for(const m of ms){if(m.type==='characterData')doNode(m.target);else if(m.type==='attributes')doAttr(m.target);else m.addedNodes.forEach(walk)}}finally{busy=false}});
+function apply(){document.documentElement.lang=L;const b=document.getElementById('langBtn');if(b)b.textContent=L==='hi'?'English':'हिंदी';busy=true;try{walk(document.body)}finally{busy=false}}
+const btn=document.createElement('button');btn.id='langBtn';btn.type='button';btn.setAttribute('aria-label','Language / भाषा');
+btn.addEventListener('click',()=>{L=L==='hi'?'en':'hi';try{localStorage.setItem('khata-lang',L)}catch{}apply()});
+const top=document.querySelector('.top');if(top)top.appendChild(btn);
+apply();
+mo.observe(document.body,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:['placeholder','aria-label','title']});
 }
 </script>
 </body>
