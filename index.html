@@ -82,7 +82,12 @@ header::after{content:"";position:absolute;left:0;right:0;bottom:-12px;height:3p
 .row:last-child{border-bottom:0}.row:hover{background:var(--hov)}
 .av{width:42px;height:42px;border-radius:50%;flex:none;display:grid;place-items:center;font-weight:800;color:#fff;background:var(--red)}
 .who{flex:1}.who b{display:block;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.who small{color:var(--mute);font-size:13px}
-.amt{text-align:right}.amt b{display:block;font-size:18px}.amt small{font-size:13px;color:var(--mute)}
+.amt{text-align:right}
+.due{display:block;font-size:12px!important;color:#9a6700!important;font-weight:600}.due.over{color:var(--redk)!important}.due.tday{color:#c2410c!important}
+.wab{flex:none;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:#25d366;color:#fff;font-size:18px;text-decoration:none}
+.dueBox{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:8px;font-size:14px}.dueBox input{min-height:40px;border:1px solid var(--line);border-radius:10px;padding:0 10px;background:var(--bg);color:var(--ink)}
+.dueBox button{min-height:40px;padding:0 12px;background:var(--bg);border:1px solid var(--line);color:var(--ink)}
+#prDel{background:var(--bg);color:var(--redk);border:1px solid var(--redk)}.amt b{display:block;font-size:18px}.amt small{font-size:13px;color:var(--mute)}
 </style>
 <style>
 #login{display:none;max-width:460px;margin:40px auto;background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:28px 22px;text-align:center}
@@ -143,7 +148,7 @@ html,body{overscroll-behavior-y:contain}
   <section id="pKhata">
     <div class="bar">
       <input id="q" type="search" placeholder="ग्राहक खोजें · Search customer" aria-label="Search customer">
-      <select id="sort" aria-label="Sort"><option value="recent">ताज़ा पहले</option><option value="high">सबसे ज़्यादा बाकी</option><option value="name">नाम A–Z</option></select>
+      <select id="sort" aria-label="Sort"><option value="recent">ताज़ा पहले</option><option value="high">सबसे ज़्यादा बाकी</option><option value="due">देय तारीख पहले</option><option value="name">नाम A–Z</option></select>
       <button class="add" id="addC">+ ग्राहक</button>
     </div>
     <div class="list" id="list"></div>
@@ -209,6 +214,7 @@ html,body{overscroll-behavior-y:contain}
         <div id="wkBox"><label>ग्राहक का नाम (वैकल्पिक)<input id="wkN" maxlength="60" autocomplete="off"></label>
         <label>मोबाइल नंबर (वैकल्पिक)<input id="wkP" inputmode="numeric" maxlength="13" autocomplete="off"></label></div>
         <div class="pay"><button id="pCash" aria-pressed="true">नकद / UPI</button><button id="pUdh" aria-pressed="false">उधार (खाते में)</button></div>
+        <label id="sDueL" style="display:none">भुगतान की तारीख (वैकल्पिक)<input id="sDue" type="date"></label>
         <button class="sellb" id="sell" disabled>बिल सेव करें</button>
         <p class="hint" id="sHint"></p>
       </aside>
@@ -248,7 +254,8 @@ th.n,td.n{text-align:right}td .note{display:block;color:var(--mute);font-size:13
 </style>
 <section class="wrap" id="cust">
   <div class="chead"><button class="back" id="back">← वापस</button><div><h2 id="cName"></h2><small id="cPhone"></small></div></div>
-  <div class="cbal"><div><small id="cLbl"></small><br><b class="num" id="cBal"></b></div>
+  <div class="cbal"><div><small id="cLbl"></small><br><b class="num" id="cBal"></b>
+    <div class="dueBox" id="dueBox"><span>भुगतान की तारीख:</span><input type="date" id="cDue"><button type="button" id="cDueClr">हटाएँ</button><small id="cDueMsg" class="due"></small></div></div>
     <div class="tools"><a id="wa" href="#" target="_blank" rel="noopener">WhatsApp याद दिलाएँ</a><button id="copyR">संदेश कॉपी</button><button id="editC">बदलें</button><button id="delC">ग्राहक हटाएँ</button></div></div>
   <table><thead><tr><th>तारीख़ / विवरण</th><th class="n">दिया (−)</th><th class="n">मिला (+)</th><th class="n d">बाकी</th><th></th></tr></thead><tbody id="ent"></tbody></table>
   <div class="acts"><div><button class="gave" id="bGave">दिया ₹ · You gave</button><button class="got" id="bGot">मिला ₹ · You got</button></div></div>
@@ -276,6 +283,7 @@ dialog .big{font-size:26px;font-weight:800}
   <label>रकम · Amount (₹)<input id="eA" class="big" type="number" inputmode="decimal" min="0.01" step="0.01"></label>
   <label>विवरण · Note (optional)<input id="eN" maxlength="120" placeholder="जैसे: पिछला बकाया"></label>
   <label>तारीख़ · Date<input id="eD" type="date"></label>
+  <label id="eDueL">भुगतान की तारीख (वैकल्पिक)<input id="eDue" type="date"></label>
   <p class="err" id="eE"></p>
   <div class="dact"><button type="button" class="cancel" data-close>रद्द</button><button class="ok" id="eOk">सेव करें</button></div></form></dialog>
 <dialog id="dlgI"><form id="fI"><h3 id="dIT">नया आइटम</h3>
@@ -311,6 +319,7 @@ dialog .big{font-size:26px;font-weight:800}
     <button type="button" id="prBt">ब्लूटूथ थर्मल प्रिंटर से प्रिंट</button>
     <button type="button" id="prRaw">RawBT ऐप से प्रिंट (Android)</button>
     <button type="button" id="prWa">WhatsApp पर बिल भेजें</button>
+    <button type="button" id="prDel">🗑 बिल हटाएँ (गलत बिल)</button>
   </div>
   <p id="prMsg"></p>
   <div class="dact"><button type="button" class="cancel" data-close>बंद करें</button></div></form></dialog>
@@ -331,6 +340,7 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const fmt=n=>'₹'+Math.abs(+n||0).toLocaleString('en-IN',{maximumFractionDigits:2});
 const r2=n=>Math.round(n*100)/100;
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const dueInfo=(cid)=>{const c=C[cid];if(!c||!c.due||bal(cid)<=0)return null;const t=today();return {d:c.due,over:c.due<t,todayDue:c.due===t}};
 const dShow=s=>{const [y,m,d]=String(s).split('-').map(Number);if(!y)return '';return new Date(y,m-1,d).toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'})};
 const tShow=ms=>new Date(ms).toLocaleTimeString('en-IN',{hour:'numeric',minute:'2-digit'});
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
@@ -351,7 +361,7 @@ function stats(id){const t=today();let get=0,give=0;
   const ss=Object.values(S).filter(s=>bz(s)===id);
   const it=Object.values(I).filter(i=>bz(i)===id);
   return {get,give,sale:ss.reduce((a,s)=>a+(+s.total||0),0),today:ss.filter(s=>s.date===t).reduce((a,s)=>a+(+s.total||0),0),bills:ss.length,
-    cust:Object.values(C).filter(c=>bz(c)===id).length,items:it.length}}
+    cust:Object.values(C).filter(c=>bz(c)===id).length,items:it.length,over:Object.keys(C).filter(k=>bz(C[k])===id&&dueInfo(k)&&(dueInfo(k).over||dueInfo(k).todayDue)).length}}
 function renderDash(){if(biz!=='dash')return;const all=BIZ.map(b=>({b,s:stats(b.id)}));
   const sum=k=>all.reduce((a,x)=>a+x.s[k],0);
   $('gSale').textContent=fmt(sum('sale'));$('gToday').textContent=fmt(sum('today'));$('gDue').textContent=fmt(sum('get'));$('gGive').textContent=fmt(sum('give'));
@@ -359,7 +369,7 @@ function renderDash(){if(biz!=='dash')return;const all=BIZ.map(b=>({b,s:stats(b.
     '<div><small>कुल बिक्री</small><b class="num">'+fmt(s.sale)+'</b></div><div><small>आज</small><b class="num">'+fmt(s.today)+'</b></div>'+
     '<div><small>बकाया मिलना</small><b class="num pos">'+fmt(s.get)+'</b></div><div><small>देना है</small><b class="num neg">'+fmt(s.give)+'</b></div>'+
     '<div><small>आइटम</small><b class="num">'+s.items+'</b></div><div><small>बिल</small><b class="num">'+s.bills+'</b></div>'+
-    '</div><small>'+s.cust+' ग्राहक</small><span class="go">खोलें →</span></button>').join('');
+    '</div><small>'+s.cust+' ग्राहक</small>'+(s.over?'<small class="due over">'+s.over+' ग्राहकों की भुगतान तारीख आ गई / निकल गई</small>':'')+'<span class="go">खोलें →</span></button>').join('');
   const tot=sum('sale');$('shr').innerHTML=all.map(({b,s})=>'<div class="r"><span>'+esc(b.name)+'</span><span class="t"><i style="width:'+(tot?Math.round(s.sale/tot*100):0)+'%"></i></span><b class="num">'+(tot?Math.round(s.sale/tot*100):0)+'%</b></div>').join('')}
 function renderTotals(){let g=0,v=0;for(const [id] of mine(C)){const b=bal(id);if(b>0)g+=b;else v-=b}
   const t=today();const s=mine(S).filter(([,x])=>x.date===t).reduce((a,[,x])=>a+(+x.total||0),0);
@@ -367,11 +377,11 @@ function renderTotals(){let g=0,v=0;for(const [id] of mine(C)){const b=bal(id);i
 function renderList(){
   const q=$('q').value.trim().toLowerCase(),s=$('sort').value,all=mine(C);
   let ids=all.map(([id])=>id).filter(id=>!q||C[id].name.toLowerCase().includes(q)||(C[id].phone||'').includes(q));
-  ids.sort(s==='name'?(a,b)=>C[a].name.localeCompare(C[b].name):s==='high'?(a,b)=>Math.abs(bal(b))-Math.abs(bal(a)):(a,b)=>lastAt(b)-lastAt(a));
+  ids.sort(s==='due'?((a,b)=>{const x=dueInfo(a)?.d||'9999',y=dueInfo(b)?.d||'9999';return x<y?-1:x>y?1:bal(b)-bal(a)}):s==='name'?(a,b)=>C[a].name.localeCompare(C[b].name):s==='high'?(a,b)=>Math.abs(bal(b))-Math.abs(bal(a)):(a,b)=>lastAt(b)-lastAt(a));
   if(!all.length){$('list').innerHTML='<div class="empty">इस business में अभी कोई ग्राहक नहीं।<br>“+ ग्राहक” दबाकर पहला खाता शुरू करें।</div>';return}
   if(!ids.length){$('list').innerHTML='<div class="empty">“'+esc(q)+'” से कोई ग्राहक नहीं मिला।</div>';return}
   $('list').innerHTML=ids.map(id=>{const c=C[id],b=bal(id);
-    return '<button class="row" data-id="'+esc(id)+'"><span class="av">'+esc((c.name.trim()[0]||'?').toUpperCase())+'</span><span class="who"><b>'+esc(c.name)+'</b><small>'+(c.phone?esc(c.phone):'मोबाइल नहीं')+'</small></span><span class="amt"><b class="num '+(b>0?'pos':b<0?'neg':'')+'">'+fmt(b)+'</b><small>'+(b>0?'मिलेंगे':b<0?'देने हैं':'हिसाब बराबर')+'</small></span></button>'}).join('');
+    return '<button class="row" data-id="'+esc(id)+'"><span class="av">'+esc((c.name.trim()[0]||'?').toUpperCase())+'</span><span class="who"><b>'+esc(c.name)+'</b><small>'+(c.phone?esc(c.phone):'मोबाइल नहीं')+'</small>'+(dueInfo(id)?'<small class="due'+(dueInfo(id).over?' over':dueInfo(id).todayDue?' tday':'')+'">'+(dueInfo(id).over?'देय तारीख निकल गई: ':dueInfo(id).todayDue?'आज देय: ':'देय: ')+esc(dShow(dueInfo(id).d))+'</small>':'')+'</span>'+(b>0&&c.phone?'<a class="wab" data-wa="'+esc(id)+'" aria-label="WhatsApp" title="WhatsApp">💬</a>':'')+'<span class="amt"><b class="num '+(b>0?'pos':b<0?'neg':'')+'">'+fmt(b)+'</b><small>'+(b>0?'मिलेंगे':b<0?'देने हैं':'हिसाब बराबर')+'</small></span></button>'}).join('');
 }
 function renderItems(){
   const q=$('qt').value.trim().toLowerCase(),all=mine(I).sort((a,b)=>a[1].name.localeCompare(b[1].name));
@@ -395,7 +405,7 @@ function renderSell(){
   if(!$('sCust').value&&payMode==='udh')payMode='cash';
   $('pCash').setAttribute('aria-pressed',payMode==='cash');$('pUdh').setAttribute('aria-pressed',payMode==='udh');
   $('sell').disabled=!lines.length;
-  $('wkBox').style.display=$('sCust').value?'none':'';
+  $('wkBox').style.display=$('sCust').value?'none':'';$('sDueL').style.display=payMode==='udh'?'':'none';
   $('sHint').textContent=payMode==='udh'?'यह रकम ग्राहक के खाते में बाकी जुड़ जाएगी।':$('sCust').value?'भुगतान मिला — खाते में बिल और भुगतान दोनों दर्ज होंगे।':'';
   const bills=mine(S).sort((a,b)=>(b[1].created||0)-(a[1].created||0)).slice(0,30);
   $('bills').innerHTML=bills.length?bills.map(([id,s])=>'<div class="bill"><div><b class="num">'+fmt(s.total)+'</b><span class="tag">'+(s.pay==='udh'?'उधार':'नकद/UPI')+'</span> · '+esc(s.cname||'Walk-in')+(s.cphone?' · '+esc(s.cphone):'')+'</div><span><button class="del" data-pr="'+esc(id)+'">प्रिंट</button><button class="del" data-bill="'+esc(id)+'">हटाएँ</button></span><small>'+esc(dShow(s.date))+', '+esc(tShow(s.created))+' — '+esc((s.lines||[]).map(l=>l.name+' ×'+l.qty).join(', '))+'</small></div>').join(''):'<div class="empty">अभी कोई बिक्री नहीं।</div>';
@@ -406,6 +416,8 @@ function renderCust(){
   $('cName').textContent=c.name;$('cPhone').textContent=c.phone||'मोबाइल नंबर नहीं';
   $('cLbl').textContent=b>0?'आपको मिलेंगे · You will get':b<0?'आपको देने हैं · You will give':'हिसाब बराबर · Settled';
   $('cBal').textContent=fmt(b);$('cBal').className='num '+(b>0?'pos':b<0?'neg':'');
+  $('dueBox').style.display=b>0?'':'none';if(document.activeElement!==$('cDue'))$('cDue').value=c.due||'';
+  const di=dueInfo(cur);$('cDueMsg').textContent=di?(di.over?'तारीख निकल गई':di.todayDue?'आज देय':''):'';$('cDueMsg').className='due'+(di&&di.over?' over':di&&di.todayDue?' tday':'');
   const ph=(c.phone||'').replace(/\D/g,'').slice(-10);
   $('wa').href='https://wa.me/'+(ph.length===10?'91'+ph:'')+'?text='+encodeURIComponent(reminder());
   const list=Object.entries(E).filter(([,e])=>e.cid===cur);
@@ -414,9 +426,9 @@ function renderCust(){
     return '<tr><td><b>'+esc(dShow(e.date))+'</b><span class="note">'+esc(e.note||'')+'</span></td><td class="n num neg">'+(e.type==='gave'?fmt(e.amt):'')+'</td><td class="n num pos">'+(e.type==='got'?fmt(e.amt):'')+'</td><td class="n num d">'+fmt(run)+'</td><td class="n"><button class="del" data-e="'+esc(id)+'">हटाएँ</button></td></tr>'}).reverse();
   $('ent').innerHTML=rows.length?rows.join(''):'<tr><td colspan="5" class="empty">कोई लेन-देन नहीं। नीचे “दिया” या “मिला” दबाएँ।</td></tr>';
 }
-function reminder(){const c=C[cur],b=bal(cur),n=BIZ.find(x=>x.id===bz(c)).name;
-  if(window.khataLang&&window.khataLang()==='en')return b>0?'Hello '+c.name+', your dues of '+fmt(b)+' at '+n+' are pending. Please pay soon. Thank you.':'Hello '+c.name+', your account with '+n+': '+fmt(b)+(b<0?' (we owe you)':' — settled')+'. Thank you.';
-  return b>0?'नमस्ते '+c.name+' जी, '+n+' में आपका '+fmt(b)+' बकाया है। कृपया जल्द भुगतान करें। धन्यवाद।':'नमस्ते '+c.name+' जी, '+n+' के साथ आपका हिसाब: '+fmt(b)+(b<0?' (हमें देना है)':' — बराबर')+'। धन्यवाद।'}
+function reminder(cid){cid=cid||cur;const c=C[cid],b=bal(cid),n=BIZ.find(x=>x.id===bz(c)).name,di=dueInfo(cid);
+  if(window.khataLang&&window.khataLang()==='en')return b>0?'Hello '+c.name+', your dues of '+fmt(b)+' at '+n+' are pending.'+(di?(di.over?' The due date ('+dShow(di.d)+') has passed.':' Please pay by '+dShow(di.d)+'.'):' Please pay soon.')+' Thank you.':'Hello '+c.name+', your account with '+n+': '+fmt(b)+(b<0?' (we owe you)':' — settled')+'. Thank you.';
+  return b>0?'नमस्ते '+c.name+' जी, '+n+' में आपका '+fmt(b)+' बकाया है।'+(di?(di.over?' भुगतान की तारीख ('+dShow(di.d)+') निकल चुकी है, कृपया जल्द भुगतान करें।':' कृपया '+dShow(di.d)+' तक भुगतान करें।'):' कृपया जल्द भुगतान करें।')+' धन्यवाद।':'नमस्ते '+c.name+' जी, '+n+' के साथ आपका हिसाब: '+fmt(b)+(b<0?' (हमें देना है)':' — बराबर')+'। धन्यवाद।'}
 function renderAll(){renderBiz();renderDash();if(biz==='dash')return;renderTotals();renderList();renderItems();renderSell();renderCust()}
 function setTab(t){tab=t;document.querySelectorAll('.tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===t));
   $('pKhata').style.display=t==='khata'?'block':'none';$('pSell').style.display=t==='sell'?'block':'none';$('pItems').style.display=t==='items'?'block':'none'}
@@ -477,6 +489,7 @@ $('prBt').addEventListener('click',async()=>{const msg=$('prMsg');
   catch(err){btChar=null;msg.textContent=(err&&err.name==='NotFoundError')?'कोई प्रिंटर नहीं चुना गया।':'ब्लूटूथ प्रिंट नहीं हुआ: '+(err&&err.message||'error')+' — RawBT ऐप आज़माएँ।'}});
 $('prRaw').addEventListener('click',()=>{const d=escpos(receiptText(prId,prSale,true));let b='';d.forEach(x=>b+=String.fromCharCode(x));
   location.href='intent:base64,'+btoa(b)+'#Intent;scheme=rawbt;package=ru.a402d.rawbtprinter;end;'});
+$('prDel').addEventListener('click',()=>{if(!prId||!S[prId]){$('prMsg').textContent='बिल अभी सेव हो रहा है, थोड़ी देर में दोबारा दबाएँ।';return}$('dlgPr').close();pending={kind:'s',id:prId};$('xMsg').textContent=fmt(S[prId].total)+' का बिल हटेगा और खाते की एंट्री भी हटेगी।';$('dlgX').showModal()});
 $('prWa').addEventListener('click',()=>{const ph=String(prSale.cphone||'').replace(/\D/g,'').slice(-10);
   window.open('https://wa.me/'+(ph.length===10?'91'+ph:'')+'?text='+encodeURIComponent(receiptText(prId,prSale,false)),'_blank')});
 function sheetRows(){
@@ -518,10 +531,12 @@ const pushNav=()=>{try{history.pushState({k:1},'')}catch{}};
 const pickBiz=e=>{const b=e.target.closest('[data-b]');if(!b)return;if(b.dataset.b!=='dash'&&biz==='dash')pushNav();biz=b.dataset.b;cart={};try{localStorage.setItem('khata-biz',biz)}catch{}$('sCust').value='';renderAll();scrollTo(0,0)};
 $('biz').addEventListener('click',pickBiz);$('bcs').addEventListener('click',pickBiz);
 document.querySelector('.tabs').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(b)setTab(b.dataset.t)});
-$('list').addEventListener('click',e=>{const r=e.target.closest('.row');if(r){pushNav();show(r.dataset.id)}});
+$('list').addEventListener('click',e=>{const w=e.target.closest('[data-wa]');if(w){e.preventDefault();e.stopPropagation();const c=C[w.dataset.wa];const ph=(c.phone||'').replace(/\D/g,'').slice(-10);window.open('https://wa.me/'+(ph.length===10?'91'+ph:'')+'?text='+encodeURIComponent(reminder(w.dataset.wa)),'_blank');return}const r=e.target.closest('.row');if(r){pushNav();show(r.dataset.id)}});
 $('q').addEventListener('input',renderList);$('sort').addEventListener('change',renderList);
 $('qt').addEventListener('input',renderItems);$('qi').addEventListener('input',renderSell);
 $('back').addEventListener('click',()=>history.back());
+$('cDue').addEventListener('change',async()=>{const v=$('cDue').value;try{await save('customers',cur,{...C[cur],due:v||null})}catch(err){status('सेव नहीं हुआ: '+(err&&err.message||'error'),true)}});
+$('cDueClr').addEventListener('click',async()=>{$('cDue').value='';try{await save('customers',cur,{...C[cur],due:null})}catch{}});
 document.querySelectorAll('[data-close]').forEach(b=>b.addEventListener('click',()=>b.closest('dialog').close()));
 
 $('addC').addEventListener('click',()=>{editId=null;$('dCT').textContent='नया ग्राहक';$('cN').value='';$('cP').value='';$('eC').textContent='';$('dlgC').showModal();$('cN').focus()});
@@ -532,11 +547,11 @@ $('fC').addEventListener('submit',async e=>{e.preventDefault();const name=$('cN'
   const id=editId||uid();const obj=editId?{...C[editId],name,phone}:{biz,name,phone,created:Date.now()};
   try{await save('customers',id,obj);$('dlgC').close();if(!editId&&tab==='khata'){pushNav();show(id)}}catch(err){$('eC').textContent='सेव नहीं हुआ: '+(err&&err.message||'error')}});
 
-function openE(type){mode=type;$('dET').textContent=(type==='gave'?'आपने दिया · You gave':'आपको मिला · You got')+' — '+C[cur].name;$('eOk').className='ok'+(type==='got'?' g':'');$('eA').value='';$('eN').value='';$('eD').value=today();$('eE').textContent='';$('dlgE').showModal();$('eA').focus()}
+function openE(type){mode=type;$('dET').textContent=(type==='gave'?'आपने दिया · You gave':'आपको मिला · You got')+' — '+C[cur].name;$('eOk').className='ok'+(type==='got'?' g':'');$('eA').value='';$('eN').value='';$('eD').value=today();$('eDue').value=C[cur].due||'';$('eDueL').style.display=type==='gave'?'':'none';$('eE').textContent='';$('dlgE').showModal();$('eA').focus()}
 $('bGave').addEventListener('click',()=>openE('gave'));$('bGot').addEventListener('click',()=>openE('got'));
 $('fE').addEventListener('submit',async e=>{e.preventDefault();const amt=r2(parseFloat($('eA').value));
   if(!(amt>0)){$('eE').textContent='सही रकम डालें';return}
-  try{await save('entries',uid(),{biz:bz(C[cur]),cid:cur,type:mode,amt,note:$('eN').value.trim(),date:$('eD').value||today(),created:Date.now()});$('dlgE').close()}catch(err){$('eE').textContent='सेव नहीं हुआ: '+(err&&err.message||'error')}});
+  try{await save('entries',uid(),{biz:bz(C[cur]),cid:cur,type:mode,amt,note:$('eN').value.trim(),date:$('eD').value||today(),created:Date.now()});if(mode==='gave'&&$('eDue').value&&$('eDue').value!==C[cur].due)await save('customers',cur,{...C[cur],due:$('eDue').value});$('dlgE').close()}catch(err){$('eE').textContent='सेव नहीं हुआ: '+(err&&err.message||'error')}});
 
 $('addI').addEventListener('click',()=>{editItem=null;$('dIT').textContent='नया आइटम';$('iN').value='';$('iP').value='';$('eI').textContent='';$('dlgI').showModal();$('iN').focus()});
 $('items').addEventListener('click',e=>{const r=e.target.closest('[data-i]');if(!r)return;editItem=r.dataset.i;const i=I[editItem];$('dIT').textContent='आइटम बदलें';$('iN').value=i.name;$('iP').value=i.price;$('eI').textContent='';$('dlgI').showModal()});
@@ -560,6 +575,7 @@ $('sell').addEventListener('click',async()=>{
   const note='बिल: '+lines.map(l=>l.name+' ×'+l.qty).join(', ');const entryIds=[];
   $('sell').disabled=true;
   try{
+    if(cid&&payMode==='udh'&&$('sDue').value){await save('customers',cid,{...C[cid],due:$('sDue').value});$('sDue').value=''}
     if(cid){const a=uid();entryIds.push(a);await save('entries',a,{biz,cid,type:'gave',amt:total,note,date,created:now,sale:sid});
       if(payMode==='cash'){const b=uid();entryIds.push(b);await save('entries',b,{biz,cid,type:'got',amt:total,note:'बिल का भुगतान (नकद/UPI)',date,created:now+1,sale:sid})}}
     const sale={biz,cid,cname:cid?C[cid].name:wkN,cphone:cid?(C[cid].phone||''):wkP,lines,total,pay:cid?payMode:'cash',date,created:now,entryIds};
@@ -667,6 +683,10 @@ const FULL={
  'पक्का लॉगआउट करना है?':['पक्का लॉगआउट करना है?','Log out for sure?'],
  'दोबारा खोलने के लिए फिर से Google से लॉगिन करना होगा।':['दोबारा खोलने के लिए फिर से Google से लॉगिन करना होगा।','You will need to sign in with Google again to open it.'],
  'हाँ, लॉगआउट':['हाँ, लॉगआउट','Yes, log out'],
+ 'देय तारीख पहले':['देय तारीख पहले','Due date first'],'भुगतान की तारीख:':['भुगतान की तारीख:','Due date:'],
+ 'भुगतान की तारीख (वैकल्पिक)':['भुगतान की तारीख (वैकल्पिक)','Due date (optional)'],'तारीख निकल गई':['तारीख निकल गई','Overdue'],'आज देय':['आज देय','Due today'],
+ '🗑 बिल हटाएँ (गलत बिल)':['🗑 बिल हटाएँ (गलत बिल)','🗑 Delete bill (wrong bill)'],
+ 'बिल अभी सेव हो रहा है, थोड़ी देर में दोबारा दबाएँ।':['बिल अभी सेव हो रहा है, थोड़ी देर में दोबारा दबाएँ।','The bill is still saving, try again in a moment.'],
  'ग्राहक का नाम (वैकल्पिक)':['ग्राहक का नाम (वैकल्पिक)','Customer name (optional)'],
  'मोबाइल नंबर (वैकल्पिक)':['मोबाइल नंबर (वैकल्पिक)','Mobile number (optional)'],
  'प्रिंट':['प्रिंट','Print'],'बिल प्रिंट करें':['बिल प्रिंट करें','Print bill'],'कागज़ की चौड़ाई:':['कागज़ की चौड़ाई:','Paper width:'],
@@ -710,6 +730,8 @@ const RULES=[
  [/^“(.*)” से कोई ग्राहक नहीं मिला।$/,null,'No customer found for “$1”.'],
  [/^बिल सेव हो गया ✓ (.*)$/,null,'Bill saved ✓ $1'],
  [/^बिल: (.*)$/,null,'Bill: $1'],
+ [/^देय तारीख निकल गई: (.*)$/,null,'Overdue since: $1'],[/^आज देय: (.*)$/,null,'Due today: $1'],[/^देय: (.*)$/,null,'Due: $1'],
+ [/^(\d+) ग्राहकों की भुगतान तारीख आ गई \/ निकल गई$/,null,'$1 customers due or overdue'],
  [/^प्रिंट भेज दिया ✓ \((.*)\)$/,null,'Sent to printer ✓ ($1)'],
  [/^ब्लूटूथ प्रिंट नहीं हुआ: (.*) — RawBT ऐप आज़माएँ।$/,null,'Bluetooth print failed: $1 — try the RawBT app.'],
  [/^सेव नहीं हुआ: (.*)$/,null,'Not saved: $1'],
