@@ -441,7 +441,7 @@ dialog .big{font-size:26px;font-weight:800}
   <p class="err" id="eSt" style="margin:0"></p>
   <div class="dact"><button type="button" class="cancel" data-close>रद्द</button><button class="ok" id="stSave">स्टाफ बनाएँ</button></div></form></dialog>
 <dialog id="dlgX"><form id="fX"><h3>पक्का हटाना है?</h3><p id="xMsg" style="margin:0"></p>
-  <label><span>पक्का करने के लिए नीचे <b>DELETE</b> लिखें</span><input id="xTxt" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="DELETE"></label>
+  <label><span>पक्का करने के लिए यह कोड नीचे लिखें:</span><b id="xCode" class="num" style="font-size:24px;letter-spacing:4px;background:#fff3d6;border:1px dashed var(--redk);border-radius:10px;padding:6px 12px;justify-self:start;user-select:none;font-family:ui-monospace,monospace"></b><input id="xTxt" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="कोड लिखें"></label>
   <div class="dact"><button type="button" class="cancel" data-close>नहीं</button><button class="ok" id="xOk" disabled>हाँ, हटाएँ</button></div></form></dialog>
 
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
@@ -843,8 +843,9 @@ $('bills').addEventListener('click',e=>{const pr=e.target.closest('[data-pr]');i
 
 $('ent').addEventListener('click',e=>{const b=e.target.closest('[data-e]');if(!b)return;const en=E[b.dataset.e];pending={kind:'e',id:b.dataset.e};$('xMsg').textContent=dShow(en.date)+' की '+fmt(en.amt)+' वाली एंट्री हट जाएगी।';$('dlgX').showModal()});
 $('delC').addEventListener('click',()=>{pending={kind:'c',id:cur};$('xMsg').textContent=C[cur].name+' और उनकी सारी एंट्री हमेशा के लिए हट जाएँगी।';$('dlgX').showModal()});
-{const dx=$('dlgX'),ok=t=>/^\s*(delete|हटाओ)\s*$/i.test(t);
-  dx.showModal=function(){$('xTxt').value='';$('xOk').disabled=true;HTMLDialogElement.prototype.showModal.call(this);setTimeout(()=>$('xTxt').focus(),50)};
+{const dx=$('dlgX');let code='';const ok=t=>!!code&&t.trim().toUpperCase()===code;
+  const mk=()=>{const L='ABCDEFGHJKMNPQRSTUVWXYZ',D='23456789',A=L+D,r=n=>{const a=new Uint32Array(1);crypto.getRandomValues(a);return a[0]%n};let c=[L[r(L.length)],L[r(L.length)],D[r(D.length)],D[r(D.length)]];while(c.length<7)c.push(A[r(A.length)]);for(let i=c.length-1;i>0;i--){const j=r(i+1);[c[i],c[j]]=[c[j],c[i]]}return c.join('')};
+  dx.showModal=function(){code=mk();$('xCode').textContent=code;$('xTxt').value='';$('xOk').disabled=true;HTMLDialogElement.prototype.showModal.call(this);setTimeout(()=>$('xTxt').focus(),50)};
   $('xTxt').addEventListener('input',()=>{$('xOk').disabled=!ok($('xTxt').value)});window.__xok=ok}
 $('fX').addEventListener('submit',async e=>{e.preventDefault();if(!window.__xok($('xTxt').value)){$('xTxt').focus();return}const p=pending;$('dlgX').close();if(!p)return;
   try{
@@ -1045,7 +1046,7 @@ const FULL={
  'WhatsApp याद दिलाएँ':['WhatsApp पर याद दिलाएँ','WhatsApp reminder'],
  'आइटम डाउनलोड (Excel)':['आइटम डाउनलोड (Excel)','Download items (Excel)'],
  '📄 PDF डाउनलोड':['📄 PDF डाउनलोड','📄 Download PDF'],
- 'पक्का करने के लिए नीचे':['पक्का करने के लिए नीचे','To confirm, type'],'लिखें':['लिखें','below'],
+ 'पक्का करने के लिए यह कोड नीचे लिखें:':['पक्का करने के लिए यह कोड नीचे लिखें:','To confirm, type this code below:'],'कोड लिखें':['कोड लिखें','Type the code'],
  'स्टाफ / सेल्समैन लॉगिन':['स्टाफ / सेल्समैन लॉगिन','Staff / salesman login'],
  'यूज़र ID':['यूज़र ID','User ID'],'पासवर्ड':['पासवर्ड','Password'],
  'स्टाफ लॉगिन करें':['स्टाफ लॉगिन करें','Staff login'],
