@@ -373,6 +373,16 @@ dialog .big{font-size:26px;font-weight:800}
 #dlgPay input,#dlgPay select{width:100%;min-height:46px;border:1px solid var(--line);border-radius:10px;padding:0 10px;background:var(--bg);color:var(--ink)}
 #dlgPay label{display:grid;gap:4px;font-size:14px;color:var(--mute)}
 #udhBox{display:grid;gap:10px}
+#dlgPay .pay4{grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:6px}
+#dlgPay .pay4 button{min-height:64px;font-size:14px;transition:transform .12s,background .12s}
+#dlgPay .pay4 button[aria-pressed=true]{transform:scale(1.04);box-shadow:0 4px 12px rgba(0,0,0,.18)}
+.pbox{display:grid;gap:10px;border:1px solid var(--line);border-radius:12px;padding:10px;animation:pin .18s ease-out}
+@keyframes pin{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
+.chips{display:flex;flex-wrap:wrap;gap:6px}.chips button{min-height:38px;padding:0 12px;border-radius:19px;background:var(--bg);border:1px solid var(--line);color:var(--ink);font-weight:600;font-size:14px}
+.chg{border-radius:10px;padding:10px 12px;font-size:18px;font-weight:700;text-align:center}
+.chg.ok{background:#ecfdf5;color:#065f46}.chg.less{background:#fef2f2;color:#991b1b}
+.qrw{display:flex;gap:12px;align-items:center}.qrw #qr{background:#fff;padding:6px;border-radius:8px;flex:none;min-width:132px;min-height:132px;display:grid;place-items:center}
+.qrw b{display:block;font-size:26px}.qrw small{display:block;color:var(--mute);font-size:12.5px}
 #dlgPay .advBox{display:flex;align-items:center;gap:10px;background:#ecfdf5;border:1px solid #10b981;border-radius:12px;padding:10px 12px;color:#065f46!important;font-weight:600;font-size:15px!important}.advBox input{width:22px!important;min-height:22px!important;accent-color:#059669}
 #dlgPay .sellb{min-height:54px;font-size:18px}
 </style>
@@ -382,7 +392,19 @@ dialog .big{font-size:26px;font-weight:800}
   <p id="payWho"></p>
   <label id="advL" class="advBox" style="display:none"><input type="checkbox" id="useAdv" checked><span id="advTxt"></span></label>
   <div class="payTot" id="needBox" style="display:none;padding:8px"><small>अब देना है · To pay now</small><b class="num" id="needAmt" style="font-size:30px">₹0</b></div>
-  <div class="pay3"><button type="button" id="pCash" aria-pressed="true">💵<span>नकद</span></button><button type="button" id="pUpi" aria-pressed="false">📱<span>UPI</span></button><button type="button" id="pUdh" aria-pressed="false">📒<span>उधार</span></button></div>
+  <div class="pay3 pay4"><button type="button" id="pCash" aria-pressed="true">💵<span>नकद</span></button><button type="button" id="pUpi" aria-pressed="false">📱<span>UPI</span></button><button type="button" id="pMix" aria-pressed="false">💵+📱<span>दोनों</span></button><button type="button" id="pUdh" aria-pressed="false">📒<span>उधार</span></button></div>
+  <div id="cashBox" class="pbox">
+    <label id="mixL" style="display:none">नकद हिस्सा ₹<input id="mixCash" type="number" inputmode="decimal" min="0" step="0.01" placeholder="0"></label>
+    <p id="mixUpi" class="hint" style="margin:0;font-weight:600;display:none"></p>
+    <label id="givenL">ग्राहक ने दिए ₹ (नकद)<input id="cGiven" type="number" inputmode="decimal" min="0" step="1" placeholder="0"></label>
+    <div class="chips" id="chips"></div>
+    <div id="chg" class="chg" style="display:none"></div>
+  </div>
+  <div id="upiBox" class="pbox" style="display:none">
+    <div class="qrw"><div id="qr"></div><div><b id="qrAmt" class="num"></b><small id="qrTo"></small><small>ग्राहक इस QR को स्कैन करके भुगतान करे</small></div></div>
+    <div id="upiSet" style="display:none"><label>दुकान की UPI ID (एक बार डालें)<input id="upiId" placeholder="जैसे: 9876543210@ybl" autocomplete="off"></label><button type="button" id="upiSave" class="cancel" style="margin-top:6px;width:100%">UPI ID सेव करें</button></div>
+    <button type="button" id="upiEdit" class="del" style="justify-self:start">UPI ID बदलें</button>
+  </div>
   <div id="udhBox" style="display:none">
     <label id="pNL">ग्राहक का नाम (उधार के लिए ज़रूरी)<input id="pN" maxlength="60" autocomplete="off"></label>
     <label>अभी मिला ₹ (वैकल्पिक)<input id="sPaid" type="number" inputmode="decimal" min="0" step="0.01" placeholder="0"></label>
@@ -472,18 +494,19 @@ function renderSell(){
   const sel=$('sCust').value;
   $('sCust').innerHTML='<option value="">— नकद ग्राहक (Walk-in) —</option>'+mine(C).sort((a,b)=>a[1].name.localeCompare(b[1].name)).map(([id,c])=>'<option value="'+esc(id)+'">'+esc(c.name)+(c.phone?' · '+esc(c.phone):'')+'</option>').join('');
   if(sel&&C[sel]&&bz(C[sel])===biz)$('sCust').value=sel;
-  $('pCash').setAttribute('aria-pressed',payMode==='cash');$('pUpi').setAttribute('aria-pressed',payMode==='upi');$('pUdh').setAttribute('aria-pressed',payMode==='udh');
+  ['cash','upi','mix','udh'].forEach(m=>$('p'+{cash:'Cash',upi:'Upi',mix:'Mix',udh:'Udh'}[m]).setAttribute('aria-pressed',payMode===m));
   $('payNow').disabled=!lines.length;$('payNow').textContent=(window.khataLang&&window.khataLang()==='en'?'Pay ':'भुगतान करें ')+$('cTot').textContent;$('payAmt').textContent=$('cTot').textContent;
   {const c=$('sCust').value;$('payWho').textContent=c&&C[c]?'ग्राहक: '+C[c].name+(C[c].phone?' · '+C[c].phone:''):($('wkN').value.trim()||$('wkP').value.trim()?'ग्राहक: '+[$('wkN').value.trim(),$('wkP').value.trim()].filter(Boolean).join(' · '):'नकद ग्राहक');$('pNL').style.display=!c&&!$('wkN').value.trim()?'':'none';
     const adv=c&&C[c]?Math.max(0,-bal(c)):0,use=$('useAdv').checked?Math.min(adv,tot):0,need=r2(tot-use);
     $('advL').style.display=adv>0?'':'none';$('advTxt').textContent='एडवांस से काटें — जमा: '+fmt(adv)+(use?' · कटेगा: '+fmt(use):'');
     $('needBox').style.display=use>0?'':'none';$('needAmt').textContent=fmt(need);
     document.querySelector('#dlgPay .pay3').style.display=need>0?'':'none';$('udhBox').dataset.z=need<=0?'1':''
-    {const pd=Math.min(r2(parseFloat($('sPaid').value)||0),need);$('sDueAmt').textContent=payMode==='udh'&&need>0?'बाकी (उधार): '+fmt(r2(need-pd)):''}}
+    {const pd=Math.min(r2(parseFloat($('sPaid').value)||0),need);$('sDueAmt').textContent=payMode==='udh'&&need>0?'बाकी (उधार): '+fmt(r2(need-pd)):''}
+    payUI(need)}
   $('wkBox').style.display=$('sCust').value?'none':'';{const c=$('sCust').value&&C[$('sCust').value];$('selCust').style.display=c?'':'none';$('selCust').textContent=c?('📞 '+(c.phone||'मोबाइल नहीं')+(bal($('sCust').value)>0?' · बाकी '+fmt(bal($('sCust').value)):bal($('sCust').value)<0?' · एडवांस '+fmt(-bal($('sCust').value)):'')):''}$('udhBox').style.display=payMode==='udh'&&$('udhBox').dataset.z!=='1'?'':'none';
   $('sHint').textContent=payMode==='udh'?($('sCust').value?'बाकी रकम ग्राहक के खाते में जुड़ जाएगी।':'उधार के लिए ग्राहक का नाम डालें — नया खाता अपने आप बन जाएगा।'):$('sCust').value?'भुगतान मिला — खाते में बिल और भुगतान दोनों दर्ज होंगे।':'';
   const bills=mine(S).sort((a,b)=>(b[1].created||0)-(a[1].created||0)).slice(0,30);
-  $('bills').innerHTML=bills.length?bills.map(([id,s])=>'<div class="bill"><div><b class="num">'+fmt(s.total)+'</b><span class="tag">'+(s.pay==='udh'?'उधार'+(s.dueAmt!=null&&s.dueAmt<s.total?' (बाकी '+fmt(s.dueAmt)+')':''):s.pay==='upi'?'UPI':s.pay==='adv'?'एडवांस':'नकद')+(+s.adv>0&&s.pay!=='adv'?' + एडवांस':'')+'</span> · '+esc(s.cname||'Walk-in')+(s.cphone?' · '+esc(s.cphone):'')+'</div><span><button class="del" data-pr="'+esc(id)+'">प्रिंट</button><button class="del" data-bill="'+esc(id)+'">हटाएँ</button></span><small>'+esc(dShow(s.date))+', '+esc(tShow(s.created))+' — '+esc((s.lines||[]).map(l=>l.name+' ×'+l.qty).join(', '))+'</small></div>').join(''):'<div class="empty">अभी कोई बिक्री नहीं।</div>';
+  $('bills').innerHTML=bills.length?bills.map(([id,s])=>'<div class="bill"><div><b class="num">'+fmt(s.total)+'</b><span class="tag">'+(s.pay==='udh'?'उधार'+(s.dueAmt!=null&&s.dueAmt<s.total?' (बाकी '+fmt(s.dueAmt)+')':''):s.pay==='upi'?'UPI':s.pay==='mix'?'नकद+UPI':s.pay==='adv'?'एडवांस':'नकद')+(+s.adv>0&&s.pay!=='adv'?' + एडवांस':'')+'</span> · '+esc(s.cname||'Walk-in')+(s.cphone?' · '+esc(s.cphone):'')+'</div><span><button class="del" data-pr="'+esc(id)+'">प्रिंट</button><button class="del" data-bill="'+esc(id)+'">हटाएँ</button></span><small>'+esc(dShow(s.date))+', '+esc(tShow(s.created))+' — '+esc((s.lines||[]).map(l=>l.name+' ×'+l.qty).join(', '))+'</small></div>').join(''):'<div class="empty">अभी कोई बिक्री नहीं।</div>';
 }
 function renderCust(){
   if(!cur)return;const c=C[cur];if(!c){show(null);return}
@@ -510,7 +533,7 @@ function setTab(t){tab=t;document.querySelectorAll('.tabs button').forEach(b=>b.
   $('pKhata').style.display=t==='khata'?'block':'none';$('pSell').style.display=t==='sell'?'block':'none';$('pItems').style.display=t==='items'?'block':'none'}
 function show(id){cur=id;$('home').style.display=id?'none':'';$('cust').style.display=id?'block':'none';$('tot').style.display=id?'none':'';$('biz').style.display=id?'none':'';if(id){renderCust();scrollTo(0,0)}else renderAll()}
 
-const store={customers:()=>C,entries:()=>E,items:()=>I,sales:()=>S};
+const store={customers:()=>C,entries:()=>E,items:()=>I,sales:()=>S,settings:()=>SET};
 async function save(col,id,obj){if(db)await db.collection('dk_'+col).doc(id).set(obj);else{store[col]()[id]=obj;renderAll()}scheduleSync()}
 async function remove(col,id){if(db)await db.collection('dk_'+col).doc(id).delete();else{delete store[col]()[id];renderAll()}scheduleSync()}
 
@@ -531,7 +554,7 @@ function receiptText(id,s,plain){
   if(s.cname)L.push(...wrap('Customer: '+s.cname));if(s.cphone)L.push('Mobile: '+s.cphone);
   L.push(line());L.push(lr('Item','Amount'));L.push(line());
   for(const l of s.lines||[]){L.push(...wrap(l.name||'-'));L.push(lr(l.qty+' x '+money(l.price),money(l.qty*l.price),'   '))}
-  L.push(line());L.push(lr('TOTAL','Rs. '+money(s.total)));if(+s.adv>0){L.push(lr('Advance used','- Rs. '+money(s.adv)));L.push(lr('Balance to pay','Rs. '+money(r2(s.total-s.adv))))}if(s.pay==='udh'){const pd=s.paid!=null?+s.paid:0,du=s.dueAmt!=null?+s.dueAmt:+s.total;if(pd>0)L.push(lr('Paid ('+(s.paidMode==='upi'?'UPI':'Cash')+')','Rs. '+money(pd)));L.push(lr('DUE (Udhaar)','Rs. '+money(du)));if(s.due)L.push(lr('Due date',dShow(s.due)))}else if(s.pay!=='adv')L.push(lr('Payment',s.pay==='upi'?'UPI':s.pay==='cash'?'Cash':'Cash/UPI'));if(+s.adv>0||s.advLeft>0)L.push(lr('Advance left','Rs. '+money(s.advLeft||0)));L.push(line('='));
+  L.push(line());L.push(lr('TOTAL','Rs. '+money(s.total)));if(+s.adv>0){L.push(lr('Advance used','- Rs. '+money(s.adv)));L.push(lr('Balance to pay','Rs. '+money(r2(s.total-s.adv))))}if(s.pay==='udh'){const pd=s.paid!=null?+s.paid:0,du=s.dueAmt!=null?+s.dueAmt:+s.total;if(pd>0)L.push(lr('Paid ('+(s.paidMode==='upi'?'UPI':'Cash')+')','Rs. '+money(pd)));L.push(lr('DUE (Udhaar)','Rs. '+money(du)));if(s.due)L.push(lr('Due date',dShow(s.due)))}else if(s.pay==='mix'){L.push(lr('Paid (Cash)','Rs. '+money(s.cashAmt||0)));L.push(lr('Paid (UPI)','Rs. '+money(s.upiAmt||0)))}else if(s.pay!=='adv')L.push(lr('Payment',s.pay==='upi'?'UPI':s.pay==='cash'?'Cash':'Cash/UPI'));if(s.cashGiven){L.push(lr('Cash received','Rs. '+money(s.cashGiven)));L.push(lr('Change returned','Rs. '+money(Math.max(0,s.change||0))))}if(+s.adv>0||s.advLeft>0)L.push(lr('Advance left','Rs. '+money(s.advLeft||0)));L.push(line('='));
   L.push(ctr('Thank you! Visit again'));return L.join('\n');
 }
 function escpos(text){const enc=[];const push=(...b)=>enc.push(...b);
@@ -612,7 +635,7 @@ function sheetRows(){
   const k=Object.entries(E).sort((a,b)=>a[1].date<b[1].date?-1:a[1].date>b[1].date?1:(a[1].created||0)-(b[1].created||0))
     .map(([id,x])=>{const c=C[x.cid]||{};return [bnm(x),c.name||'(हटाया गया)',c.phone?"'"+c.phone:'',x.date,x.type==='gave'?'दिया':'मिला',+x.amt,x.note||'',id]});
   const s=Object.entries(S).sort((a,b)=>(a[1].created||0)-(b[1].created||0))
-    .map(([id,x])=>[bnm(x),x.date,tShow(x.created),x.cname||'Walk-in',x.pay==='udh'?'उधार':x.pay==='upi'?'UPI':x.pay==='adv'?'एडवांस':'नकद',(x.lines||[]).map(l=>l.name+' x'+l.qty).join(', '),+x.total,id]);
+    .map(([id,x])=>[bnm(x),x.date,tShow(x.created),x.cname||'Walk-in',x.pay==='udh'?'उधार':x.pay==='upi'?'UPI':x.pay==='mix'?'नकद+UPI':x.pay==='adv'?'एडवांस':'नकद',(x.lines||[]).map(l=>l.name+' x'+l.qty).join(', '),+x.total,id]);
   const i=Object.values(I).sort((a,b)=>bnm(a).localeCompare(bnm(b))||a.name.localeCompare(b.name)).map(x=>[bnm(x),x.name,+x.price]);
   return {k,s,i};
 }
@@ -704,9 +727,37 @@ $('fI').addEventListener('submit',async e=>{e.preventDefault();const name=$('iN'
 $('tiles').addEventListener('click',e=>{const t=e.target.closest('[data-add]');if(!t||t.disabled)return;cart[t.dataset.add]=(cart[t.dataset.add]||0)+1;renderSell()});
 $('cartL').addEventListener('click',e=>{const b=e.target.closest('[data-q]');if(!b)return;const id=b.dataset.q,i=I[id];let q=(cart[id]||0)+(+b.dataset.d);
   if(q<=0)delete cart[id];else cart[id]=q;renderSell()});
-$('pCash').addEventListener('click',()=>{payMode='cash';renderSell()});$('pUpi').addEventListener('click',()=>{payMode='upi';renderSell()});
+$('pCash').addEventListener('click',()=>{payMode='cash';renderSell()});$('pUpi').addEventListener('click',()=>{payMode='upi';renderSell()});$('pMix').addEventListener('click',()=>{payMode='mix';renderSell()});
+let SET={},qrP=null,lastQR='';
+const loadQR=()=>qrP||(qrP=new Promise((r,j)=>{const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js';s.onload=()=>r(window.QRCode);s.onerror=()=>{qrP=null;j()};document.head.appendChild(s)}));
+function mixParts(need){const c=Math.min(Math.max(r2(parseFloat($('mixCash').value)||0),0),need);return {cash:c,upi:r2(need-c)}}
+function payUI(need){
+  const m=payMode,show=need>0;
+  $('cashBox').style.display=show&&(m==='cash'||m==='mix')?'':'none';
+  $('upiBox').style.display=show&&(m==='upi'||m==='mix')?'':'none';
+  $('mixL').style.display=m==='mix'?'':'none';$('mixUpi').style.display=m==='mix'?'':'none';
+  const cashDue=m==='mix'?mixParts(need).cash:need,upiDue=m==='mix'?mixParts(need).upi:need;
+  if(m==='mix')$('mixUpi').textContent='UPI हिस्सा: '+fmt(upiDue);
+  $('givenL').style.display=cashDue>0?'':'none';
+  // chips
+  const opts=[cashDue];[10,50,100,500,1000].forEach(s=>{const v=Math.ceil(cashDue/s)*s;if(v>cashDue&&!opts.includes(v))opts.push(v)});[Math.ceil(cashDue/500)*500+500,100,200,500,2000].forEach(v=>{if(v>cashDue&&!opts.includes(v))opts.push(v)});opts.sort((a,b)=>a-b);
+  $('chips').innerHTML=cashDue>0?opts.slice(0,5).map((v,i)=>'<button type="button" data-g="'+v+'">'+(i===0?'पूरे ':'')+fmt(v)+'</button>').join(''):'';
+  const g=parseFloat($('cGiven').value);
+  if(cashDue>0&&!isNaN(g)&&g>0){const d=r2(g-cashDue);$('chg').style.display='';$('chg').className='chg '+(d>=0?'ok':'less');$('chg').textContent=d>=0?'वापस करें: '+fmt(d):'अभी कम है: '+fmt(-d)}else $('chg').style.display='none';
+  if(show&&(m==='upi'||m==='mix')){const set=SET[biz]||{};$('qrAmt').textContent=fmt(upiDue);
+    $('upiSet').style.display=set.upi?'none':'';$('upiEdit').style.display=set.upi?'':'none';$('qrTo').textContent=set.upi?'UPI: '+set.upi:'';
+    const key=(set.upi||'')+'|'+upiDue;if(set.upi&&upiDue>0&&key!==lastQR){lastQR=key;const bn=(BIZ.find(x=>x.id===biz)||{}).name||'Daksh Enterprises';
+      const uri='upi://pay?pa='+encodeURIComponent(set.upi)+'&pn='+encodeURIComponent(bn)+'&am='+upiDue.toFixed(2)+'&cu=INR&tn='+encodeURIComponent('Bill '+bn);
+      $('qr').textContent='…';loadQR().then(Q=>{$('qr').innerHTML='';new Q($('qr'),{text:uri,width:128,height:128,correctLevel:Q.CorrectLevel.M})}).catch(()=>{$('qr').textContent='QR नहीं बना'})}
+    if(!set.upi){$('qr').innerHTML='';lastQR=''}}
+}
+$('chips').addEventListener('click',e=>{const b=e.target.closest('[data-g]');if(!b)return;$('cGiven').value=b.dataset.g;renderSell()});
+$('cGiven').addEventListener('input',renderSell);$('mixCash').addEventListener('input',renderSell);
+$('upiEdit').addEventListener('click',()=>{$('upiSet').style.display='';$('upiId').value=(SET[biz]||{}).upi||'';$('upiId').focus()});
+$('upiSave').addEventListener('click',async()=>{const v=$('upiId').value.trim();if(!/^[\w.\-]{2,}@[\w]{2,}$/.test(v)){$('sHint').textContent='सही UPI ID डालें (जैसे 9876543210@ybl)';return}
+  try{await save('settings',biz,{...(SET[biz]||{}),upi:v});SET[biz]={...(SET[biz]||{}),upi:v};lastQR='';$('sHint').textContent='';renderSell()}catch(err){$('sHint').textContent='सेव नहीं हुआ: '+(err&&err.message||'error')}});
 $('pUdh').addEventListener('click',()=>{payMode='udh';renderSell()});$('sPaid').addEventListener('input',renderSell);$('useAdv').addEventListener('change',renderSell);
-$('payNow').addEventListener('click',()=>{if(!Object.keys(cart).length)return;$('sHint').textContent='';$('sDone').textContent='';$('pN').value='';renderSell();$('sell').disabled=false;$('dlgPay').showModal()});
+$('payNow').addEventListener('click',()=>{if(!Object.keys(cart).length)return;$('cGiven').value='';$('mixCash').value='';lastQR='';$('sHint').textContent='';$('sDone').textContent='';$('pN').value='';renderSell();$('sell').disabled=false;$('dlgPay').showModal()});
 $('pN').addEventListener('input',()=>{$('wkN').value=$('pN').value});
 $('sCust').addEventListener('change',renderSell);
 const p10=s=>String(s||'').replace(/\D/g,'').slice(-10);
@@ -729,6 +780,7 @@ $('sell').addEventListener('click',async()=>{
   const pm=need<=0?'adv':payMode;
   const paidNow=pm==='adv'?0:pm==='udh'?Math.min(Math.max(r2(parseFloat($('sPaid').value)||0),0),need):need;
   if(pm==='udh'&&!cid&&!wkN){$('sHint').textContent='उधार के लिए ग्राहक का नाम डालें';$('pNL').style.display='';$('pN').focus();return}
+  const mp=pm==='mix'?mixParts(need):null;const gv=parseFloat($('cGiven').value)||0,cashPart=pm==='cash'?need:pm==='mix'?mp.cash:0;
   const paidMode=pm==='udh'?$('sPaidMode').value:pm==='adv'?'adv':pm,dueAmt=r2(need-paidNow),dueDate=pm==='udh'?($('sDue').value||null):null;
   const note='बिल: '+lines.map(l=>l.name+' ×'+l.qty).join(', ');const entryIds=[];
   $('sell').disabled=true;
@@ -739,11 +791,12 @@ $('sell').addEventListener('click',async()=>{
       if(!cust){cust=uid();await save('customers',cust,{biz,name:wkN,phone:wkP,created:now})}}
     if(cust&&dueDate&&dueAmt>0)await save('customers',cust,{...(C[cust]||{biz,name:wkN,phone:wkP,created:now}),due:dueDate});
     if(cust){const a=uid();entryIds.push(a);await save('entries',a,{biz,cid:cust,type:'gave',amt:total,note:note+(advUse>0?' (एडवांस से कटा '+fmt(advUse)+')':''),date,created:now,sale:sid});
-      if(paidNow>0){const b=uid();entryIds.push(b);await save('entries',b,{biz,cid:cust,type:'got',amt:paidNow,note:(pm==='udh'?'बिल पर आंशिक भुगतान':'बिल का भुगतान')+' ('+(paidMode==='upi'?'UPI':'नकद')+')',date,created:now+1,sale:sid})}}
+      if(pm==='mix'){let t=1;for(const [amt,lb] of [[mp.cash,'नकद'],[mp.upi,'UPI']])if(amt>0){const b=uid();entryIds.push(b);await save('entries',b,{biz,cid:cust,type:'got',amt,note:'बिल का भुगतान ('+lb+')',date,created:now+(t++),sale:sid})}}
+      else if(paidNow>0){const b=uid();entryIds.push(b);await save('entries',b,{biz,cid:cust,type:'got',amt:paidNow,note:(pm==='udh'?'बिल पर आंशिक भुगतान':'बिल का भुगतान')+' ('+(paidMode==='upi'?'UPI':'नकद')+')',date,created:now+1,sale:sid})}}
     const cn=cust?((C[cust]&&C[cust].name)||wkN):wkN,cp=cust?((C[cust]&&C[cust].phone)||wkP):wkP;
-    const sale={biz,cid:cust,cname:cn,cphone:cp||'',lines,total,pay:pm,paid:paidNow,paidMode,dueAmt,due:dueDate,adv:advUse,advLeft:r2(advAvail-advUse),date,created:now,entryIds};
+    const sale={biz,cid:cust,cname:cn,cphone:cp||'',lines,total,pay:pm,paid:paidNow,paidMode,dueAmt,due:dueDate,adv:advUse,advLeft:r2(advAvail-advUse),...(pm==='mix'?{cashAmt:mp.cash,upiAmt:mp.upi}:{}),...(gv>0&&cashPart>0?{cashGiven:gv,change:r2(gv-cashPart)}:{}),date,created:now,entryIds};
     await save('sales',sid,sale);
-    cart={};payMode='cash';$('wkN').value='';$('wkP').value='';$('pN').value='';$('sPaid').value='';$('sDue').value='';$('sHint').textContent='';$('dlgPay').close();renderSell();$('sDone').textContent='बिल सेव हो गया ✓ '+fmt(total);
+    cart={};payMode='cash';$('wkN').value='';$('wkP').value='';$('pN').value='';$('sPaid').value='';$('sDue').value='';$('cGiven').value='';$('mixCash').value='';$('sHint').textContent='';$('dlgPay').close();renderSell();$('sDone').textContent='बिल सेव हो गया ✓ '+fmt(total);
     openPrint(sid,sale);
   }catch(err){$('sHint').textContent='सेव नहीं हुआ: '+(err&&err.message||'error');$('sell').disabled=false}});
 $('bills').addEventListener('click',e=>{const pr=e.target.closest('[data-pr]');if(pr){openPrint(pr.dataset.pr,S[pr.dataset.pr]);return}const b=e.target.closest('[data-bill]');if(!b)return;const s=S[b.dataset.bill];pending={kind:'s',id:b.dataset.bill};$('xMsg').textContent=fmt(s.total)+' का बिल हटेगा और खाते की एंट्री भी हटेगी।';$('dlgX').showModal()});
@@ -821,6 +874,7 @@ else{
         if(err&&err.code==='permission-denied'){auth.signOut().then(()=>{$('lErr').textContent=(u.email||'यह खाता')+' को अनुमति नहीं है। मालिक से जुड़वाएँ या दूसरे खाते से लॉगिन करें।'})}
         else status('लोड नहीं हुआ: '+(err&&err.message||'error'),true)}));
     sub('customers',o=>C=o);sub('entries',o=>E=o);sub('items',o=>I=o);sub('sales',o=>S=o);
+    unsubs.push(db.collection('dk_settings').onSnapshot(s=>{const o={};s.docs.forEach(x=>o[x.id]=x.data());SET=o;lastQR='';if($('dlgPay').open)renderSell()},()=>{}));
   });
 }
 }
@@ -847,6 +901,10 @@ const FULL={
  'दोबारा खोलने के लिए फिर से Google से लॉगिन करना होगा।':['दोबारा खोलने के लिए फिर से Google से लॉगिन करना होगा।','You will need to sign in with Google again to open it.'],
  'हाँ, लॉगआउट':['हाँ, लॉगआउट','Yes, log out'],
  'कुछ नहीं मिला।':['कुछ नहीं मिला।','Nothing found.'],
+ 'दोनों':['दोनों','Both'],'नकद हिस्सा ₹':['नकद हिस्सा ₹','Cash part ₹'],'ग्राहक ने दिए ₹ (नकद)':['ग्राहक ने दिए ₹ (नकद)','Cash received ₹'],
+ 'ग्राहक इस QR को स्कैन करके भुगतान करे':['ग्राहक इस QR को स्कैन करके भुगतान करे','Customer scans this QR to pay'],
+ 'दुकान की UPI ID (एक बार डालें)':['दुकान की UPI ID (एक बार डालें)','Shop UPI ID (enter once)'],'UPI ID सेव करें':['UPI ID सेव करें','Save UPI ID'],'UPI ID बदलें':['UPI ID बदलें','Change UPI ID'],
+ 'सही UPI ID डालें (जैसे 9876543210@ybl)':['सही UPI ID डालें (जैसे 9876543210@ybl)','Enter a valid UPI ID (e.g. 9876543210@ybl)'],'नकद+UPI':['नकद+UPI','Cash+UPI'],'QR नहीं बना':['QR नहीं बना','QR failed'],
  'नया ग्राहक — नाम लिखें':['नया ग्राहक — नाम लिखें','New customer — enter name'],
  'कॉल':['कॉल','Call'],'कॉल करें':['कॉल करें','Call'],
  'एडवांस जमा':['एडवांस जमा','Advance'],'+ एडवांस जमा':['+ एडवांस जमा','+ Add advance'],'एडवांस':['एडवांस','Advance'],
@@ -912,6 +970,7 @@ const RULES=[
  [/^“(.*)” से कोई ग्राहक नहीं मिला।$/,null,'No customer found for “$1”.'],
  [/^बिल सेव हो गया ✓ (.*)$/,null,'Bill saved ✓ $1'],
  [/^बिल: (.*)$/,null,'Bill: $1'],
+ [/^वापस करें: (.*)$/,null,'Return change: $1'],[/^अभी कम है: (.*)$/,null,'Short by: $1'],[/^UPI हिस्सा: (.*)$/,null,'UPI part: $1'],[/^पूरे (₹.*)$/,null,'Exact $1'],
  [/^ग्राहक मिल गया: (.*)$/,null,'Customer found: $1'],[/^नाम मिल गया: (.*)$/,null,'Name found: $1'],[/^यह नंबर पहले से है: (.*)$/,null,'This number already exists: $1'],
  [/^एडवांस से काटें — जमा: (₹[^·]*)( · कटेगा: (₹.*))?$/,null,'Use advance — available: $1'],
  [/^(.*) \(एडवांस से कटा (₹.*)\)$/,null,'$1 (advance used $2)'],[/^(.*) \+ एडवांस$/,null,'$1 + Advance'],
