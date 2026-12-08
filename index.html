@@ -311,7 +311,8 @@ dialog .big{font-size:26px;font-weight:800}
   <p style="margin:0">Chrome में ऊपर ⋮ मेन्यू खोलें और “ऐप इंस्टॉल करें” या “Add to Home screen” चुनें।</p>
   <div class="dact"><button class="ok">ठीक है</button></div></form></dialog>
 <style>
-#dlgPr{width:min(460px,96vw)}
+#dlgPr{width:min(460px,96vw);max-height:94vh;overflow:auto}
+#prPdf{background:#0f766e;color:#fff}
 #dlgPr form{gap:10px}
 #rcpt{background:#fff;color:#000;border:1px dashed #bbb;border-radius:8px;padding:10px;font:12px/1.35 ui-monospace,Menlo,Consolas,monospace;white-space:pre;overflow:auto;max-height:42vh;margin:0}
 .prw{display:flex;gap:6px;align-items:center;flex-wrap:wrap;font-size:14px;color:var(--mute)}
@@ -329,9 +330,11 @@ dialog .big{font-size:26px;font-weight:800}
   <pre id="rcpt"></pre>
   <div class="prb">
     <button type="button" id="prSys">🖨 प्रिंट (कोई भी प्रिंटर)</button>
+    <button type="button" id="prPdf">📄 PDF डाउनलोड</button>
     <button type="button" id="prBt">ब्लूटूथ थर्मल प्रिंटर से प्रिंट</button>
     <button type="button" id="prRaw">RawBT ऐप से प्रिंट (Android)</button>
     <button type="button" id="prWa">WhatsApp पर बिल भेजें</button>
+    <button type="button" id="prShare" style="display:none;background:#25d366;color:#fff">PDF शेयर करें (WhatsApp आदि)</button>
     <button type="button" id="prDel">🗑 बिल हटाएँ (गलत बिल)</button>
   </div>
   <p id="prMsg"></p>
@@ -484,7 +487,7 @@ function renderPr(){document.querySelectorAll('#dlgPr [data-w]').forEach(b=>b.se
   $('rcpt').textContent=receiptText(prId,prSale,prW!=='a4');
   $('prWa').style.display=prSale.cphone?'':'none';
   $('prRaw').style.display=/android/i.test(navigator.userAgent)?'':'none'}
-function openPrint(id,s){if(!s)return;prId=id;prSale=s;$('prMsg').textContent='';renderPr();$('dlgPr').showModal()}
+function openPrint(id,s){if(!s)return;prId=id;prSale=s;$('prMsg').textContent='';$('prShare').style.display='none';renderPr();$('dlgPr').showModal()}
 document.querySelectorAll('#dlgPr [data-w]').forEach(b=>b.addEventListener('click',()=>{prW=b.dataset.w;try{localStorage.setItem('khata-prw',prW)}catch{}renderPr()}));
 let pageStyle=null;
 $('prSys').addEventListener('click',()=>{$('printArea').textContent=receiptText(prId,prSale,false);
@@ -502,6 +505,25 @@ $('prBt').addEventListener('click',async()=>{const msg=$('prMsg');
     for(let i=0;i<data.length;i+=N){const part=data.slice(i,i+N);if(btChar.properties.writeWithoutResponse)await btChar.writeValueWithoutResponse(part);else await btChar.writeValue(part);await new Promise(r=>setTimeout(r,25))}
     msg.textContent='प्रिंट भेज दिया ✓ ('+(btDev.name||'printer')+')'}
   catch(err){btChar=null;msg.textContent=(err&&err.name==='NotFoundError')?'कोई प्रिंटर नहीं चुना गया।':'ब्लूटूथ प्रिंट नहीं हुआ: '+(err&&err.message||'error')+' — RawBT ऐप आज़माएँ।'}});
+let jspdfP=null;
+const loadJsPDF=()=>jspdfP||(jspdfP=new Promise((res,rej)=>{const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js';s.onload=()=>res(window.jspdf.jsPDF);s.onerror=()=>{jspdfP=null;rej(new Error('PDF tool load failed'))};document.head.appendChild(s)}));
+$('prPdf').addEventListener('click',async()=>{const msg=$('prMsg');msg.textContent='PDF बन रहा है…';
+  try{const jsPDF=await loadJsPDF();
+    const text=receiptText(prId,prSale,false);const lines=text.split('\n');
+    const pw=prW==='a4'?210:+prW;const mm=prW==='a4'?(210-28):pw-6;const cols=Math.max(...lines.map(l=>[...l].length),20);
+    const fpx=28,cv=document.createElement('canvas'),cx=cv.getContext('2d');const font=fpx+'px "Courier New",ui-monospace,monospace';cx.font=font;
+    const cw=cx.measureText('M').width,lh=fpx*1.35;cv.width=Math.ceil(cols*cw+20);cv.height=Math.ceil(lines.length*lh+20);
+    cx.fillStyle='#fff';cx.fillRect(0,0,cv.width,cv.height);cx.fillStyle='#000';cx.font=font;cx.textBaseline='top';
+    lines.forEach((l,i)=>{cx.font=(i<2||/^TOTAL/.test(l)?'bold ':'')+font;cx.fillText(l,10,10+i*lh)});
+    const imgH=cv.height*mm/cv.width;const ph=prW==='a4'?297:imgH+8;
+    const doc=new jsPDF({unit:'mm',format:[pw,Math.max(ph,40)],orientation:'portrait'});
+    doc.addImage(cv.toDataURL('image/png'),'PNG',prW==='a4'?14:3,prW==='a4'?14:4,mm,imgH);
+    const name='Bill-'+String(prId).slice(-6).toUpperCase()+'.pdf';
+    const blob=doc.output('blob');const file=new File([blob],name,{type:'application/pdf'});
+    const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500);
+    msg.textContent='PDF डाउनलोड हो गया ✓ ('+name+')';
+    if(navigator.canShare&&navigator.canShare({files:[file]})&&/android|iphone|ipad/i.test(navigator.userAgent)){$('prShare').style.display='';$('prShare').onclick=()=>navigator.share({files:[file],title:name}).catch(()=>{})}
+  }catch(err){msg.textContent='PDF नहीं बना: '+(err&&err.message||'error')}});
 $('prRaw').addEventListener('click',()=>{const d=escpos(receiptText(prId,prSale,true));let b='';d.forEach(x=>b+=String.fromCharCode(x));
   location.href='intent:base64,'+btoa(b)+'#Intent;scheme=rawbt;package=ru.a402d.rawbtprinter;end;'});
 $('prDel').addEventListener('click',()=>{if(!prId||!S[prId]){$('prMsg').textContent='बिल अभी सेव हो रहा है, थोड़ी देर में दोबारा दबाएँ।';return}$('dlgPr').close();pending={kind:'s',id:prId};$('xMsg').textContent=fmt(S[prId].total)+' का बिल हटेगा और खाते की एंट्री भी हटेगी।';$('dlgX').showModal()});
@@ -724,6 +746,8 @@ const FULL={
  'दोबारा खोलने के लिए फिर से Google से लॉगिन करना होगा।':['दोबारा खोलने के लिए फिर से Google से लॉगिन करना होगा।','You will need to sign in with Google again to open it.'],
  'हाँ, लॉगआउट':['हाँ, लॉगआउट','Yes, log out'],
  'कुछ नहीं मिला।':['कुछ नहीं मिला।','Nothing found.'],
+ '📄 PDF डाउनलोड':['📄 PDF डाउनलोड','📄 Download PDF'],'PDF बन रहा है…':['PDF बन रहा है…','Making PDF…'],
+ 'PDF शेयर करें (WhatsApp आदि)':['PDF शेयर करें (WhatsApp आदि)','Share PDF (WhatsApp etc.)'],
  'देय तारीख पहले':['देय तारीख पहले','Due date first'],'भुगतान की तारीख:':['भुगतान की तारीख:','Due date:'],
  'भुगतान की तारीख (वैकल्पिक)':['भुगतान की तारीख (वैकल्पिक)','Due date (optional)'],'तारीख निकल गई':['तारीख निकल गई','Overdue'],'आज देय':['आज देय','Due today'],
  '🗑 बिल हटाएँ (गलत बिल)':['🗑 बिल हटाएँ (गलत बिल)','🗑 Delete bill (wrong bill)'],
@@ -771,6 +795,7 @@ const RULES=[
  [/^“(.*)” से कोई ग्राहक नहीं मिला।$/,null,'No customer found for “$1”.'],
  [/^बिल सेव हो गया ✓ (.*)$/,null,'Bill saved ✓ $1'],
  [/^बिल: (.*)$/,null,'Bill: $1'],
+ [/^PDF डाउनलोड हो गया ✓ \((.*)\)$/,null,'PDF downloaded ✓ ($1)'],[/^PDF नहीं बना: (.*)$/,null,'PDF failed: $1'],
  [/^(.*) · (.*) · (.*)$/,null,null],
  [/^देय तारीख निकल गई: (.*)$/,null,'Overdue since: $1'],[/^आज देय: (.*)$/,null,'Due today: $1'],[/^देय: (.*)$/,null,'Due: $1'],
  [/^(\d+) ग्राहकों की भुगतान तारीख आ गई \/ निकल गई$/,null,'$1 customers due or overdue'],
