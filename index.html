@@ -259,6 +259,7 @@ img,svg{-webkit-user-drag:none;user-drag:none}
   </section>
   <section class="bk"><h3>बैकअप · Backup</h3><p>Excel / Google Sheet में खोलने के लिए फ़ाइल डाउनलोड करें, या कॉपी करके Paste करें।</p>
     <div class="tools" style="margin-bottom:10px"><button id="dlK">खाता डाउनलोड (Excel)</button><button id="dlS">बिक्री डाउनलोड (Excel)</button><button id="dlI">आइटम डाउनलोड (Excel)</button></div>
+    <div class="tools" style="margin-bottom:10px"><button id="pdK">खाता PDF डाउनलोड</button><button id="pdS">बिक्री PDF डाउनलोड</button><button id="pdI">आइटम PDF डाउनलोड</button></div><p id="pdMsg" class="hint" style="margin:0 0 8px"></p>
     <div class="tools"><button id="bkK">खाता कॉपी करें</button><button id="bkS">बिक्री कॉपी करें</button><button id="bkI">आइटम कॉपी करें</button></div></section>
 </main>
 <style>.bk{background:var(--paper);border:1px dashed var(--line);border-radius:14px;padding:16px;margin:0 0 40px}.bk h3{margin:0;font-size:18px}.bk p{margin:4px 0 10px;color:var(--mute);font-size:14px}</style>
@@ -322,7 +323,7 @@ dialog .big{font-size:26px;font-weight:800}
   <label>आइटम का नाम · Item name<input id="iN" maxlength="60" autocomplete="off" placeholder="जैसे: Margherita Pizza (M)"></label>
   <label>दाम · Price (₹)<input id="iP" type="number" inputmode="decimal" min="0" step="0.01"></label>
   <p class="err" id="eI"></p>
-  <div class="dact"><button type="button" class="cancel" data-close>रद्द</button><button class="ok">सेव करें</button></div></form></dialog>
+  <div class="dact"><button type="button" class="cancel" id="iDel" style="color:var(--redk);border-color:var(--redk);margin-right:auto">🗑 हटाएँ</button><button type="button" class="cancel" data-close>रद्द</button><button class="ok">सेव करें</button></div></form></dialog>
 <dialog id="dlgIos"><form method="dialog" style="padding:20px;display:grid;gap:10px"><h3 style="margin:0">ऐप कैसे डालें (iPhone)</h3>
   <p style="margin:0">1. नीचे Share बटन (□↑) दबाएँ।</p><p style="margin:0">2. “Add to Home Screen” चुनें।</p><p style="margin:0">3. “Add” दबाएँ — होम स्क्रीन पर Daksh Khata का आइकन आ जाएगा।</p>
   <div class="dact"><button class="ok">ठीक है</button></div></form></dialog>
@@ -479,7 +480,7 @@ function renderItems(){
   const list=all.filter(([,i])=>!q||i.name.toLowerCase().includes(q));
   if(!all.length){$('items').innerHTML='<div class="empty">अभी कोई आइटम नहीं।<br>“+ आइटम” से नाम, दाम और स्टॉक डालें।</div>';return}
   if(!list.length){$('items').innerHTML='<div class="empty">कोई आइटम नहीं मिला।</div>';return}
-  $('items').innerHTML=list.map(([id,i])=>'<button class="row" data-i="'+esc(id)+'"><span class="who"><b>'+esc(i.name)+'</b></span><span class="amt"><b class="num">'+fmt(i.price)+'</b><small>बदलें</small></span></button>').join('');
+  $('items').innerHTML=list.map(([id,i])=>'<button class="row" data-i="'+esc(id)+'"><span class="who"><b>'+esc(i.name)+'</b></span><span class="amt"><b class="num">'+fmt(i.price)+'</b><small>बदलें</small></span><span class="dlc" role="button" tabindex="0" data-deli="'+esc(id)+'" aria-label="आइटम हटाएँ" title="आइटम हटाएँ">🗑</span></button>').join('');
 }
 function renderSell(){
   const q=$('qi').value.trim().toLowerCase(),all=mine(I).sort((a,b)=>a[1].name.localeCompare(b[1].name));
@@ -707,8 +708,10 @@ $('fE').addEventListener('submit',async e=>{e.preventDefault();const amt=r2(pars
   if(!(amt>0)){$('eE').textContent='सही रकम डालें';return}
   try{await save('entries',uid(),{biz:bz(C[cur]),cid:cur,type:mode,amt,note:$('eN').value.trim(),date:$('eD').value||today(),created:Date.now()});if(mode==='gave'&&$('eDue').value&&$('eDue').value!==C[cur].due)await save('customers',cur,{...C[cur],due:$('eDue').value});$('dlgE').close()}catch(err){$('eE').textContent='सेव नहीं हुआ: '+(err&&err.message||'error')}});
 
-$('addI').addEventListener('click',()=>{editItem=null;$('dIT').textContent='नया आइटम';$('iN').value='';$('iP').value='';$('eI').textContent='';$('dlgI').showModal();$('iN').focus()});
-$('items').addEventListener('click',e=>{const r=e.target.closest('[data-i]');if(!r)return;editItem=r.dataset.i;const i=I[editItem];$('dIT').textContent='आइटम बदलें';$('iN').value=i.name;$('iP').value=i.price;$('eI').textContent='';$('dlgI').showModal()});
+$('addI').addEventListener('click',()=>{editItem=null;$('dIT').textContent='नया आइटम';$('iDel').style.display='none';$('iN').value='';$('iP').value='';$('eI').textContent='';$('dlgI').showModal();$('iN').focus()});
+const askDelItem=id=>{const i=I[id];if(!i)return;pending={kind:'i',id};$('xMsg').textContent=i.name+' ('+fmt(i.price)+') आइटम सूची से हट जाएगा। पुराने बिलों पर असर नहीं होगा।';$('dlgX').showModal()};
+$('items').addEventListener('click',e=>{const d=e.target.closest('[data-deli]');if(d){e.stopPropagation();askDelItem(d.dataset.deli);return}const r=e.target.closest('[data-i]');if(!r)return;editItem=r.dataset.i;const i=I[editItem];$('dIT').textContent='आइटम बदलें';$('iN').value=i.name;$('iP').value=i.price;$('eI').textContent='';$('iDel').style.display='';$('dlgI').showModal()});
+$('iDel').addEventListener('click',()=>{if(!editItem)return;$('dlgI').close();askDelItem(editItem)});
 $('fI').addEventListener('submit',async e=>{e.preventDefault();const name=$('iN').value.trim(),price=r2(parseFloat($('iP').value));
   if(!name){$('eI').textContent='आइटम का नाम लिखें';return}
   if(!(price>=0)||isNaN(price)){$('eI').textContent='सही दाम डालें';return}
@@ -797,6 +800,7 @@ $('delC').addEventListener('click',()=>{pending={kind:'c',id:cur};$('xMsg').text
 $('fX').addEventListener('submit',async e=>{e.preventDefault();const p=pending;$('dlgX').close();if(!p)return;
   try{
     if(p.kind==='e')await remove('entries',p.id);
+    else if(p.kind==='i'){await remove('items',p.id);delete cart[p.id]}
     else if(p.kind==='c'){for(const [id,en] of Object.entries(E))if(en.cid===p.id)await remove('entries',id);await remove('customers',p.id);show(null)}
     else if(p.kind==='s'){const s=S[p.id];for(const id of s.entryIds||[])if(E[id])await remove('entries',id);await remove('sales',p.id)}
   }catch(err){status('हटाया नहीं जा सका: '+(err&&err.message||'error'),true)}});
@@ -824,6 +828,28 @@ function dl(name,rows){const csv='\ufeff'+rows.map(r=>r.map(v=>{const s=String(v
 $('dlK').addEventListener('click',()=>dl('khata',[['Business','Customer','Phone','Date','Type','Amount','Note','ID'],...sheetRows().k.map(r=>{r[2]=String(r[2]).replace(/^'/,'');return r})]));
 $('dlS').addEventListener('click',()=>dl('bikri',[['Business','Date','Time','Customer','Payment','Items','Total','ID'],...sheetRows().s]));
 $('dlI').addEventListener('click',()=>dl('items',[['Business','Item','Price'],...sheetRows().i]));
+/* table PDF (drawn on canvas so Hindi shows correctly) */
+async function tablePdf(title,head,rows,fname,numCols){const jsPDF=await loadJsPDF();
+  const W=1240,H=1754,M=50,F=20,LH=34,cv=document.createElement('canvas');cv.width=W;cv.height=H;const cx=cv.getContext('2d');
+  const font=(b,s)=>(b?'bold ':'')+(s||F)+'px system-ui,"Noto Sans Devanagari",sans-serif';
+  cx.font=font(false);const max=head.map((t,c)=>Math.min(Math.max(cx.measureText(String(t)).width,...rows.slice(0,400).map(r=>cx.measureText(String(r[c]??'')).width)),420)+18);
+  const sum=max.reduce((a,b)=>a+b,0),sc=(W-2*M)/sum,cw=max.map(w=>w*sc);
+  const fit=(s,w)=>{s=String(s??'');if(cx.measureText(s).width<=w-12)return s;while(s.length&&cx.measureText(s+'…').width>w-12)s=s.slice(0,-1);return s+'…'};
+  const doc=new jsPDF({unit:'mm',format:'a4',orientation:'portrait'});const per=Math.floor((H-2*M-110)/LH);const pages=Math.max(1,Math.ceil(rows.length/per));
+  for(let pg=0;pg<pages;pg++){cx.fillStyle='#fff';cx.fillRect(0,0,W,H);cx.fillStyle='#000';cx.textBaseline='middle';
+    cx.font=font(true,30);cx.fillText('Daksh Enterprises',M,M+16);cx.font=font(false,22);cx.fillText(title+'  ·  '+new Date().toLocaleDateString('en-IN')+'  ·  '+(pg+1)+'/'+pages,M,M+54);
+    let y=M+90;cx.fillStyle='#a51c1c';cx.fillRect(M,y,W-2*M,LH);cx.fillStyle='#fff';cx.font=font(true);let x=M;
+    head.forEach((t,c)=>{const tx=fit(t,cw[c]);cx.textAlign=numCols.includes(c)?'right':'left';cx.fillText(tx,numCols.includes(c)?x+cw[c]-6:x+6,y+LH/2);x+=cw[c]});
+    y+=LH;cx.font=font(false);rows.slice(pg*per,(pg+1)*per).forEach((r,i)=>{if(i%2){cx.fillStyle='#f6efe6';cx.fillRect(M,y,W-2*M,LH)}cx.fillStyle='#000';x=M;
+      head.forEach((_,c)=>{cx.textAlign=numCols.includes(c)?'right':'left';cx.fillText(fit(r[c],cw[c]),numCols.includes(c)?x+cw[c]-6:x+6,y+LH/2);x+=cw[c]});y+=LH});
+    if(!rows.length){cx.textAlign='left';cx.fillText('—',M+6,y+LH/2)}
+    cx.textAlign='left';if(pg)doc.addPage();doc.addImage(cv.toDataURL('image/jpeg',0.92),'JPEG',0,0,210,297)}
+  dlBlob(doc.output('blob'),fname+'-'+today()+'.pdf')}
+const pdfBtn=(id,fn)=>$(id).addEventListener('click',async()=>{const b=$(id),m=$('pdMsg');b.disabled=true;m.textContent='PDF बन रहा है…';
+  try{await fn();m.textContent='PDF डाउनलोड हो गया ✓'}catch(err){m.textContent='PDF नहीं बना: '+(err&&err.message||'error')}finally{b.disabled=false}});
+pdfBtn('pdK',()=>tablePdf('खाता · Khata',['Business','Customer','Phone','Date','Type','Amount','Note'],sheetRows().k.map(r=>{r=r.slice(0,7);r[2]=String(r[2]).replace(/^'/,'');return r}),'khata',[5]));
+pdfBtn('pdS',()=>tablePdf('बिक्री · Sales',['Business','Date','Time','Customer','Payment','Items','Total'],sheetRows().s.map(r=>r.slice(0,7)),'bikri',[6]));
+pdfBtn('pdI',()=>tablePdf('आइटम · Items',['Business','Item','Price'],sheetRows().i,'items',[2]));
 
 /* starter items (one-time import) */
 const SEED=[["dp01", "pizza", "BREAD CARM", 150], ["dp02", "pizza", "BROWNI (1KG)", 370], ["dp03", "pizza", "BURGER A (1KG)", 350], ["dp04", "pizza", "BURGER B (1KG)", 300], ["dp05", "pizza", "BURGER CHEESE SLICES", 400], ["dp06", "pizza", "CHICKEN A (1KG)", 550], ["dp07", "pizza", "CHICKEN B (1KG)", 500], ["dp08", "pizza", "CHICKEN TIKKA (300 g)", 250], ["dp09", "pizza", "CHILLI FLEX (1 KG)", 350], ["dp10", "pizza", "CHOCKO KAWA (1 KG)", 300], ["dp11", "pizza", "FILLER CHEESE", 220], ["dp12", "pizza", "GO CHEESE", 1050], ["dp13", "pizza", "PASTA RED SEASONING (500g)", 250], ["dp14", "pizza", "PASTA WHITE SEASONING (500g)", 250], ["dp15", "pizza", "PERI PERI (250g)", 150], ["dp16", "pizza", "PIZZA ORGINO (1KG)", 600], ["dp17", "pizza", "PIZZA PREMIX A (1KG)", 300], ["dp18", "pizza", "PIZZA PREMIX B (500g)", 225], ["dp19", "pizza", "PIZZA STOOL (250 PCS)", 500], ["dp20", "pizza", "RED PAPRIKA (3 KG)", 450], ["dp21", "pizza", "TABLE OREGANO (1KG)", 450], ["dp22", "pizza", "TORTILLA ROTI (6 inch)", 75], ["dp23", "pizza", "TORTILLA ROTI (8 inch)", 95], ["dp24", "pizza", "TORTILLA ROTI (10 inch)", 115], ["dp25", "pizza", "BOOT BOX", 600], ["dp26", "pizza", "BURGER BOX", 700], ["dp27", "pizza", "CHEESE SLICE SMALL", 100], ["dp28", "pizza", "CHILLI FLAKES 8 G", 200], ["dp29", "pizza", "FRENCH FRY BOX", 250], ["dp30", "pizza", "LARGE PIZZA BOX", 900], ["dp31", "pizza", "MEDIUM PIZZA BOX", 600], ["dp32", "pizza", "SMALL BOX", 400], ["dp33", "pizza", "ORGINO FLEX 8 G", 200], ["dp34", "pizza", "PANEER PREMIX", 160], ["dp35", "pizza", "RED BURGER PEPPER", 240], ["dp36", "pizza", "TRAY PAPER (685)", 300], ["vp01", "vprep", "PREP हिंदी व्याकरण", 349], ["vp02", "vprep", "PREP ENGLISH GRAMMAR", 499], ["vp03", "vprep", "PREP GENERAL KNOWLEDGE", 449], ["vp04", "vprep", "PREP DIARY", 100], ["vp05", "vprep", "PREP T SHIRT 26", 400], ["vp06", "vprep", "PREP T SHIRT 28", 400], ["vp07", "vprep", "PREP T SHIRT 30", 400], ["vp08", "vprep", "PREP T SHIRT 32", 400], ["vp09", "vprep", "PREP T SHIRT 34", 400], ["vp10", "vprep", "PREP T SHIRT 36", 400], ["vp11", "vprep", "PREP T SHIRT 38", 400], ["vp12", "vprep", "PREP TRACKSUIT 30", 750], ["vp13", "vprep", "PREP TRACKSUIT 32", 750], ["vp14", "vprep", "PREP TRACKSUIT 34", 750], ["vp15", "vprep", "PREP TRACKSUIT 36", 750], ["vp16", "vprep", "TONGUE CLEANER (Hostel)", 5], ["vs01", "vps", "BELT 70 CM", 150], ["vs02", "vps", "BELT 80 CM", 150], ["vs03", "vps", "BELT 90 CM", 150], ["vs04", "vps", "BELT 100 CM", 150], ["vs05", "vps", "BOOK CLASS 1", 3622], ["vs06", "vps", "BOOK CLASS 2", 3912], ["vs07", "vps", "BOOK CLASS 3", 4196], ["vs08", "vps", "BOOK CLASS 4", 4451], ["vs09", "vps", "BOOK CLASS 5", 4687], ["vs10", "vps", "BOOK CLASS 6", 4621], ["vs11", "vps", "BOOK CLASS 7", 4941], ["vs12", "vps", "BOOK NUR", 2108], ["vs13", "vps", "BOOK LKG", 2568], ["vs14", "vps", "BOOK UKG", 2748], ["vs15", "vps", "NUR HOLIDAYS", 300], ["vs16", "vps", "LKG HOLIDAYS", 300], ["vs17", "vps", "UKG HOLIDAYS", 300], ["vs18", "vps", "CLS 1 HOLIDAYS", 340], ["vs19", "vps", "CLS 2 HOLIDAYS", 350], ["vs20", "vps", "CLS 3 HOLIDAYS", 360], ["vs21", "vps", "CLS 4 HOLIDAYS", 370], ["vs22", "vps", "CLS 5 HOLIDAYS", 380], ["vs23", "vps", "CLS 6 HOLIDAYS", 480], ["vs24", "vps", "CLS 7 HOLIDAYS", 500], ["vs25", "vps", "SCHOOL DIARY", 100], ["vs26", "vps", "FULL SHIRT 18", 330], ["vs27", "vps", "FULL SHIRT 20", 345], ["vs28", "vps", "FULL SHIRT 22", 360], ["vs29", "vps", "FULL SHIRT 24", 375], ["vs30", "vps", "FULL SHIRT 26", 390], ["vs31", "vps", "FULL SHIRT 28", 405], ["vs32", "vps", "FULL SHIRT 30", 420], ["vs33", "vps", "FULL SHIRT 32", 440], ["vs34", "vps", "FULL SHIRT 34", 460], ["vs35", "vps", "FULL SHIRT 36", 480], ["vs36", "vps", "HALF SHIRT 20", 295], ["vs37", "vps", "HALF SHIRT 24", 325], ["vs38", "vps", "HALF SHIRT 28", 355], ["vs39", "vps", "HALF SHIRT 30", 370], ["vs40", "vps", "HALF SHIRT 32", 385], ["vs41", "vps", "HALF SHIRT 34", 400], ["vs42", "vps", "HALF SHIRT 36", 415], ["vs43", "vps", "HALF SHIRT 38", 410], ["vs44", "vps", "HALF SHIRT 40", 450], ["vs45", "vps", "FULL PANT 22", 330], ["vs46", "vps", "FULL PANT 24", 345], ["vs47", "vps", "FULL PANT 26", 360], ["vs48", "vps", "FULL PANT 28", 375], ["vs49", "vps", "FULL PANT 30", 390], ["vs50", "vps", "FULL PANT 32", 405], ["vs51", "vps", "FULL PANT 34", 420], ["vs52", "vps", "FULL PANT 36", 440], ["vs53", "vps", "FULL PANT 38", 460], ["vs54", "vps", "SKIRT 16", 300], ["vs55", "vps", "SKIRT 18", 315], ["vs56", "vps", "SKIRT 20", 330], ["vs57", "vps", "SKIRT 22", 345], ["vs58", "vps", "SKIRT 24", 360], ["vs59", "vps", "SKIRT 26", 375], ["vs60", "vps", "SKIRT 28", 390], ["vs61", "vps", "SKIRT 30", 400], ["vs62", "vps", "DIVIDED SKIRT 22", 410], ["vs63", "vps", "DIVIDED SKIRT 24", 430], ["vs64", "vps", "DIVIDED SKIRT 26", 450], ["vs65", "vps", "DIVIDED SKIRT 28", 470], ["vs66", "vps", "DIVIDED SKIRT 30", 490], ["vs67", "vps", "SWEATER", 300], ["vs68", "vps", "SWEATER 38", 300], ["vs69", "vps", "TIE 12 INCH", 150], ["vs70", "vps", "TIE 14 INCH", 150], ["vs71", "vps", "TIE 16", 150], ["vs72", "vps", "TIE 48 INCH", 150], ["vs73", "vps", "TIE 56 INCH", 150], ["vs74", "vps", "SOCKS 2", 68], ["vs75", "vps", "SOCKS 3", 70], ["vs76", "vps", "SOCKS 4", 72], ["vs77", "vps", "SOCKS 5", 74], ["vs78", "vps", "SOCKS 6", 77], ["vs79", "vps", "BOOK COVER", 15], ["vs80", "vps", "COPY", 48], ["vs81", "vps", "ENGLISH COPY", 40], ["vs82", "vps", "HINDI COPY", 40], ["vs83", "vps", "MATH COPY", 40], ["vs84", "vps", "SQUARE COPY", 40], ["vs85", "vps", "EXAM PAD", 80], ["vs86", "vps", "EXAM PAD WHITE", 80], ["vs87", "vps", "ERASERS", 5], ["vs88", "vps", "SHARPENER", 5]];
@@ -892,6 +918,7 @@ const FULL={
  'दोबारा खोलने के लिए फिर से Google से लॉगिन करना होगा।':['दोबारा खोलने के लिए फिर से Google से लॉगिन करना होगा।','You will need to sign in with Google again to open it.'],
  'हाँ, लॉगआउट':['हाँ, लॉगआउट','Yes, log out'],
  'कुछ नहीं मिला।':['कुछ नहीं मिला।','Nothing found.'],
+ '🗑 हटाएँ':['🗑 हटाएँ','🗑 Delete'],
  'दोनों':['दोनों','Both'],'नकद हिस्सा ₹':['नकद हिस्सा ₹','Cash part ₹'],'ग्राहक ने दिए ₹ (नकद)':['ग्राहक ने दिए ₹ (नकद)','Cash received ₹'],
  'ग्राहक इस QR को स्कैन करके भुगतान करे':['ग्राहक इस QR को स्कैन करके भुगतान करे','Customer scans this QR to pay'],
  'दुकान की UPI ID (एक बार डालें)':['दुकान की UPI ID (एक बार डालें)','Shop UPI ID (enter once)'],'UPI ID सेव करें':['UPI ID सेव करें','Save UPI ID'],'UPI ID बदलें':['UPI ID बदलें','Change UPI ID'],
@@ -946,6 +973,11 @@ const FULL={
  'Google से लॉगिन':['Google से लॉगिन','Sign in with Google'],
  'WhatsApp याद दिलाएँ':['WhatsApp पर याद दिलाएँ','WhatsApp reminder'],
  'आइटम डाउनलोड (Excel)':['आइटम डाउनलोड (Excel)','Download items (Excel)'],
+ 'खाता PDF डाउनलोड':['खाता PDF डाउनलोड','Download khata (PDF)'],
+ 'बिक्री PDF डाउनलोड':['बिक्री PDF डाउनलोड','Download sales (PDF)'],
+ 'आइटम PDF डाउनलोड':['आइटम PDF डाउनलोड','Download items (PDF)'],
+ 'PDF बन रहा है…':['PDF बन रहा है…','Making PDF…'],
+ 'PDF डाउनलोड हो गया ✓':['PDF डाउनलोड हो गया ✓','PDF downloaded ✓'],
  'खाता डाउनलोड (Excel)':['खाता डाउनलोड (Excel)','Download khata (Excel)'],
  'बिक्री डाउनलोड (Excel)':['बिक्री डाउनलोड (Excel)','Download sales (Excel)'],
  'नकद/UPI':['नकद/UPI','Cash/UPI'],'नकद / UPI':['नकद / UPI','Cash / UPI'],
@@ -961,6 +993,7 @@ const RULES=[
  [/^“(.*)” से कोई ग्राहक नहीं मिला।$/,null,'No customer found for “$1”.'],
  [/^बिल सेव हो गया ✓ (.*)$/,null,'Bill saved ✓ $1'],
  [/^बिल: (.*)$/,null,'Bill: $1'],
+ [/^(.*) \((₹.*)\) आइटम सूची से हट जाएगा। पुराने बिलों पर असर नहीं होगा।$/,null,'$1 ($2) will be removed from the item list. Old bills are not affected.'],
  [/^वापस करें: (.*)$/,null,'Return change: $1'],[/^अभी कम है: (.*)$/,null,'Short by: $1'],[/^UPI हिस्सा: (.*)$/,null,'UPI part: $1'],[/^पूरे (₹.*)$/,null,'Exact $1'],
  [/^ग्राहक मिल गया: (.*)$/,null,'Customer found: $1'],[/^नाम मिल गया: (.*)$/,null,'Name found: $1'],[/^यह नंबर पहले से है: (.*)$/,null,'This number already exists: $1'],
  [/^एडवांस से काटें — जमा: (₹[^·]*)( · कटेगा: (₹.*))?$/,null,'Use advance — available: $1'],
