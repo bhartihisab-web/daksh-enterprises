@@ -286,6 +286,8 @@ dialog .big{font-size:26px;font-weight:800}
 <dialog id="dlgAnd"><form method="dialog" style="padding:20px;display:grid;gap:10px"><h3 style="margin:0">ऐप कैसे डालें</h3>
   <p style="margin:0">Chrome में ऊपर ⋮ मेन्यू खोलें और “ऐप इंस्टॉल करें” या “Add to Home screen” चुनें।</p>
   <div class="dact"><button class="ok">ठीक है</button></div></form></dialog>
+<dialog id="dlgOut"><form id="fOut"><h3>पक्का लॉगआउट करना है?</h3><p style="margin:0">दोबारा खोलने के लिए फिर से Google से लॉगिन करना होगा।</p>
+  <div class="dact"><button type="button" class="cancel" data-close>नहीं</button><button class="ok">हाँ, लॉगआउट</button></div></form></dialog>
 <dialog id="dlgX"><form id="fX"><h3>पक्का हटाना है?</h3><p id="xMsg" style="margin:0"></p>
   <div class="dact"><button type="button" class="cancel" data-close>नहीं</button><button class="ok">हाँ, हटाएँ</button></div></form></dialog>
 
@@ -538,7 +540,8 @@ else{
   const auth=firebase.auth();
   $('gIn').addEventListener('click',async()=>{$('lErr').textContent='';const p=new firebase.auth.GoogleAuthProvider();p.setCustomParameters({prompt:'select_account'});
     try{await auth.signInWithPopup(p)}catch(err){if(err&&/popup/.test(err.code||''))auth.signInWithRedirect(p);else $('lErr').textContent='लॉगिन नहीं हुआ: '+(err&&err.message||'error')}});
-  $('gOut').addEventListener('click',()=>auth.signOut());
+  $('gOut').addEventListener('click',()=>$('dlgOut').showModal());
+  $('fOut').addEventListener('submit',e=>{e.preventDefault();$('dlgOut').close();auth.signOut()});
   auth.onAuthStateChanged(u=>{
     unsubs.forEach(f=>f());unsubs=[];C={};E={};I={};S={};loaded=0;db=null;cur=null;
     if(!u){lockUI(true);$('who').style.display='none';return}
@@ -575,6 +578,9 @@ const FULL={
  'ऐप कैसे डालें':['ऐप कैसे डालें','Install the app'],
  'Chrome में ऊपर ⋮ मेन्यू खोलें और “ऐप इंस्टॉल करें” या “Add to Home screen” चुनें।':['Chrome में ऊपर ⋮ मेन्यू खोलें और “ऐप इंस्टॉल करें” या “Add to Home screen” चुनें।','In Chrome, open the ⋮ menu and choose “Install app” or “Add to Home screen”.'],
  'ठीक है':['ठीक है','OK'],
+ 'पक्का लॉगआउट करना है?':['पक्का लॉगआउट करना है?','Log out for sure?'],
+ 'दोबारा खोलने के लिए फिर से Google से लॉगिन करना होगा।':['दोबारा खोलने के लिए फिर से Google से लॉगिन करना होगा।','You will need to sign in with Google again to open it.'],
+ 'हाँ, लॉगआउट':['हाँ, लॉगआउट','Yes, log out'],
  'वापस':['वापस','Back'],'रिफ्रेश':['रिफ्रेश','Refresh'],'Dashboard':['डैशबोर्ड','Dashboard'],
  'Walk-in':['नकद ग्राहक','Walk-in'],
  '· Walk-in':['· नकद ग्राहक','· Walk-in'],
