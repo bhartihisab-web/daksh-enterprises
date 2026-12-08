@@ -44,12 +44,12 @@ header::after{content:"";position:absolute;left:0;right:0;bottom:-12px;height:3p
 .biz button{background:rgba(255,255,255,.14);color:#fff;padding:4px 8px;border:1px solid rgba(255,255,255,.3);border-radius:14px;font-size:15px;line-height:1.15;white-space:normal;text-align:center}
 @media(max-width:600px){.biz{gap:5px}.biz button{font-size:12.5px;padding:4px 3px;min-height:46px;border-radius:12px}}
 .biz button[aria-pressed=true]{background:var(--yel);color:#3a1d00;border-color:var(--yel);font-weight:700}
-.biz button[data-b=vprep]{background:#2563c9;border-color:#2563c9}
-.biz button[data-b=vps]{background:#16804a;border-color:#16804a}
-.biz button[data-b=pizza]{background:#e06a12;border-color:#e06a12}
-.biz button[data-b=vprep],.biz button[data-b=vps],.biz button[data-b=pizza]{color:#fff;opacity:.78}
-.biz button[data-b][aria-pressed=true]:not([data-b=dash]){opacity:1;color:#fff;font-weight:700;box-shadow:0 0 0 3px #fff,0 0 0 5px var(--yel)}
-.bc[data-b=vprep]{--bcc:#2563c9}.bc[data-b=vps]{--bcc:#16804a}.bc[data-b=pizza]{--bcc:#e06a12}
+.biz button[data-b=vprep]{--bc:#2f6fe0;--bk:#1d4ed8}.biz button[data-b=vps]{--bc:#22a55a;--bk:#15803d}.biz button[data-b=pizza]{--bc:#f2841c;--bk:#c2410c}
+.biz button[data-b]:not([data-b=dash]){background:rgba(255,255,255,.12);color:#fff;border-color:rgba(255,255,255,.28);box-shadow:inset 0 -4px 0 var(--bc);position:relative}
+.biz button[data-b]:not([data-b=dash])::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--bc);margin-right:6px;vertical-align:1px;box-shadow:0 0 0 2px rgba(255,255,255,.35)}
+.biz button[data-b][aria-pressed=true]:not([data-b=dash]){background:#fff;color:var(--bk);border-color:#fff;font-weight:700;box-shadow:inset 0 -5px 0 var(--bc),0 4px 12px rgba(0,0,0,.18)}
+@media(max-width:600px){.biz button[data-b]:not([data-b=dash])::before{display:block;margin:0 auto 3px}}
+.bc[data-b=vprep]{--bcc:#1d4ed8}.bc[data-b=vps]{--bcc:#15803d}.bc[data-b=pizza]{--bcc:#c2410c}
 .bc[data-b]{border-top-color:var(--bcc)}.bc[data-b]:hover{border-color:var(--bcc)}.bc[data-b] h3,.bc[data-b] .go{color:var(--bcc)}
 .tot{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1fr);background:var(--paper);color:var(--ink);border-radius:14px;margin:12px 0 26px;box-shadow:0 10px 24px rgba(0,0,0,.18);overflow:hidden}
 .tot div{padding:14px 16px}.tot div+div{border-left:1px solid var(--line)}
