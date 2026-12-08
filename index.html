@@ -242,6 +242,7 @@ img,svg{-webkit-user-drag:none;user-drag:none}
         <div id="cartL"></div>
         <div class="ctot"><span>कुल · Total</span><b class="num" id="cTot">₹0</b></div>
         <label>ग्राहक · Customer<select id="sCust"></select></label>
+        <div id="selCust" class="hint" style="display:none;margin:-4px 0 8px;font-weight:600;color:var(--ink)"></div>
         <div id="wkBox"><label>मोबाइल नंबर (वैकल्पिक)<input id="wkP" type="tel" inputmode="numeric" maxlength="13" autocomplete="off"></label>
         <small class="hint" id="wkMsg" style="display:block;margin:-4px 0 6px"></small>
         <label>ग्राहक का नाम (वैकल्पिक)<input id="wkN" maxlength="60" autocomplete="off"></label></div>
@@ -469,17 +470,17 @@ function renderSell(){
     return '<div class="cl"><div><b>'+esc(i.name)+'</b><small class="num">'+q+' × '+fmt(i.price)+'</small></div><span class="qty"><button data-q="'+esc(id)+'" data-d="-1" aria-label="कम करें">−</button><span>'+q+'</span><button data-q="'+esc(id)+'" data-d="1" aria-label="बढ़ाएँ">+</button></span><b class="num">'+fmt(amt)+'</b></div>'}).join(''):'<p class="hint">ऊपर आइटम पर टैप करके बिल में जोड़ें।</p>';
   $('cTot').textContent=fmt(tot);
   const sel=$('sCust').value;
-  $('sCust').innerHTML='<option value="">— नकद ग्राहक (Walk-in) —</option>'+mine(C).sort((a,b)=>a[1].name.localeCompare(b[1].name)).map(([id,c])=>'<option value="'+esc(id)+'">'+esc(c.name)+'</option>').join('');
+  $('sCust').innerHTML='<option value="">— नकद ग्राहक (Walk-in) —</option>'+mine(C).sort((a,b)=>a[1].name.localeCompare(b[1].name)).map(([id,c])=>'<option value="'+esc(id)+'">'+esc(c.name)+(c.phone?' · '+esc(c.phone):'')+'</option>').join('');
   if(sel&&C[sel]&&bz(C[sel])===biz)$('sCust').value=sel;
   $('pCash').setAttribute('aria-pressed',payMode==='cash');$('pUpi').setAttribute('aria-pressed',payMode==='upi');$('pUdh').setAttribute('aria-pressed',payMode==='udh');
   $('payNow').disabled=!lines.length;$('payNow').textContent=(window.khataLang&&window.khataLang()==='en'?'Pay ':'भुगतान करें ')+$('cTot').textContent;$('payAmt').textContent=$('cTot').textContent;
-  {const c=$('sCust').value;$('payWho').textContent=c&&C[c]?'ग्राहक: '+C[c].name:($('wkN').value.trim()?'ग्राहक: '+$('wkN').value.trim():'नकद ग्राहक');$('pNL').style.display=!c&&!$('wkN').value.trim()?'':'none';
+  {const c=$('sCust').value;$('payWho').textContent=c&&C[c]?'ग्राहक: '+C[c].name+(C[c].phone?' · '+C[c].phone:''):($('wkN').value.trim()||$('wkP').value.trim()?'ग्राहक: '+[$('wkN').value.trim(),$('wkP').value.trim()].filter(Boolean).join(' · '):'नकद ग्राहक');$('pNL').style.display=!c&&!$('wkN').value.trim()?'':'none';
     const adv=c&&C[c]?Math.max(0,-bal(c)):0,use=$('useAdv').checked?Math.min(adv,tot):0,need=r2(tot-use);
     $('advL').style.display=adv>0?'':'none';$('advTxt').textContent='एडवांस से काटें — जमा: '+fmt(adv)+(use?' · कटेगा: '+fmt(use):'');
     $('needBox').style.display=use>0?'':'none';$('needAmt').textContent=fmt(need);
     document.querySelector('#dlgPay .pay3').style.display=need>0?'':'none';$('udhBox').dataset.z=need<=0?'1':''
     {const pd=Math.min(r2(parseFloat($('sPaid').value)||0),need);$('sDueAmt').textContent=payMode==='udh'&&need>0?'बाकी (उधार): '+fmt(r2(need-pd)):''}}
-  $('wkBox').style.display=$('sCust').value?'none':'';$('udhBox').style.display=payMode==='udh'&&$('udhBox').dataset.z!=='1'?'':'none';
+  $('wkBox').style.display=$('sCust').value?'none':'';{const c=$('sCust').value&&C[$('sCust').value];$('selCust').style.display=c?'':'none';$('selCust').textContent=c?('📞 '+(c.phone||'मोबाइल नहीं')+(bal($('sCust').value)>0?' · बाकी '+fmt(bal($('sCust').value)):bal($('sCust').value)<0?' · एडवांस '+fmt(-bal($('sCust').value)):'')):''}$('udhBox').style.display=payMode==='udh'&&$('udhBox').dataset.z!=='1'?'':'none';
   $('sHint').textContent=payMode==='udh'?($('sCust').value?'बाकी रकम ग्राहक के खाते में जुड़ जाएगी।':'उधार के लिए ग्राहक का नाम डालें — नया खाता अपने आप बन जाएगा।'):$('sCust').value?'भुगतान मिला — खाते में बिल और भुगतान दोनों दर्ज होंगे।':'';
   const bills=mine(S).sort((a,b)=>(b[1].created||0)-(a[1].created||0)).slice(0,30);
   $('bills').innerHTML=bills.length?bills.map(([id,s])=>'<div class="bill"><div><b class="num">'+fmt(s.total)+'</b><span class="tag">'+(s.pay==='udh'?'उधार'+(s.dueAmt!=null&&s.dueAmt<s.total?' (बाकी '+fmt(s.dueAmt)+')':''):s.pay==='upi'?'UPI':s.pay==='adv'?'एडवांस':'नकद')+(+s.adv>0&&s.pay!=='adv'?' + एडवांस':'')+'</span> · '+esc(s.cname||'Walk-in')+(s.cphone?' · '+esc(s.cphone):'')+'</div><span><button class="del" data-pr="'+esc(id)+'">प्रिंट</button><button class="del" data-bill="'+esc(id)+'">हटाएँ</button></span><small>'+esc(dShow(s.date))+', '+esc(tShow(s.created))+' — '+esc((s.lines||[]).map(l=>l.name+' ×'+l.qty).join(', '))+'</small></div>').join(''):'<div class="empty">अभी कोई बिक्री नहीं।</div>';
@@ -712,7 +713,7 @@ const p10=s=>String(s||'').replace(/\D/g,'').slice(-10);
 const findByPhone=(ph,bizId)=>{const k=Object.keys(C).filter(id=>p10(C[id].phone)===ph);return {same:k.find(id=>bz(C[id])===bizId)||null,any:k[0]||null}};
 $('wkP').addEventListener('input',()=>{const ph=p10($('wkP').value);$('wkMsg').textContent='';if(ph.length!==10)return;
   const f=findByPhone(ph,biz);
-  if(f.same){$('sCust').value=f.same;$('wkP').value='';$('wkN').value='';renderSell();$('sDone').textContent='ग्राहक मिल गया: '+C[f.same].name}
+  if(f.same){$('sCust').value=f.same;$('wkP').value='';$('wkN').value='';renderSell();$('sDone').textContent='ग्राहक मिल गया: '+C[f.same].name+' · '+C[f.same].phone}
   else if(f.any){$('wkN').value=C[f.any].name;$('wkMsg').textContent='नाम मिल गया: '+C[f.any].name}
   else $('wkMsg').textContent='नया ग्राहक — नाम लिखें'});
 $('cP').addEventListener('input',()=>{const ph=p10($('cP').value);$('cPMsg').textContent='';if(ph.length!==10)return;
