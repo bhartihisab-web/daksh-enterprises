@@ -212,6 +212,7 @@ body.staff #dash,body.staff .tabs,body.staff #tot,body.staff .bk,body.staff #see
   <h2>Dashboard · सभी business</h2>
   <div class="gsch"><span aria-hidden="true">🔍</span><input id="gq" type="search" placeholder="कुछ भी खोजें — ग्राहक, मोबाइल, आइटम, बिल, होलसेलर" aria-label="Search everything" autocomplete="off"></div>
   <div id="gRes" class="gres" style="display:none"></div>
+  <div class="dq"><button type="button" class="add" id="addB2">🧾 + खरीद बिल · Purchase bill</button></div>
   <div class="tools" id="seedBox" style="display:none;margin-bottom:14px;background:var(--paper);border:1px dashed var(--red);border-radius:14px;padding:14px;align-items:center;gap:10px;flex-wrap:wrap"><span>अभी कोई आइटम नहीं है। पुराने ऐप के 140 आइटम (तीनों business) एक बार में डालें:</span><button id="seed" class="add">पुराने 140 आइटम डालें</button></div>
   <button type="button" class="lowA" id="lowD" style="display:none"></button>
   <div class="grand">
@@ -278,17 +279,22 @@ body.staff #dash,body.staff .tabs,body.staff #tot,body.staff .bk,body.staff #see
 .sr{flex-wrap:wrap}.sr .who{flex:1 1 55%;min-width:0}.sr .who b{white-space:normal}
 .gsch{display:flex;align-items:center;gap:8px;background:var(--paper);border:2px solid var(--yel);border-radius:14px;padding:4px 6px 4px 14px;margin:0 0 14px;box-shadow:0 3px 12px rgba(0,0,0,.08)}
 .gsch span{font-size:20px}.gsch input{flex:1;border:0!important;background:transparent!important;font-size:17px;padding:12px 4px;outline:none;box-shadow:none!important;min-width:0}
+.dq{display:flex;gap:8px;margin:0 0 14px}.dq .add{flex:1;min-height:48px;font-size:16px}
 .gres{background:var(--paper);border:1px solid var(--line);border-radius:14px;margin:-6px 0 18px;overflow:hidden}
 .gres h5{margin:0;padding:8px 14px;font-size:12.5px;color:var(--mute);background:var(--hov);text-transform:none}
 .gres button{display:flex;width:100%;text-align:left;gap:10px;align-items:center;background:none;border:0;border-top:1px solid var(--line);border-radius:0;padding:10px 14px;min-height:0;color:var(--ink);font-weight:400}
 .gres button:hover{background:var(--hov)}.gres .gi{font-size:20px;flex:none}.gres .gw{flex:1;min-width:0}.gres .gw b{display:block;font-size:15px}.gres .gw small{display:block;color:var(--mute);font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.gres .ga{font-weight:700;white-space:nowrap}
 .gres .bz{font-size:11px;font-weight:700;padding:1px 7px;border-radius:20px;color:#fff;margin-left:6px;vertical-align:1px}.bz.vprep{background:#5a3fd8}.bz.vps{background:#0d7f5f}.bz.pizza{background:#e4511e}
 .bsum{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:12px}.bsum>div{background:var(--paper);border:1.5px dashed var(--line);border-radius:12px;padding:10px 12px}.bsum small{display:block;color:var(--mute);font-size:12.5px}.bsum b{font-size:19px}
+.bbz button{font-size:13.5px;line-height:1.2;padding:8px 4px}.bbz button[data-bb=vprep][aria-pressed=true]{background:#5a3fd8;border-color:#5a3fd8}.bbz button[data-bb=vps][aria-pressed=true]{background:#0d7f5f;border-color:#0d7f5f}.bbz button[data-bb=pizza][aria-pressed=true]{background:#e4511e;border-color:#e4511e}
+#fB{position:relative}.bsug{position:absolute;z-index:20;background:var(--paper);border:1.5px solid var(--red);border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.25);max-height:260px;overflow:auto}
+.bsug button{display:flex;justify-content:space-between;gap:8px;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--line);border-radius:0;padding:10px 12px;min-height:0;color:var(--ink);font-weight:600;font-size:14.5px}.bsug button:hover,.bsug button:focus{background:var(--hov)}.bsug small{color:var(--mute);font-weight:500;white-space:nowrap}.bsug .nw{color:var(--red)}
 .bh{margin:16px 0 8px;font-size:16px}
 dialog.wide{width:min(760px,96vw)}#fB{max-height:88vh;overflow:auto}
+.brow .fl{margin:0;display:grid;gap:2px;min-width:0}.brow .fl>span{display:none;font-size:11.5px;color:var(--mute);font-weight:600}
 .brh,.brow{display:grid;grid-template-columns:minmax(0,2.4fr) minmax(0,.9fr) minmax(0,1fr) minmax(0,1fr) minmax(0,1fr) minmax(0,1fr) 30px;gap:6px;align-items:center}
 .brh{font-size:12px;color:var(--mute);font-weight:600}.brow{margin-bottom:6px}.brow input,.brow select{min-width:0;width:100%;padding:8px 6px;font-size:14px;min-height:38px;margin:0;border:1px solid var(--line);border-radius:10px;background:var(--hov);color:var(--ink);font-family:inherit}.brow .lt{font-weight:700;font-size:14px;text-align:right}.brow .rx{min-height:0;padding:4px;border:0;background:none;color:var(--redk);font-size:18px}
-@media(max-width:640px){.brh{display:none}.brow{grid-template-columns:1fr 1fr 1fr;border:1px dashed var(--line);border-radius:10px;padding:8px;margin-bottom:8px}.brow .xn{grid-column:1/-1}.brow .lt{grid-column:1/3;text-align:left}.brow input::placeholder{font-size:12px}}
+@media(max-width:640px){.brh{display:none}.brow{grid-template-columns:1fr 1fr 1fr;border:1px dashed var(--line);border-radius:10px;padding:8px;margin-bottom:8px}.brow .xnl{grid-column:1/-1}.brow .fl>span{display:block}.brow .lt{grid-column:1/3;text-align:left}.brow input::placeholder{font-size:12px}}
 .sr .who small,.pr .who small{display:block}.duepill{font-size:12px;font-weight:700;color:var(--redk)}
 .bizT{margin:4px 0 14px;color:#fff;font-size:clamp(28px,7.5vw,44px);line-height:1.1;font-weight:800;letter-spacing:-.5px;text-shadow:0 2px 10px rgba(0,0,0,.25);display:flex;align-items:center;gap:10px}.bizT i{font-style:normal;font-size:.85em}
 .who .sup{display:block}.who .stb{display:table;margin:3px 0 1px}
@@ -557,8 +563,9 @@ dialog .big{font-size:26px;font-weight:800}
   <div class="dact"><button class="cancel">बंद करें</button></div></form></dialog>
 <dialog id="dlgB" class="wide"><form id="fB"><h3>खरीद बिल · Purchase bill</h3>
   <div class="stk2"><label>होलसेलर · Wholesaler<input id="bS" list="supList" maxlength="60" autocomplete="off" placeholder="जैसे: गुप्ता ट्रेडर्स"></label><label>मोबाइल · Mobile<input id="bSP" type="tel" inputmode="tel" maxlength="14" autocomplete="off"></label></div>
+  <div><small style="color:var(--mute);font-size:14px">किसके लिए खरीदा · For which business</small><div class="emb bbz" id="bBiz" role="group" aria-label="Business"><button type="button" data-bb="vprep">📚 Vijay Prep</button><button type="button" data-bb="vps">🏫 Vijay Public School</button><button type="button" data-bb="pizza">🍕 Downtown Pizza</button></div></div>
   <label>तारीख़ · Date<input id="bD" type="date"></label>
-  <datalist id="itList"></datalist>
+  <div id="bSug" class="bsug" style="display:none"></div>
   <div class="brh"><span>आइटम</span><span>मात्रा</span><span>इकाई</span><span>खरीद ₹</span><span>बिक्री ₹</span><span>कुल</span><span></span></div>
   <div id="bRows"></div>
   <button type="button" class="cancel" id="bAddRow" style="justify-self:start">+ और आइटम</button>
@@ -964,17 +971,31 @@ $('qb').addEventListener('input',renderBuy);
 let bMode='cash';const setBM=m=>{bMode=m;document.querySelectorAll('[data-bm]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.bm===m))};
 document.querySelectorAll('[data-bm]').forEach(b=>b.addEventListener('click',()=>setBM(b.dataset.bm)));
 const uOpts=sel=>Object.entries(UNIT).map(([k,v])=>'<option value="'+k+'"'+(k===sel?' selected':'')+'>'+v+'</option>').join('');
-function bRow(){const d=document.createElement('div');d.className='brow';d.innerHTML='<input class="xn" list="itList" placeholder="आइटम का नाम" maxlength="60" autocomplete="off"><input class="xq" type="number" inputmode="decimal" min="0" step="any" placeholder="मात्रा"><select class="xu">'+uOpts('pc')+'</select><input class="xc" type="number" inputmode="decimal" min="0" step="0.01" placeholder="खरीद ₹"><input class="xp" type="number" inputmode="decimal" min="0" step="0.01" placeholder="बिक्री ₹"><span class="lt num">₹0</span><button type="button" class="rx" aria-label="हटाएँ">✕</button>';$('bRows').appendChild(d);return d}
-const findItem=n=>{const k=skey(n);return Object.entries(I).find(([,i])=>bz(i)===biz&&skey(i.name)===k)};
+function bRow(){const d=document.createElement('div');d.className='brow';d.innerHTML='<label class="fl xnl"><span>आइटम</span><input class="xn" placeholder="आइटम का नाम (टैप करें — लिस्ट)" maxlength="60" autocomplete="off"></label><label class="fl"><span>मात्रा</span><input class="xq" type="number" inputmode="decimal" min="0" step="any" placeholder="0"></label><label class="fl"><span>इकाई</span><select class="xu">'+uOpts('pc')+'</select></label><label class="fl"><span>खरीद ₹</span><input class="xc" type="number" inputmode="decimal" min="0" step="0.01" placeholder="0"></label><label class="fl"><span>बिक्री ₹</span><input class="xp" type="number" inputmode="decimal" min="0" step="0.01" placeholder="0"></label><span class="lt num">₹0</span><button type="button" class="rx" aria-label="हटाएँ">✕</button>';$('bRows').appendChild(d);return d}
+let bBiz='vprep';const setBB=b=>{bBiz=b;document.querySelectorAll('[data-bb]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.bb===b))};
+document.querySelectorAll('[data-bb]').forEach(x=>x.addEventListener('click',()=>{setBB(x.dataset.bb);$('bRows').dispatchEvent(new Event('input'))}));
+const findItem=n=>{const k=skey(n);return Object.entries(I).find(([,i])=>bz(i)===bBiz&&skey(i.name)===k)};
+let sugFor=null;
+function showSug(inp){sugFor=inp;const q=inp.value.trim().toLowerCase(),box=$('bSug');
+  const all=Object.entries(I).filter(([,i])=>bz(i)===bBiz).sort((a,b)=>a[1].name.localeCompare(b[1].name)),m=all.filter(([,i])=>!q||i.name.toLowerCase().includes(q)).slice(0,60);
+  const exact=all.some(([,i])=>skey(i.name)===skey(inp.value));
+  box.innerHTML=(q&&!exact?'<button type="button" data-new="1" class="nw">➕ नया आइटम: “'+esc(inp.value.trim())+'”</button>':'')+m.map(([id,i])=>'<button type="button" data-sid="'+esc(id)+'"><span>'+esc(i.name)+'</span><small>'+fmt(i.price)+(trk(i)?' · स्टॉक '+qn(i.stock):'')+'</small></button>').join('')+(!m.length&&!q?'<div class="empty" style="padding:12px">इस business में अभी कोई आइटम नहीं — नाम लिखें</div>':'');
+  const f=$('fB').getBoundingClientRect(),r=inp.getBoundingClientRect();box.style.left=(r.left-f.left)+'px';box.style.width=r.width+'px';box.style.top=(r.bottom-f.top+$('fB').scrollTop+4)+'px';box.style.display=box.innerHTML?'':'none'}
+function pickItem(inp,id){const i=I[id];if(!i)return;const r=inp.closest('.brow');inp.value=i.name;r.querySelector('.xu').value=i.unit||'pc';if(i.cost!=null)r.querySelector('.xc').value=i.cost;r.querySelector('.xp').value=i.price;$('bSug').style.display='none';bCalc();r.querySelector('.xq').focus()}
+$('bSug').addEventListener('pointerdown',e=>e.preventDefault());
+$('bSug').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!sugFor)return;if(b.dataset.sid)pickItem(sugFor,b.dataset.sid);else{$('bSug').style.display='none';sugFor.closest('.brow').querySelector('.xq').focus()}});
+$('bRows').addEventListener('focusin',e=>{if(e.target.classList.contains('xn'))showSug(e.target)});
+$('bRows').addEventListener('focusout',e=>{if(e.target.classList.contains('xn'))setTimeout(()=>{if(document.activeElement!==sugFor)$('bSug').style.display='none'},150)});
+$('fB').addEventListener('scroll',()=>{if($('bSug').style.display!=='none'&&sugFor)showSug(sugFor)});
 function bCalc(){let t=0;$('bRows').querySelectorAll('.brow').forEach(r=>{const q=+r.querySelector('.xq').value||0,c=+r.querySelector('.xc').value||0,l=r2(q*c);t+=l;r.querySelector('.lt').textContent=fmt(l)});t=r2(t);$('bTot').textContent=fmt(t);const pd=+$('bPaid').value||0;$('bDue').value=r2(Math.max(0,t-pd));return t}
-$('bRows').addEventListener('input',e=>{const r=e.target.closest('.brow');if(r&&e.target.classList.contains('xn')){const f=findItem(e.target.value);if(f){const i=f[1];r.querySelector('.xu').value=i.unit||'pc';if(!r.querySelector('.xc').value&&i.cost!=null)r.querySelector('.xc').value=i.cost;if(!r.querySelector('.xp').value)r.querySelector('.xp').value=i.price}}bCalc()});
+$('bRows').addEventListener('input',e=>{if(e.target.classList&&e.target.classList.contains('xn'))showSug(e.target);const r=e.target.closest('.brow');if(r&&e.target.classList.contains('xn')){const f=findItem(e.target.value);if(f){const i=f[1];r.querySelector('.xu').value=i.unit||'pc';if(!r.querySelector('.xc').value&&i.cost!=null)r.querySelector('.xc').value=i.cost;if(!r.querySelector('.xp').value)r.querySelector('.xp').value=i.price}}bCalc()});
 $('bRows').addEventListener('change',e=>{if(e.target.classList.contains('xn'))$('bRows').dispatchEvent(new Event('input'))});
 $('bRows').addEventListener('click',e=>{const x=e.target.closest('.rx');if(!x)return;x.closest('.brow').remove();if(!$('bRows').children.length)bRow();bCalc()});
 $('bAddRow').addEventListener('click',()=>{bRow().querySelector('.xn').focus()});
 $('bPaid').addEventListener('input',bCalc);
 $('bS').addEventListener('change',()=>{const ph=(window.__supPh||{})[$('bS').value.trim()];if(ph&&!$('bSP').value)$('bSP').value=ph});
 $('addB').addEventListener('click',()=>{fillSup();const m=window.__supPh||{};for(const x of Object.values(P))if(x.sup&&!(x.sup in m))m[x.sup]=x.supPh||'';$('supList').innerHTML=Object.keys(m).sort().map(s=>'<option value="'+esc(s)+'">').join('');
-  $('itList').innerHTML=Object.values(I).filter(i=>bz(i)===biz).sort((a,b)=>a.name.localeCompare(b.name)).map(i=>'<option value="'+esc(i.name)+'">').join('');
+  setBB(biz==='dash'?'vprep':biz);$('bSug').style.display='none';
   $('bS').value='';$('bSP').value='';$('bD').value=today();$('bPaid').value='';$('bDD').value='';$('bN').value='';$('eB').textContent='';setBM('cash');$('bRows').innerHTML='';bRow();bRow();bCalc();$('bOk').disabled=false;$('dlgB').showModal()});
 $('fB').addEventListener('submit',async e=>{e.preventDefault();const sup=$('bS').value.trim(),supPh=$('bSP').value.trim(),date=$('bD').value||today();
   if(!sup){$('eB').textContent='होलसेलर का नाम लिखें';return}
@@ -988,11 +1009,11 @@ $('fB').addEventListener('submit',async e=>{e.preventDefault();const sup=$('bS')
   const total=r2(rows.reduce((a,x)=>a+x.qty*x.cost,0)),paid=r2(+$('bPaid').value||0);if(paid>total){$('eB').textContent='चुकाया हुआ कुल से ज़्यादा नहीं हो सकता';return}
   $('bOk').disabled=true;$('eB').textContent='सेव हो रहा है…';
   try{const lines=[],now=Date.now();
-    for(const x of rows){let id,it;if(x.f){[id,it]=x.f}else{id=uid();it={biz,name:x.name,price:x.price,created:now}}
+    for(const x of rows){let id,it;if(x.f){[id,it]=x.f}else{id=uid();it={biz:bBiz,name:x.name,price:x.price,created:now}}
       const buys=[...(it.buys||[]),{date,qty:x.qty,cost:x.cost,sup,at:now}].slice(-30);
       const obj={...it,cost:x.cost,sup,supPh:supPh||it.supPh||'',unit:x.unit,price:x.price!=null?x.price:it.price,stock:+(((trk(it)?+it.stock:0))+x.qty).toFixed(3),minStock:it.minStock!=null?it.minStock:null,buys};
       await save('items',id,obj);lines.push({id,name:x.name,qty:x.qty,unit:x.unit,cost:x.cost})}
-    await save('purchases',uid(),{biz,sup,supPh,date,lines,total,paid,pm:bMode,due:r2(total-paid),dueDate:$('bDD').value||'',note:$('bN').value.trim(),created:now});
+    await save('purchases',uid(),{biz:bBiz,sup,supPh,date,lines,total,paid,pm:bMode,due:r2(total-paid),dueDate:$('bDD').value||'',note:$('bN').value.trim(),created:now});
     $('dlgB').close()}catch(err){$('eB').textContent='सेव नहीं हुआ: '+(err&&err.message||'error');$('bOk').disabled=false}});
 let spKey=null,spMode='cash';document.querySelectorAll('[data-sm]').forEach(b=>b.addEventListener('click',()=>{spMode=b.dataset.sm;document.querySelectorAll('[data-sm]').forEach(x=>x.setAttribute('aria-pressed',x===b))}));
 $('supL').addEventListener('click',e=>{const b=e.target.closest('[data-spay]');if(!b)return;spKey=b.dataset.spay;const g=supAgg(biz)[spKey];if(!g)return;
@@ -1016,7 +1037,7 @@ function gSearch(){const q=$('gq').value.trim().toLowerCase(),box=$('gRes');if(q
   const sl=Object.values(sp).slice(0,MAX);
   if(sl.length)out+='<h5>🏪 होलसेलर · Wholesalers</h5>'+sl.map(g=>{const a=supAgg(g.b)[skey(g.name)]||{due:0};return '<button type="button" data-gp="'+esc(g.b)+'" data-gn="'+esc(g.name||'')+'"><span class="gi">🏪</span><span class="gw"><b>'+esc(g.name||'')+tag(g.b)+'</b><small>'+esc(g.ph||'')+'</small></span><span class="ga neg">'+(a.due>0?fmt(a.due)+' बाकी':'')+'</span></button>'}).join('');
   box.innerHTML=out||'<div class="empty" style="padding:16px">“'+esc(q)+'” से कुछ नहीं मिला।</div>';box.style.display=''}
-$('gq').addEventListener('input',gSearch);
+$('gq').addEventListener('input',gSearch);$('addB2').addEventListener('click',()=>$('addB').click());
 const goBiz=b=>{biz=b;try{localStorage.setItem('khata-biz',biz)}catch{}pushNav();renderAll()};
 $('gRes').addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;
   if(t.dataset.gc){const c=C[t.dataset.gc];if(!c)return;goBiz(bz(c));setTab('khata');pushNav();show(t.dataset.gc)}
@@ -1376,6 +1397,7 @@ const FULL={
  'सेव करते ही इन आइटम का स्टॉक बढ़ जाएगा और खरीद दाम अपडेट हो जाएगा। नया नाम हो तो नया आइटम बन जाएगा।':['सेव करते ही इन आइटम का स्टॉक बढ़ जाएगा और खरीद दाम अपडेट हो जाएगा। नया नाम हो तो नया आइटम बन जाएगा।','Saving adds this stock and updates the cost price. A new name creates a new item.'],
  'होलसेलर का नाम लिखें':['होलसेलर का नाम लिखें','Enter wholesaler name'],'कम से कम एक आइटम डालें':['कम से कम एक आइटम डालें','Add at least one item'],'चुकाया हुआ कुल से ज़्यादा नहीं हो सकता':['चुकाया हुआ कुल से ज़्यादा नहीं हो सकता','Paid cannot exceed total'],
  'कुछ भी खोजें — ग्राहक, मोबाइल, आइटम, बिल, होलसेलर':['कुछ भी खोजें — ग्राहक, मोबाइल, आइटम, बिल, होलसेलर','Search anything — customer, mobile, item, bill, wholesaler'],
+ 'किसके लिए खरीदा · For which business':['किसके लिए खरीदा','For which business'],'आइटम का नाम (टैप करें — लिस्ट)':['आइटम का नाम (टैप करें — लिस्ट)','Item name (tap for list)'],
  'खाता PDF डाउनलोड':['खाता PDF डाउनलोड','Download khata (PDF)'],
  'बिक्री PDF डाउनलोड':['बिक्री PDF डाउनलोड','Download sales (PDF)'],
  'आइटम PDF डाउनलोड':['आइटम PDF डाउनलोड','Download items (PDF)'],
@@ -1390,6 +1412,7 @@ const FULL={
 };
 const HI2EN={'आज':'Today','बिल':'Bills','रद्द':'Cancel','आइटम':'Items','बाकी':'Balance','उधार':'Credit','खाता':'Khata','नहीं':'No','हटाएँ':'Delete','बदलें':'Edit','लॉगआउट':'Logout','← वापस':'← Back','+ आइटम':'+ Item','खोलें →':'Open →','मिलेंगे':'to get','देने हैं':'to give','देना है':'To give','नाम A–Z':'Name A–Z','मिला (+)':'Got (+)','दिया (−)':'Gave (−)','नया आइटम':'New item','+ ग्राहक':'+ Customer','सेव करें':'Save','नाम लिखें':'Enter a name','नया ग्राहक':'New customer','कुल बिक्री':'Total sales','हाँ, हटाएँ':'Yes, delete','आइटम बदलें':'Edit item','संदेश कॉपी':'Copy message','लॉगिन करें':'Log in','ताज़ा पहले':'Recent first','आइटम खोजें':'Search items','(हटाया गया)':'(deleted)','मोबाइल नहीं':'No phone','हिसाब बराबर':'Settled','बकाया मिलना':'Dues to get','बिल सेव करें':'Save bill','ग्राहक बदलें':'Edit customer','ग्राहक हटाएँ':'Delete customer','कॉपी नहीं हुआ':'Copy failed','कॉपी हो गया ✓':'Copied ✓','सही दाम डालें':'Enter a valid price','सही रकम डालें':'Enter a valid amount','आइटम कॉपी करें':'Copy items','लोड हो रहा है…':'Loading…','खाता कॉपी करें':'Copy khata','तारीख़ / विवरण':'Date / Note','उधार (खाते में)':'Credit (to khata)','पक्का हटाना है?':'Delete for sure?','मोबाइल नंबर नहीं':'No phone number','बिक्री कॉपी करें':'Copy sales','आइटम का नाम लिखें':'Enter an item name','सबसे ज़्यादा बाकी':'Highest balance','जैसे: पिछला बकाया':'e.g. previous dues','अभी कोई आइटम नहीं।':'No items yet.','कोई आइटम नहीं मिला।':'No items found.','अभी कोई बिक्री नहीं।':'No sales yet.','पुराने 140 आइटम डालें':'Add old 140 items','डाल रहे हैं…':'Adding…','10 अंकों का मोबाइल नंबर डालें':'Enter a 10-digit phone number','उधार के लिए पहले ग्राहक चुनें।':'Select a customer first for credit.','सारा हिसाब सुरक्षित सेव होता है':'All records are saved securely','पहले “आइटम” टैब में आइटम जोड़ें।':'First add items in the “Items” tab.','ऊपर आइटम पर टैप करके बिल में जोड़ें।':'Tap items above to add them to the bill.','“+ ग्राहक” दबाकर पहला खाता शुरू करें।':'Tap “+ Customer” to start the first account.','यह रकम ग्राहक के खाते में बाकी जुड़ जाएगी।':'This amount will be added to the customer’s balance.','कोई लेन-देन नहीं। नीचे “दिया” या “मिला” दबाएँ।':'No transactions. Tap “You gave” or “You got” below.','डेटा लोड होने में देर हो रही है… इंटरनेट जाँचें।':'Loading is slow… check the internet.','जैसे: Margherita Pizza (M)':'e.g. Margherita Pizza (M)','मोबाइल नंबर':'Phone number'};
 const RULES=[
+ [/^➕ नया आइटम: (.*)$/,null,'➕ New item: $1'],[/^(₹[\d,.]+) · स्टॉक (.*)$/,null,'$1 · stock $2'],
  [/^स्टॉक: ([\d.-]+) (\S+)$/,null,(m,a,u)=>'Stock: '+a+' '+({'पीस':'pcs','पैकेट':'pkt','किलो':'kg','ग्राम':'g','लीटर':'L','मि.ली.':'ml','डिब्बा':'box','दर्जन':'dozen'}[u]||u)],
  [/^🛒 आखिरी खरीद: ([\d.]+) (\S+), (.*)$/,null,(m,a,u,d)=>'🛒 Last bought: '+a+' '+({'पीस':'pcs','पैकेट':'pkt','किलो':'kg','ग्राम':'g','लीटर':'L','मि.ली.':'ml','डिब्बा':'box','दर्जन':'dozen'}[u]||u)+', '+d],[/^⚠️ (\d+) आइटम का स्टॉक कम है — देखने के लिए दबाएँ$/,null,'⚠️ $1 items are low on stock — tap to see'],[/^⚠️ (\d+) आइटम का स्टॉक कम है$/,null,'⚠️ $1 items are low on stock'],
  [/^खरीद (₹[\d,.]+) · $/,null,'Cost $1 · '],[/^मुनाफ़ा (₹.*)$/,null,'Profit $1'],[/^घाटा (₹.*)$/,null,'Loss $1'],[/^मुनाफ़ा प्रति (\S+): (.*)$/,null,'Profit per unit: $2'],[/^घाटा प्रति (\S+): (.*)$/,null,'Loss per unit: $2'],
