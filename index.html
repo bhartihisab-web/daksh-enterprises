@@ -266,7 +266,11 @@ body.staff #dash,body.staff .tabs,body.staff #tot,body.staff .bk,body.staff #see
 .qty button{min-height:34px;width:34px;background:var(--bg);border:1px solid var(--line);color:var(--ink);padding:0}
 .qty span{min-width:22px;text-align:center}
 .dsc{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;padding:8px 0 4px;border-top:1px dashed var(--line);margin-top:6px}.dsc>span{flex:1 1 100%;font-weight:600;font-size:14px}
-.dsc input{flex:1;min-width:0;width:auto;padding:7px 9px;text-align:right;margin:0}.dst{display:flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.dinp{flex:1 1 100%;min-width:0;display:flex;align-items:center;gap:4px;border:1px solid var(--line);border-radius:12px;background:var(--hov);padding:4px 10px 4px 4px}
+.dinp .dst{border:0;border-radius:9px;background:var(--paper);box-shadow:inset 0 0 0 1px var(--line)}.dinp .dst button{padding:6px 10px;font-size:15px;min-width:0}
+.dinp i{display:none}.dinp input::-webkit-outer-spin-button,.dinp input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}.dinp input{-moz-appearance:textfield;padding:6px 4px!important}.dinp i{font-style:normal;font-weight:700;color:var(--red);font-size:17px}
+.dsc .dinp input{flex:1;min-width:0;width:auto;padding:7px 9px;text-align:right;margin:0;border:0;background:transparent}
+.dsc .dinp:focus-within{outline:2px solid var(--yel)}.dsc .dinp input,.dsc .dinp input:focus{border:0!important;background:transparent!important;box-shadow:none!important;outline:none!important;width:40px!important;min-height:0;flex:1 1 auto!important;font-size:17px;font-weight:700}.dsc .dst{flex:none}.dst{display:flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}
 .dst button{min-height:0;padding:7px 11px;border:0;border-radius:0;background:var(--paper);color:var(--ink);font-weight:700}.dst button[aria-pressed=true]{background:var(--red);color:#fff}
 .csub{display:flex;justify-content:space-between;font-size:14px;color:var(--mute);padding:2px 0}.csub.dneg{color:#15803d;font-weight:600}
 .ctot{display:flex;justify-content:space-between;align-items:baseline;padding:10px 0;font-size:15px}
@@ -295,7 +299,7 @@ body.staff #dash,body.staff .tabs,body.staff #tot,body.staff .bk,body.staff #see
       <aside class="cart">
         <h3>बिल · Bill</h3>
         <div id="cartL"></div>
-        <div class="dsc" id="dscBox"><span>छूट · Discount</span><input id="disc" type="number" inputmode="decimal" min="0" step="any" placeholder="0" aria-label="Discount"><div class="dst" role="group" aria-label="Discount type"><button type="button" data-dt="amt" aria-pressed="true">₹</button><button type="button" data-dt="pct" aria-pressed="false">%</button></div></div>
+        <div class="dsc" id="dscBox"><span>छूट · Discount</span><span class="dinp"><span class="dst" role="group" aria-label="Discount type"><button type="button" data-dt="amt" aria-pressed="true">₹</button><button type="button" data-dt="pct" aria-pressed="false">%</button></span><input id="disc" type="number" inputmode="decimal" min="0" step="any" placeholder="0" aria-label="Discount"><i id="dSym">₹</i></span></div>
         <div class="csub" id="cSubRow" style="display:none"><span>उप-योग · Subtotal</span><span class="num" id="cSub"></span></div>
         <div class="csub dneg" id="cDiscRow" style="display:none"><span id="cDiscL">छूट</span><span class="num" id="cDisc"></span></div>
         <div class="ctot"><span>कुल · Total</span><b class="num" id="cTot">₹0</b></div>
@@ -571,7 +575,7 @@ function renderSell(){
   const lines=Object.entries(cart);let tot=0;
   $('cartL').innerHTML=lines.length?lines.map(([id,q])=>{const i=I[id],amt=r2(q*i.price);tot+=amt;
     return '<div class="cl"><div><b>'+esc(i.name)+'</b><small class="num">'+q+' × '+fmt(i.price)+'</small></div><span class="qty"><button data-q="'+esc(id)+'" data-d="-1" aria-label="कम करें">−</button><span>'+q+'</span><button data-q="'+esc(id)+'" data-d="1" aria-label="बढ़ाएँ">+</button></span><b class="num">'+fmt(amt)+'</b></div>'}).join(''):'<p class="hint">ऊपर आइटम पर टैप करके बिल में जोड़ें।</p>';
-  {const bc=billCalc(tot);tot=bc.total;$('cSubRow').style.display=$('cDiscRow').style.display=bc.disc>0?'':'none';$('cSub').textContent=fmt(bc.sub);$('cDisc').textContent='- '+fmt(bc.disc);$('cDiscL').textContent='छूट'+(bc.pct?' ('+bc.pct+'%)':'');}
+  {const bc=billCalc(tot);tot=bc.total;$('cSubRow').style.display=$('cDiscRow').style.display=bc.disc>0?'':'none';$('cSub').textContent=fmt(bc.sub);$('cDisc').textContent='- '+fmt(bc.disc);{const pc=bc.sub?Math.round(bc.disc/bc.sub*1000)/10:0;$('cDiscL').textContent='छूट ('+pc+'%)'}}
   $('cTot').textContent=fmt(tot);
   const sel=$('sCust').value;
   $('sCust').innerHTML='<option value="">— नकद ग्राहक (Walk-in) —</option>'+mine(C).sort((a,b)=>a[1].name.localeCompare(b[1].name)).map(([id,c])=>'<option value="'+esc(id)+'">'+esc(c.name)+(c.phone?' · '+esc(c.phone):'')+'</option>').join('');
@@ -637,7 +641,7 @@ function receiptText(id,s,plain){
   if(s.cname)L.push(...wrap('Customer: '+s.cname));if(s.cphone)L.push('Mobile: '+s.cphone);
   L.push(line());L.push(lr('Item','Amount'));L.push(line());
   for(const l of s.lines||[]){L.push(...wrap(l.name||'-'));L.push(lr(l.qty+' x '+money(l.price),money(l.qty*l.price),'   '))}
-  L.push(line());if(+s.disc>0){L.push(lr('Subtotal','Rs. '+money(s.sub)));L.push(lr('Discount'+(+s.discPct?' ('+s.discPct+'%)':''),'- Rs. '+money(s.disc)))}L.push(lr('TOTAL','Rs. '+money(s.total)));if(+s.adv>0){L.push(lr('Advance used','- Rs. '+money(s.adv)));L.push(lr('Balance to pay','Rs. '+money(r2(s.total-s.adv))))}if(s.pay==='udh'){const pd=s.paid!=null?+s.paid:0,du=s.dueAmt!=null?+s.dueAmt:+s.total;if(pd>0)L.push(lr('Paid ('+(s.paidMode==='upi'?'UPI':'Cash')+')','Rs. '+money(pd)));L.push(lr('DUE (Udhaar)','Rs. '+money(du)));if(s.due)L.push(lr('Due date',dShow(s.due)))}else if(s.pay==='mix'){L.push(lr('Paid (Cash)','Rs. '+money(s.cashAmt||0)));L.push(lr('Paid (UPI)','Rs. '+money(s.upiAmt||0)))}else if(s.pay!=='adv')L.push(lr('Payment',s.pay==='upi'?'UPI':s.pay==='cash'?'Cash':'Cash/UPI'));if(s.cashGiven){L.push(lr('Cash received','Rs. '+money(s.cashGiven)));L.push(lr('Change returned','Rs. '+money(Math.max(0,s.change||0))))}if(+s.adv>0||s.advLeft>0)L.push(lr('Advance left','Rs. '+money(s.advLeft||0)));L.push(line('='));
+  L.push(line());if(+s.disc>0){L.push(lr('Subtotal','Rs. '+money(s.sub)));L.push(lr('Discount ('+(Math.round(s.disc/s.sub*1000)/10)+'%)','- Rs. '+money(s.disc)))}L.push(lr('TOTAL','Rs. '+money(s.total)));if(+s.adv>0){L.push(lr('Advance used','- Rs. '+money(s.adv)));L.push(lr('Balance to pay','Rs. '+money(r2(s.total-s.adv))))}if(s.pay==='udh'){const pd=s.paid!=null?+s.paid:0,du=s.dueAmt!=null?+s.dueAmt:+s.total;if(pd>0)L.push(lr('Paid ('+(s.paidMode==='upi'?'UPI':'Cash')+')','Rs. '+money(pd)));L.push(lr('DUE (Udhaar)','Rs. '+money(du)));if(s.due)L.push(lr('Due date',dShow(s.due)))}else if(s.pay==='mix'){L.push(lr('Paid (Cash)','Rs. '+money(s.cashAmt||0)));L.push(lr('Paid (UPI)','Rs. '+money(s.upiAmt||0)))}else if(s.pay!=='adv')L.push(lr('Payment',s.pay==='upi'?'UPI':s.pay==='cash'?'Cash':'Cash/UPI'));if(s.cashGiven){L.push(lr('Cash received','Rs. '+money(s.cashGiven)));L.push(lr('Change returned','Rs. '+money(Math.max(0,s.change||0))))}if(+s.adv>0||s.advLeft>0)L.push(lr('Advance left','Rs. '+money(s.advLeft||0)));L.push(line('='));
   L.push(ctr('Thank you! Visit again'));return L.join('\n');
 }
 function escpos(text){const enc=[];const push=(...b)=>enc.push(...b);
@@ -749,7 +753,7 @@ $('abSave').addEventListener('click',async()=>{const list=$('abEm').value.split(
   if(list.length>5){$('abMsg').textContent='ज़्यादा से ज़्यादा 5 Email ID';return}
   try{await db.collection('dk_private').doc('backup').set({...(AB||{}),emails:list,updated:Date.now()});$('abMsg').textContent='सेव हो गया ✓ — आज रात से बैकअप इन पर जाएगा।'}catch(err){$('abMsg').textContent='सेव नहीं हुआ: '+(err&&err.message||'error')}});
 $('disc').addEventListener('input',()=>renderSell());
-document.querySelectorAll('[data-dt]').forEach(b=>b.addEventListener('click',()=>{discT=b.dataset.dt;document.querySelectorAll('[data-dt]').forEach(x=>x.setAttribute('aria-pressed',x===b));renderSell()}));
+document.querySelectorAll('[data-dt]').forEach(b=>b.addEventListener('click',()=>{discT=b.dataset.dt;$('dSym').textContent=discT==='pct'?'%':'₹';document.querySelectorAll('[data-dt]').forEach(x=>x.setAttribute('aria-pressed',x===b));renderSell()}));
 function renderStaff(){const l=Object.entries(ST).sort((a,b)=>(a[1].created||0)-(b[1].created||0));
   $('stList').innerHTML=l.length?l.map(([id,s])=>'<div class="str"><span class="av">'+esc((s.name||'?')[0].toUpperCase())+'</span><span class="who"><b>'+esc(s.name)+'</b><small>ID: '+esc(s.user)+' · '+esc((s.biz||[]).map(b=>(BIZ.find(x=>x.id===b)||{}).name).join(', '))+'</small></span><button type="button" class="dlc" data-stdel="'+esc(id)+'" aria-label="स्टाफ हटाएँ" title="स्टाफ हटाएँ">🗑</button></div>').join(''):'<p class="hint" style="margin:0">अभी कोई स्टाफ नहीं है।</p>'}
 $('stAdd').addEventListener('click',()=>{$('stN').value='';$('stU').value='';$('stP').value='';$('eSt').textContent='';$('stSave').disabled=false;
