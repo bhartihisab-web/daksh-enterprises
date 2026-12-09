@@ -42,6 +42,13 @@ button{cursor:pointer;min-height:44px;border-radius:10px;border:0}
 
 <style>
 header{background:var(--red);color:#fff;border-bottom:6px solid var(--yel);position:relative}
+html[data-biz=vprep]{--red:#4a3fd8;--bg:light-dark(#f1f1fc,#121120);--hov:light-dark(#ecebfb,#1e1c33);--line:light-dark(#dddcf3,#33304d)}
+html[data-biz=vps]{--red:#0d7f5f;--bg:light-dark(#edf7f2,#0f1714);--hov:light-dark(#e3f3ea,#17241f);--line:light-dark(#d3e8dc,#2a3d35)}
+html[data-biz=pizza]{--red:#d4470f;--bg:light-dark(#fff3ea,#1b130e);--hov:light-dark(#ffeadb,#2a1d15);--line:light-dark(#f2dccb,#43302a)}
+html[data-biz=vprep] header{background:linear-gradient(135deg,#3d72ea 0%,#5a3fd8 70%)}
+html[data-biz=vps] header{background:linear-gradient(135deg,#14a57b 0%,#0b766a 75%)}
+html[data-biz=pizza] header{background:linear-gradient(135deg,#f39c12 0%,#e4511e 70%)}
+html[data-biz] body,html[data-biz] header,html[data-biz] .tabs button{transition:background-color .35s,background .35s,color .2s}
 header::after{content:"";position:absolute;left:0;right:0;bottom:-12px;height:3px;background:repeating-linear-gradient(90deg,var(--yel) 0 14px,transparent 14px 22px)}
 .top{display:flex;align-items:center;gap:12px;padding:16px 0 4px}
 .logo{width:46px;height:46px;flex:none}
@@ -516,7 +523,8 @@ const bal=cid=>Object.values(E).filter(e=>e.cid===cid).reduce((s,e)=>s+(e.type==
 const lastAt=cid=>Object.values(E).filter(e=>e.cid===cid).reduce((m,e)=>Math.max(m,e.created||0),C[cid]?.created||0);
 const status=(t,w)=>{$('status').textContent=t;$('status').className=w?'warn':''};
 
-function renderBiz(){const b=BIZ.find(x=>x.id===biz);$('bizSub').textContent=b?b.name+' · खाता और बिक्री':'Dashboard · सभी business का हिसाब';
+const THEME={dash:'#a51c1c',vprep:'#4a3fd8',vps:'#0d7f5f',pizza:'#d4470f'};
+function renderBiz(){const b=BIZ.find(x=>x.id===biz);document.documentElement.dataset.biz=b?biz:'dash';{const m=document.querySelector('meta[name=theme-color]');if(m)m.content=THEME[b?biz:'dash']}$('bizSub').textContent=b?b.name+' · खाता और बिक्री':'Dashboard · सभी business का हिसाब';
   $('biz').innerHTML=(ROLE==='staff'?BIZ.filter(b=>STAFF.biz.includes(b.id)):[{id:'dash',name:'Dashboard'},...BIZ]).map(x=>'<button data-b="'+x.id+'" aria-pressed="'+(x.id===biz)+'">'+esc(x.name)+'</button>').join('');
   const d=biz==='dash';$('dash').style.display=d&&!cur?'block':'none';$('home').style.display=d||cur?'none':'';$('tot').style.display=d||cur?'none':''}
 function stats(id){const t=today();let get=0,give=0;
