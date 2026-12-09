@@ -562,7 +562,7 @@ dialog .big{font-size:26px;font-weight:800}
   <button type="button" class="seti out" id="setOut">🚪 लॉगआउट</button>
   <div class="dact"><button class="cancel">बंद करें</button></div></form></dialog>
 <dialog id="dlgB" class="wide"><form id="fB"><h3>खरीद बिल · Purchase bill</h3>
-  <div class="stk2"><label>होलसेलर · Wholesaler<input id="bS" list="supList" maxlength="60" autocomplete="off" placeholder="जैसे: गुप्ता ट्रेडर्स"></label><label>मोबाइल · Mobile<input id="bSP" type="tel" inputmode="tel" maxlength="14" autocomplete="off"></label></div>
+  <div class="stk2"><label>होलसेलर · Wholesaler<input id="bS" maxlength="60" autocomplete="off" placeholder="नाम / टैप करके चुनें"></label><label>मोबाइल · Mobile<input id="bSP" type="tel" inputmode="tel" maxlength="14" autocomplete="off"></label></div>
   <div><small style="color:var(--mute);font-size:14px">किसके लिए खरीदा · For which business</small><div class="emb bbz" id="bBiz" role="group" aria-label="Business"><button type="button" data-bb="vprep">📚 Vijay Prep</button><button type="button" data-bb="vps">🏫 Vijay Public School</button><button type="button" data-bb="pizza">🍕 Downtown Pizza</button></div></div>
   <label>तारीख़ · Date<input id="bD" type="date"></label>
   <div id="bSug" class="bsug" style="display:none"></div>
@@ -970,8 +970,9 @@ function renderBuy(){if(!$('pBuy')||biz==='dash'||ROLE!=='owner')return;
 $('qb').addEventListener('input',renderBuy);
 let bMode='cash';const setBM=m=>{bMode=m;document.querySelectorAll('[data-bm]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.bm===m))};
 document.querySelectorAll('[data-bm]').forEach(b=>b.addEventListener('click',()=>setBM(b.dataset.bm)));
-const uOpts=sel=>Object.entries(UNIT).map(([k,v])=>'<option value="'+k+'"'+(k===sel?' selected':'')+'>'+v+'</option>').join('');
-function bRow(){const d=document.createElement('div');d.className='brow';d.innerHTML='<label class="fl xnl"><span>आइटम</span><input class="xn" placeholder="आइटम का नाम (टैप करें — लिस्ट)" maxlength="60" autocomplete="off"></label><label class="fl"><span>मात्रा</span><input class="xq" type="number" inputmode="decimal" min="0" step="any" placeholder="0"></label><label class="fl"><span>इकाई</span><select class="xu">'+uOpts('pc')+'</select></label><label class="fl"><span>खरीद ₹</span><input class="xc" type="number" inputmode="decimal" min="0" step="0.01" placeholder="0"></label><label class="fl"><span>बिक्री ₹</span><input class="xp" type="number" inputmode="decimal" min="0" step="0.01" placeholder="0"></label><span class="lt num">₹0</span><button type="button" class="rx" aria-label="हटाएँ">✕</button>';$('bRows').appendChild(d);return d}
+const UNIT_EN={pc:'Piece',pkt:'Packet',kg:'Kg',g:'Gram',l:'Litre',ml:'ml',box:'Box',dz:'Dozen'};
+const uOpts=sel=>Object.entries(UNIT).map(([k,v])=>'<option value="'+k+'"'+(k===sel?' selected':'')+'>'+(window.khataLang&&khataLang()==='en'?UNIT_EN[k]:v)+'</option>').join('');
+function bRow(){const d=document.createElement('div');d.className='brow';d.innerHTML='<label class="fl xnl"><span>आइटम का नाम</span><input class="xn" placeholder="आइटम का नाम (टैप करें — लिस्ट)" maxlength="60" autocomplete="off"></label><label class="fl"><span>मात्रा</span><input class="xq" type="number" inputmode="decimal" min="0" step="any" placeholder="0"></label><label class="fl"><span>इकाई</span><select class="xu">'+uOpts('pc')+'</select></label><label class="fl"><span>खरीद ₹</span><input class="xc" type="number" inputmode="decimal" min="0" step="0.01" placeholder="0"></label><label class="fl"><span>बिक्री ₹</span><input class="xp" type="number" inputmode="decimal" min="0" step="0.01" placeholder="0"></label><span class="lt num">₹0</span><button type="button" class="rx" aria-label="हटाएँ">✕</button>';$('bRows').appendChild(d);return d}
 let bBiz='vprep';const setBB=b=>{bBiz=b;document.querySelectorAll('[data-bb]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.bb===b))};
 document.querySelectorAll('[data-bb]').forEach(x=>x.addEventListener('click',()=>{setBB(x.dataset.bb);$('bRows').dispatchEvent(new Event('input'))}));
 const findItem=n=>{const k=skey(n);return Object.entries(I).find(([,i])=>bz(i)===bBiz&&skey(i.name)===k)};
@@ -982,8 +983,16 @@ function showSug(inp){sugFor=inp;const q=inp.value.trim().toLowerCase(),box=$('b
   box.innerHTML=(q&&!exact?'<button type="button" data-new="1" class="nw">➕ नया आइटम: “'+esc(inp.value.trim())+'”</button>':'')+m.map(([id,i])=>'<button type="button" data-sid="'+esc(id)+'"><span>'+esc(i.name)+'</span><small>'+fmt(i.price)+(trk(i)?' · स्टॉक '+qn(i.stock):'')+'</small></button>').join('')+(!m.length&&!q?'<div class="empty" style="padding:12px">इस business में अभी कोई आइटम नहीं — नाम लिखें</div>':'');
   const f=$('fB').getBoundingClientRect(),r=inp.getBoundingClientRect();box.style.left=(r.left-f.left)+'px';box.style.width=r.width+'px';box.style.top=(r.bottom-f.top+$('fB').scrollTop+4)+'px';box.style.display=box.innerHTML?'':'none'}
 function pickItem(inp,id){const i=I[id];if(!i)return;const r=inp.closest('.brow');inp.value=i.name;r.querySelector('.xu').value=i.unit||'pc';if(i.cost!=null)r.querySelector('.xc').value=i.cost;r.querySelector('.xp').value=i.price;$('bSug').style.display='none';bCalc();r.querySelector('.xq').focus()}
+function allSup(){const m={};const add=(n,ph,t)=>{if(!n)return;const k=skey(n);const g=m[k]=m[k]||{name:n,ph:'',last:0};if(ph&&!g.ph)g.ph=ph;g.last=Math.max(g.last,t||0)};
+  for(const x of Object.values(P))add(x.sup,x.supPh,x.created);for(const i of Object.values(I))add(i.sup,i.supPh,i.created);return Object.values(m).sort((a,b)=>b.last-a.last||a.name.localeCompare(b.name))}
+function showSupSug(){const inp=$('bS');sugFor=inp;const q=inp.value.trim().toLowerCase(),box=$('bSug');const l=allSup().filter(g=>!q||g.name.toLowerCase().includes(q)||(g.ph||'').includes(q)).slice(0,40);
+  if(!l.length){box.style.display='none';return}
+  box.innerHTML=l.map(g=>'<button type="button" data-sup="'+esc(g.name)+'" data-ph="'+esc(g.ph||'')+'"><span>🏪 '+esc(g.name)+'</span><small>'+esc(g.ph||'')+'</small></button>').join('');
+  const f=$('fB').getBoundingClientRect(),r=inp.getBoundingClientRect();box.style.left=(r.left-f.left)+'px';box.style.width=Math.max(r.width,260)+'px';box.style.top=(r.bottom-f.top+$('fB').scrollTop+4)+'px';box.style.display=''}
+$('bS').addEventListener('focus',showSupSug);$('bS').addEventListener('input',showSupSug);
+$('bS').addEventListener('blur',()=>setTimeout(()=>{if(document.activeElement!==$('bS')&&sugFor===$('bS'))$('bSug').style.display='none'},150));
 $('bSug').addEventListener('pointerdown',e=>e.preventDefault());
-$('bSug').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!sugFor)return;if(b.dataset.sid)pickItem(sugFor,b.dataset.sid);else{$('bSug').style.display='none';sugFor.closest('.brow').querySelector('.xq').focus()}});
+$('bSug').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!sugFor)return;if(b.dataset.sup!=null){$('bS').value=b.dataset.sup;$('bSP').value=b.dataset.ph||$('bSP').value;$('bSug').style.display='none';const n=document.querySelector('#bRows .brow .xn');if(n)n.focus();return}if(b.dataset.sid)pickItem(sugFor,b.dataset.sid);else{$('bSug').style.display='none';sugFor.closest('.brow').querySelector('.xq').focus()}});
 $('bRows').addEventListener('focusin',e=>{if(e.target.classList.contains('xn'))showSug(e.target)});
 $('bRows').addEventListener('focusout',e=>{if(e.target.classList.contains('xn'))setTimeout(()=>{if(document.activeElement!==sugFor)$('bSug').style.display='none'},150)});
 $('fB').addEventListener('scroll',()=>{if($('bSug').style.display!=='none'&&sugFor)showSug(sugFor)});
@@ -1399,6 +1408,7 @@ const FULL={
  'कुछ भी खोजें — ग्राहक, मोबाइल, आइटम, बिल, होलसेलर':['कुछ भी खोजें — ग्राहक, मोबाइल, आइटम, बिल, होलसेलर','Search anything — customer, mobile, item, bill, wholesaler'],
  'किसके लिए खरीदा · For which business':['किसके लिए खरीदा','For which business'],'आइटम का नाम (टैप करें — लिस्ट)':['आइटम का नाम (टैप करें — लिस्ट)','Item name (tap for list)'],
  'पीस':['पीस','Piece'],'पैकेट':['पैकेट','Packet'],'किलो':['किलो','Kg'],'ग्राम':['ग्राम','Gram'],'लीटर':['लीटर','Litre'],'मि.ली.':['मि.ली.','ml'],'डिब्बा':['डिब्बा','Box'],'दर्जन':['दर्जन','Dozen'],'कुल':['कुल','Total'],
+ 'नाम / टैप करके चुनें':['नाम / टैप करके चुनें','Name / tap to pick'],
  'खाता PDF डाउनलोड':['खाता PDF डाउनलोड','Download khata (PDF)'],
  'बिक्री PDF डाउनलोड':['बिक्री PDF डाउनलोड','Download sales (PDF)'],
  'आइटम PDF डाउनलोड':['आइटम PDF डाउनलोड','Download items (PDF)'],
