@@ -210,6 +210,7 @@ body.staff #dash,body.staff .tabs,body.staff #tot,body.staff .bk,body.staff #see
 <section class="wrap" id="dash">
   <h2>Dashboard · सभी business</h2>
   <div class="tools" id="seedBox" style="display:none;margin-bottom:14px;background:var(--paper);border:1px dashed var(--red);border-radius:14px;padding:14px;align-items:center;gap:10px;flex-wrap:wrap"><span>अभी कोई आइटम नहीं है। पुराने ऐप के 140 आइटम (तीनों business) एक बार में डालें:</span><button id="seed" class="add">पुराने 140 आइटम डालें</button></div>
+  <button type="button" class="lowA" id="lowD" style="display:none"></button>
   <div class="grand">
     <div class="op" data-open="sale" role="button" tabindex="0"><small>कुल बिक्री · Total sales</small><b class="num" id="gSale">₹0</b></div>
     <div class="op" data-open="today" role="button" tabindex="0"><small>आज की बिक्री · Today</small><b class="num" id="gToday">₹0</b></div>
@@ -225,6 +226,7 @@ body.staff #dash,body.staff .tabs,body.staff #tot,body.staff .bk,body.staff #see
 
 <main class="wrap" id="home">
   <div id="status">लोड हो रहा है…</div>
+  <button type="button" class="lowA" id="lowB" style="display:none;margin-top:10px"></button>
   <div class="tabs" role="tablist"><button role="tab" data-t="khata" aria-selected="true">खाता</button><button role="tab" data-t="sell">बिक्री · Sell</button><button role="tab" data-t="items">आइटम</button></div>
 
   <section id="pKhata">
@@ -267,6 +269,13 @@ body.staff #dash,body.staff .tabs,body.staff #tot,body.staff .bk,body.staff #see
 .qty{display:flex;align-items:center;gap:4px}
 .qty button{min-height:34px;width:34px;background:var(--bg);border:1px solid var(--line);color:var(--ink);padding:0}
 .qty span{min-width:22px;text-align:center}
+.sup{color:var(--mute);font-size:12.5px}
+.stk2{display:grid;grid-template-columns:1fr 1fr;gap:10px}.stk2 label{margin:0}
+.stb{display:inline-block;font-size:11.5px;font-weight:700;padding:1px 8px;border-radius:20px;background:color-mix(in srgb,var(--grn) 13%,transparent);color:var(--grn);margin-top:3px;width:max-content}
+.stb.low{background:color-mix(in srgb,#d97706 16%,transparent);color:#b45309}.stb.out{background:color-mix(in srgb,#dc2626 14%,transparent);color:#dc2626}
+.tile .stb{display:block;margin-top:4px}
+.lowA{display:block;width:100%;text-align:left;background:#fff7e6;border:1.5px dashed #f59e0b;color:#92400e;border-radius:12px;padding:10px 14px;margin:0 0 14px;font-weight:600;line-height:1.5}
+.lowA small{display:block;font-weight:500;color:#a16207}
 .emode small{display:block;color:var(--mute);font-size:14px;margin-bottom:6px}.emb{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:12px}.emb button{padding:6px 4px;font-size:14.5px}
 .emix{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:-2px 0 6px}.emix label{margin:0}
 .emb button{background:var(--paper);color:var(--ink);border:1.5px solid var(--line);font-weight:700;min-height:44px}.emb button[aria-pressed=true]{background:var(--red);color:#fff;border-color:var(--red)}
@@ -323,6 +332,7 @@ body.staff #dash,body.staff .tabs,body.staff #tot,body.staff .bk,body.staff #see
 
   <section id="pItems" style="display:none">
     <div class="bar"><input id="qt" type="search" placeholder="आइटम खोजें" aria-label="Search item"><button class="add" id="addI">+ आइटम</button></div>
+    <button type="button" class="lowA" id="lowOnlyB" style="display:none;padding:8px 14px">⚠️ सिर्फ कम स्टॉक वाले आइटम दिख रहे हैं — सब दिखाएँ ✕</button>
     <div class="list" id="items"></div>
   </section>
   <section class="bk"><h3>बैकअप · Backup</h3><p>Excel / Google Sheet में खोलने के लिए फ़ाइल डाउनलोड करें, या कॉपी करके Paste करें।</p>
@@ -397,6 +407,11 @@ dialog .big{font-size:26px;font-weight:800}
   <label>बेचने का दाम · Selling price (₹)<input id="iP" type="number" inputmode="decimal" min="0" step="0.01"></label>
   <label>खरीद का दाम (होलसेलर से) · Cost price (₹) <small style="color:var(--mute)">— वैकल्पिक</small><input id="iC" type="number" inputmode="decimal" min="0" step="0.01" placeholder="जैसे: 80"></label>
   <p class="hint" id="iM" style="margin:-4px 0 0;font-weight:600"></p>
+  <label>होलसेलर / सप्लायर का नाम · Wholesaler <small style="color:var(--mute)">— वैकल्पिक</small><input id="iS" maxlength="60" autocomplete="off" list="supList" placeholder="जैसे: गुप्ता ट्रेडर्स"></label>
+  <label>होलसेलर का मोबाइल · Wholesaler mobile <small style="color:var(--mute)">— वैकल्पिक</small><input id="iSP" type="tel" inputmode="tel" maxlength="14" autocomplete="off"></label>
+  <datalist id="supList"></datalist>
+  <div class="stk2"><label>अभी का स्टॉक · Stock <small style="color:var(--mute)">— खाली = न गिनें</small><input id="iQ" type="number" inputmode="numeric" step="1" placeholder="जैसे: 20"></label><label>कम से कम स्टॉक · Min stock <small style="color:var(--mute)">(अलर्ट)</small><input id="iMin" type="number" inputmode="numeric" min="0" step="1" placeholder="जैसे: 5"></label></div>
+  <label id="iAddL">नया माल आया (+) · New stock arrived<input id="iAdd" type="number" inputmode="numeric" min="0" step="1" placeholder="जितना आया उतना लिखें"></label>
   <p class="err" id="eI"></p>
   <div class="dact"><button type="button" class="cancel" id="iDel" style="color:var(--redk);border-color:var(--redk);margin-right:auto">🗑 हटाएँ</button><button type="button" class="cancel" data-close>रद्द</button><button class="ok">सेव करें</button></div></form></dialog>
 <dialog id="dlgIos"><form method="dialog" style="padding:20px;display:grid;gap:10px"><h3 style="margin:0">ऐप कैसे डालें (iPhone)</h3>
@@ -541,6 +556,15 @@ const THEME={dash:'#a51c1c',vprep:'#4a3fd8',vps:'#0d7f5f',pizza:'#d4470f'};
 function renderBiz(){const b=BIZ.find(x=>x.id===biz);document.documentElement.dataset.biz=b?biz:'dash';{const m=document.querySelector('meta[name=theme-color]');if(m)m.content=THEME[b?biz:'dash']}$('bizSub').textContent=b?b.name+' · खाता और बिक्री':'Dashboard · सभी business का हिसाब';
   $('biz').innerHTML=(ROLE==='staff'?BIZ.filter(b=>STAFF.biz.includes(b.id)):[{id:'dash',name:'Dashboard'},...BIZ]).map(x=>'<button data-b="'+x.id+'" aria-pressed="'+(x.id===biz)+'">'+esc(x.name)+'</button>').join('');
   const d=biz==='dash';$('dash').style.display=d&&!cur?'block':'none';$('home').style.display=d||cur?'none':'';$('tot').style.display=d||cur?'none':''}
+const trk=i=>i&&i.stock!=null&&i.stock!=='';
+const isLow=i=>trk(i)&&(+i.stock<=0||(i.minStock!=null&&i.minStock!==''&&+i.stock<=+i.minStock));
+const stBadge=i=>!trk(i)?'':'<span class="stb'+(+i.stock<=0?' out':isLow(i)?' low':'')+'">'+(+i.stock<=0?'स्टॉक खत्म':'स्टॉक: '+(+i.stock))+'</span>';
+const lowOf=b=>Object.entries(I).filter(([,i])=>(!b||bz(i)===b)&&isLow(i));
+async function adjStock(id,delta){const i=I[id];if(!trk(i)||!db)return;try{const FV=firebase.firestore&&firebase.firestore.FieldValue;
+  if(FV&&FV.increment)await db.collection('dk_items').doc(id).update({stock:FV.increment(delta)});else await db.collection('dk_items').doc(id).set({...i,stock:(+i.stock||0)+delta})}catch(e){console.warn('stock',e)}}
+function notifyLow(list){if(!list.length)return;const msg=list.map(([,i])=>i.name+': '+(+i.stock<=0?'खत्म':(+i.stock)+' बचे')).join(', ');
+  try{if('Notification' in window&&Notification.permission==='granted'){const t='⚠️ स्टॉक कम — Daksh Enterprises';if(navigator.serviceWorker&&navigator.serviceWorker.ready)navigator.serviceWorker.ready.then(r=>r.showNotification(t,{body:msg,icon:'logo-192.png',tag:'lowstock'})).catch(()=>new Notification(t,{body:msg}));else new Notification(t,{body:msg})}}catch{}
+  return msg}
 function costOf(l){const c=l.cost!=null?l.cost:(I[l.id]&&I[l.id].cost!=null?I[l.id].cost:null);return c==null||c===''?null:+c}
 function saleProfit(s){let c=0;for(const l of (s.lines||[])){const k=costOf(l);if(k==null)return null;c+=k*(+l.qty||0)}return r2((+s.total||0)-c)}
 const pf=v=>(v<0?'- ':'')+fmt(Math.abs(v));
@@ -551,6 +575,10 @@ function stats(id){const t=today();let get=0,give=0;
   let prof=0,profT=0,noCost=0;for(const s of ss){const p=saleProfit(s);if(p==null){noCost++;continue}prof+=p;if(s.date===t)profT+=p}
   return {prof:r2(prof),profT:r2(profT),noCost,get,give,sale:ss.reduce((a,s)=>a+(+s.total||0),0),today:ss.filter(s=>s.date===t).reduce((a,s)=>a+(+s.total||0),0),bills:ss.length,
     cust:Object.values(C).filter(c=>bz(c)===id).length,items:it.length,over:Object.keys(C).filter(k=>bz(C[k])===id&&dueInfo(k)&&(dueInfo(k).over||dueInfo(k).todayDue)).length}}
+function renderLow(){const bn=id=>(BIZ.find(x=>x.id===id)||{}).name||'';
+  if(biz==='dash'){const l=lowOf();$('lowD').style.display=l.length?'':'none';if(l.length){const g={};l.forEach(([,i])=>(g[bz(i)]=g[bz(i)]||[]).push(i));
+    $('lowD').innerHTML='⚠️ '+l.length+' आइटम का स्टॉक कम है'+Object.entries(g).map(([b,a])=>'<small>'+esc(bn(b))+': '+a.map(i=>esc(i.name)+' ('+(+i.stock<=0?'खत्म':+i.stock)+')').join(', ')+'</small>').join('');$('lowD').dataset.b=Object.keys(g)[0]}}
+  else{const l=lowOf(biz);const show=l.length&&ROLE==='owner';$('lowB').style.display=show?'':'none';if(show)$('lowB').innerHTML='⚠️ '+l.length+' आइटम का स्टॉक कम है — देखने के लिए दबाएँ<small>'+l.map(([,i])=>esc(i.name)+' ('+(+i.stock<=0?'खत्म':+i.stock)+')').join(', ')+'</small>'}}
 function renderDash(){if(biz!=='dash')return;const all=BIZ.map(b=>({b,s:stats(b.id)}));
   const sum=k=>all.reduce((a,x)=>a+x.s[k],0);
   $('gSale').textContent=fmt(sum('sale'));$('gToday').textContent=fmt(sum('today'));$('gDue').textContent=fmt(sum('get'));$('gGive').textContent=fmt(sum('give'));{const a=sum('prof'),b=sum('profT');$('gProf').textContent=pf(a);$('gProfT').textContent=pf(b);$('gProf').className='num '+(a<0?'neg':'pos');$('gProfT').className='num '+(b<0?'neg':'pos')}
@@ -573,20 +601,22 @@ function renderList(){
   $('list').innerHTML=ids.map(id=>{const c=C[id],b=bal(id);
     return '<button class="row" data-id="'+esc(id)+'"><span class="av">'+esc((c.name.trim()[0]||'?').toUpperCase())+'</span><span class="who"><b>'+esc(c.name)+'</b><small>'+(c.phone?esc(c.phone):'मोबाइल नहीं')+'</small>'+(dueInfo(id)?'<small class="due'+(dueInfo(id).over?' over':dueInfo(id).todayDue?' tday':'')+'">'+(dueInfo(id).over?'देय तारीख निकल गई: ':dueInfo(id).todayDue?'आज देय: ':'देय: ')+esc(dShow(dueInfo(id).d))+'</small>':'')+'</span>'+(c.phone?'<a class="clb" href="tel:'+esc(String(c.phone).replace(/[^\\d+]/g,''))+'" data-call="1" aria-label="Call" title="Call"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="#fff" d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1A17 17 0 0 1 3 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.3 0 .7-.2 1l-2.3 2.2z"/></svg><span>कॉल</span></a>':'')+(b>0&&c.phone?'<a class="wab" data-wa="'+esc(id)+'" aria-label="WhatsApp" title="WhatsApp"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="#fff" d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 2a8 8 0 1 1-4.1 14.9l-.3-.2-2.9.8.8-2.8-.2-.3A8 8 0 0 1 12 4zm-3.3 4c-.2 0-.5 0-.7.3-.3.3-.9.9-.9 2.2s.9 2.5 1 2.7c.1.2 1.8 2.9 4.5 3.9 2.2.9 2.7.7 3.2.7.5-.1 1.6-.7 1.8-1.3.2-.6.2-1.2.2-1.3-.1-.1-.3-.2-.6-.4l-1.8-.9c-.3-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.6.1-.3-.1-1.1-.4-2.1-1.3-.8-.7-1.3-1.5-1.4-1.8-.2-.3 0-.4.1-.5l.4-.5.3-.4v-.4l-.9-2.1c-.2-.5-.4-.5-.6-.5h-.5z"/></svg><span>WhatsApp</span></a>':'')+'<span class="amt"><b class="num '+(b>0?'pos':b<0?'neg':'')+'">'+fmt(b)+'</b><small>'+(b>0?'मिलेंगे':b<0?'एडवांस जमा':'हिसाब बराबर')+'</small></span><span class="dlc" role="button" tabindex="0" data-delc="'+esc(id)+'" aria-label="ग्राहक हटाएँ" title="ग्राहक हटाएँ">🗑</span></button>'}).join('');
 }
+let lowOnly=false;
 function renderItems(){
   const q=$('qt').value.trim().toLowerCase(),all=mine(I).sort((a,b)=>a[1].name.localeCompare(b[1].name));
-  const list=all.filter(([,i])=>!q||i.name.toLowerCase().includes(q));
+  let list=all.filter(([,i])=>!q||i.name.toLowerCase().includes(q)||(i.sup||'').toLowerCase().includes(q));if(lowOnly){list=list.filter(([,i])=>isLow(i));}
+  if($('lowOnlyB'))$('lowOnlyB').style.display=lowOnly?'':'none';
   if(!all.length){$('items').innerHTML='<div class="empty">अभी कोई आइटम नहीं।<br>“+ आइटम” से नाम, दाम और स्टॉक डालें।</div>';return}
   if(!list.length){$('items').innerHTML='<div class="empty">कोई आइटम नहीं मिला।</div>';return}
-  $('items').innerHTML=list.map(([id,i])=>'<button class="row" data-i="'+esc(id)+'"><span class="who"><b>'+esc(i.name)+'</b>'+(i.cost!=null&&i.cost!==''?(()=>{const m=r2(i.price-i.cost),pc=i.cost>0?Math.round(m/i.cost*100):0;return '<small>खरीद '+fmt(i.cost)+' · <span class="'+(m<0?'neg':'pos')+'">'+(m<0?'घाटा ':'मुनाफ़ा ')+fmt(Math.abs(m))+(i.cost>0?' ('+pc+'%)':'')+'</span></small>'})():'<small style="opacity:.7">खरीद दाम नहीं डाला</small>')+'</span><span class="amt"><b class="num">'+fmt(i.price)+'</b><small>बदलें</small></span><span class="dlc" role="button" tabindex="0" data-deli="'+esc(id)+'" aria-label="आइटम हटाएँ" title="आइटम हटाएँ">🗑</span></button>').join('');
+  $('items').innerHTML=list.map(([id,i])=>'<button class="row" data-i="'+esc(id)+'"><span class="who"><b>'+esc(i.name)+'</b>'+(i.cost!=null&&i.cost!==''?(()=>{const m=r2(i.price-i.cost),pc=i.cost>0?Math.round(m/i.cost*100):0;return '<small>खरीद '+fmt(i.cost)+' · <span class="'+(m<0?'neg':'pos')+'">'+(m<0?'घाटा ':'मुनाफ़ा ')+fmt(Math.abs(m))+(i.cost>0?' ('+pc+'%)':'')+'</span></small>'})():'<small style="opacity:.7">खरीद दाम नहीं डाला</small>')+stBadge(i)+(i.sup?'<small class="sup">🏪 '+esc(i.sup)+(i.supPh?' · '+esc(i.supPh):'')+'</small>':'')+'</span><span class="amt"><b class="num">'+fmt(i.price)+'</b><small>बदलें</small></span><span class="dlc" role="button" tabindex="0" data-deli="'+esc(id)+'" aria-label="आइटम हटाएँ" title="आइटम हटाएँ">🗑</span></button>').join('');
 }
 let discT='amt';
 function billCalc(sub){sub=r2(sub);const v=Math.max(0,+($('disc')&&$('disc').value)||0);let d=discT==='pct'?sub*Math.min(v,100)/100:v;d=r2(Math.min(Math.max(d,0),sub));return {sub,disc:d,total:r2(sub-d),pct:discT==='pct'?Math.min(v,100):0}}
 function renderSell(){
   const q=$('qi').value.trim().toLowerCase(),all=mine(I).sort((a,b)=>a[1].name.localeCompare(b[1].name));
   for(const id in cart)if(!I[id]||bz(I[id])!==biz)delete cart[id];
-  const list=all.filter(([,i])=>!q||i.name.toLowerCase().includes(q));
-  $('tiles').innerHTML=!all.length?'<div class="empty" style="grid-column:1/-1">पहले “आइटम” टैब में आइटम जोड़ें।</div>':list.map(([id,i])=>'<button class="tile" data-add="'+esc(id)+'"><b>'+esc(i.name)+'</b><span class="num">'+fmt(i.price)+'</span>'+(cart[id]?'<i class="c">'+cart[id]+'</i>':'')+'</button>').join('');
+  const list=all.filter(([,i])=>!q||i.name.toLowerCase().includes(q)||(i.sup||'').toLowerCase().includes(q));
+  $('tiles').innerHTML=!all.length?'<div class="empty" style="grid-column:1/-1">पहले “आइटम” टैब में आइटम जोड़ें।</div>':list.map(([id,i])=>'<button class="tile" data-add="'+esc(id)+'"><b>'+esc(i.name)+'</b><span class="num">'+fmt(i.price)+'</span>'+stBadge(i)+(cart[id]?'<i class="c">'+cart[id]+'</i>':'')+'</button>').join('');
   const lines=Object.entries(cart);let tot=0;
   $('cartL').innerHTML=lines.length?lines.map(([id,q])=>{const i=I[id],amt=r2(q*i.price);tot+=amt;
     return '<div class="cl"><div><b>'+esc(i.name)+'</b><small class="num">'+q+' × '+fmt(i.price)+'</small></div><span class="qty"><button data-q="'+esc(id)+'" data-d="-1" aria-label="कम करें">−</button><span>'+q+'</span><button data-q="'+esc(id)+'" data-d="1" aria-label="बढ़ाएँ">+</button></span><b class="num">'+fmt(amt)+'</b></div>'}).join(''):'<p class="hint">ऊपर आइटम पर टैप करके बिल में जोड़ें।</p>';
@@ -630,7 +660,7 @@ function reminder(cid){cid=cid||cur;const c=C[cid],b=bal(cid),n=BIZ.find(x=>x.id
   if(window.khataLang&&window.khataLang()==='en')return b>0?'Hello '+c.name+', your dues of '+fmt(b)+' at '+n+' are pending.'+(di?(di.over?' The due date ('+dShow(di.d)+') has passed.':' Please pay by '+dShow(di.d)+'.'):' Please pay soon.')+' Thank you.':'Hello '+c.name+', your account with '+n+': '+fmt(b)+(b<0?' (we owe you)':' — settled')+'. Thank you.';
   return b>0?'नमस्ते '+c.name+' जी, '+n+' में आपका '+fmt(b)+' बकाया है।'+(di?(di.over?' भुगतान की तारीख ('+dShow(di.d)+') निकल चुकी है, कृपया जल्द भुगतान करें।':' कृपया '+dShow(di.d)+' तक भुगतान करें।'):' कृपया जल्द भुगतान करें।')+' धन्यवाद।':'नमस्ते '+c.name+' जी, '+n+' के साथ आपका हिसाब: '+fmt(b)+(b<0?' (हमें देना है)':' — बराबर')+'। धन्यवाद।'}
 let rq=0;function queueRender(){if(rq)return;rq=requestAnimationFrame(()=>{rq=0;renderAll()})}
-function renderAll(){if(ROLE==='staff'&&STAFF){if(!STAFF.biz.includes(biz))biz=STAFF.biz[0];if(tab!=='sell')setTab('sell')}renderBiz();if(ROLE==='owner')renderStaff();renderDash();if(biz==='dash')return;renderTotals();renderList();renderItems();renderSell();renderCust()}
+function renderAll(){try{setTimeout(renderLow,0)}catch{}if(ROLE==='staff'&&STAFF){if(!STAFF.biz.includes(biz))biz=STAFF.biz[0];if(tab!=='sell')setTab('sell')}renderBiz();if(ROLE==='owner')renderStaff();renderDash();if(biz==='dash')return;renderTotals();renderList();renderItems();renderSell();renderCust()}
 function setTab(t){tab=t;document.querySelectorAll('.tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===t));
   $('pKhata').style.display=t==='khata'?'block':'none';$('pSell').style.display=t==='sell'?'block':'none';$('pItems').style.display=t==='items'?'block':'none'}
 function show(id){cur=id;$('home').style.display=id?'none':'';$('cust').style.display=id?'block':'none';$('tot').style.display=id?'none':'';$('biz').style.display=id?'none':'';if(id){renderCust();scrollTo(0,0)}else renderAll()}
@@ -730,7 +760,7 @@ function sheetRows(){
     .map(([id,x])=>{const c=C[x.cid]||{};return [bnm(x),c.name||'(हटाया गया)',c.phone?"'"+c.phone:'',x.date,x.type==='gave'?'दिया':'मिला',+x.amt,(x.note||'')+(x.pm==='mix'?' [नकद '+(x.cashAmt||0)+' + UPI '+(x.upiAmt||0)+']':x.pm?' ['+(x.pm==='upi'?'UPI':'नकद')+']':''),id]});
   const s=Object.entries(S).sort((a,b)=>(a[1].created||0)-(b[1].created||0))
     .map(([id,x])=>[bnm(x),x.date,tShow(x.created),x.cname||'Walk-in',x.pay==='udh'?'उधार':x.pay==='upi'?'UPI':x.pay==='mix'?'नकद+UPI':x.pay==='adv'?'एडवांस':'नकद',(x.lines||[]).map(l=>l.name+' x'+l.qty).join(', '),+x.total,id]);
-  const i=Object.values(I).sort((a,b)=>bnm(a).localeCompare(bnm(b))||a.name.localeCompare(b.name)).map(x=>[bnm(x),x.name,+x.price]);
+  const i=Object.values(I).sort((a,b)=>bnm(a).localeCompare(bnm(b))||a.name.localeCompare(b.name)).map(x=>[bnm(x),x.name,+x.price,x.cost!=null&&x.cost!==''?+x.cost:'',x.sup||'',x.supPh?"'"+x.supPh:'']);
   return {k,s,i};
 }
 
@@ -853,17 +883,29 @@ $('fE').addEventListener('submit',async e=>{e.preventDefault();let amt=r2(parseF
   if(!(amt>0)){$('eE').textContent='सही रकम डालें';return}
   try{await save('entries',uid(),{biz:bz(C[cur]),cid:cur,type:mode,amt,pm:eMode,...mx,note:$('eN').value.trim(),date:$('eD').value||today(),created:Date.now()});if(mode==='gave'&&$('eDue').value&&$('eDue').value!==C[cur].due)await save('customers',cur,{...C[cur],due:$('eDue').value});$('dlgE').close()}catch(err){$('eE').textContent='सेव नहीं हुआ: '+(err&&err.message||'error')}});
 
-$('addI').addEventListener('click',()=>{editItem=null;$('dIT').textContent='नया आइटम';$('iDel').style.display='none';$('iN').value='';$('iP').value='';$('iC').value='';$('iM').textContent='';$('eI').textContent='';$('dlgI').showModal();$('iN').focus()});
+$('addI').addEventListener('click',()=>{editItem=null;$('dIT').textContent='नया आइटम';$('iDel').style.display='none';$('iN').value='';$('iP').value='';$('iC').value='';$('iM').textContent='';$('iS').value='';$('iSP').value='';$('iQ').value='';$('iMin').value='';$('iAdd').value='';fillSup();$('eI').textContent='';$('dlgI').showModal();$('iN').focus()});
+function fillSup(){const m={};for(const i of Object.values(I))if(i.sup)m[i.sup]=m[i.sup]||i.supPh||'';$('supList').innerHTML=Object.keys(m).sort().map(s=>'<option value="'+esc(s)+'">').join('');window.__supPh=m}
+$('iS').addEventListener('change',()=>{const ph=(window.__supPh||{})[$('iS').value.trim()];if(ph&&!$('iSP').value)$('iSP').value=ph});
 function iMarg(){const p=parseFloat($('iP').value),c=parseFloat($('iC').value);if(isNaN(p)||isNaN(c)){$('iM').textContent='';return}const m=r2(p-c);$('iM').innerHTML='<span class="'+(m<0?'neg':'pos')+'">'+(m<0?'घाटा':'मुनाफ़ा')+' प्रति पीस: '+fmt(Math.abs(m))+(c>0?' ('+Math.round(m/c*100)+'%)':'')+'</span>'}
 $('iP').addEventListener('input',iMarg);$('iC').addEventListener('input',iMarg);
+$('lowD').addEventListener('click',()=>{const b=$('lowD').dataset.b;if(!b)return;biz=b;try{localStorage.setItem('khata-biz',biz)}catch{}pushNav();renderAll();setTab('items');lowOnly=true;renderItems();scrollTo(0,0)});
+$('lowOnlyB').addEventListener('click',()=>{lowOnly=false;renderItems()});
+$('lowB').addEventListener('click',()=>{setTab('items');lowOnly=true;renderItems();$('items').scrollIntoView({behavior:'smooth'})});
 const askDelItem=id=>{const i=I[id];if(!i)return;pending={kind:'i',id};$('xMsg').textContent=i.name+' ('+fmt(i.price)+') आइटम सूची से हट जाएगा। पुराने बिलों पर असर नहीं होगा।';$('dlgX').showModal()};
-$('items').addEventListener('click',e=>{const d=e.target.closest('[data-deli]');if(d){e.stopPropagation();askDelItem(d.dataset.deli);return}const r=e.target.closest('[data-i]');if(!r)return;editItem=r.dataset.i;const i=I[editItem];$('dIT').textContent='आइटम बदलें';$('iN').value=i.name;$('iP').value=i.price;$('iC').value=i.cost!=null?i.cost:'';iMarg();$('eI').textContent='';$('iDel').style.display='';$('dlgI').showModal()});
+$('items').addEventListener('click',e=>{const d=e.target.closest('[data-deli]');if(d){e.stopPropagation();askDelItem(d.dataset.deli);return}const r=e.target.closest('[data-i]');if(!r)return;editItem=r.dataset.i;const i=I[editItem];$('dIT').textContent='आइटम बदलें';$('iN').value=i.name;$('iP').value=i.price;$('iC').value=i.cost!=null?i.cost:'';$('iS').value=i.sup||'';$('iSP').value=i.supPh||'';$('iQ').value=trk(i)?i.stock:'';$('iMin').value=i.minStock!=null?i.minStock:'';$('iAdd').value='';fillSup();iMarg();$('eI').textContent='';$('iDel').style.display='';$('dlgI').showModal()});
 $('iDel').addEventListener('click',()=>{if(!editItem)return;$('dlgI').close();askDelItem(editItem)});
 $('fI').addEventListener('submit',async e=>{e.preventDefault();const name=$('iN').value.trim(),price=r2(parseFloat($('iP').value)),cv=$('iC').value.trim(),cost=cv===''?null:r2(parseFloat(cv));
   if(cost!=null&&(isNaN(cost)||cost<0)){$('eI').textContent='सही खरीद दाम डालें';return}
   if(!name){$('eI').textContent='आइटम का नाम लिखें';return}
   if(!(price>=0)||isNaN(price)){$('eI').textContent='सही दाम डालें';return}
-  const id=editItem||uid();const obj=editItem?{...I[editItem],name,price,cost,stock:null}:{biz,name,price,cost,stock:null,created:Date.now()};
+  const id=editItem||uid();const sup=$('iS').value.trim(),supPh=$('iSP').value.trim();
+  if(supPh&&!/^(\+?91)?\d{10}$/.test(supPh.replace(/\s/g,''))){$('eI').textContent='होलसेलर का 10 अंकों का मोबाइल डालें';return}
+  const qv=$('iQ').value.trim(),mv=$('iMin').value.trim(),av=$('iAdd').value.trim();let stock=qv===''?null:Math.round(+qv);const minStock=mv===''?null:Math.max(0,Math.round(+mv));
+  if((qv!==''&&isNaN(stock))||(mv!==''&&isNaN(minStock))){$('eI').textContent='स्टॉक में सही संख्या डालें';return}
+  if(av!==''){const a=Math.round(+av);if(isNaN(a)||a<0){$('eI').textContent='नया माल सही संख्या में डालें';return}stock=(stock||0)+a}
+  if(minStock!=null&&stock==null){$('eI').textContent='अलर्ट के लिए पहले "अभी का स्टॉक" डालें';return}
+  if(minStock!=null)try{if('Notification' in window&&Notification.permission==='default')Notification.requestPermission()}catch{}
+  const obj=editItem?{...I[editItem],name,price,cost,sup,supPh,stock,minStock}:{biz,name,price,cost,sup,supPh,stock,minStock,created:Date.now()};
   try{await save('items',id,obj);$('dlgI').close()}catch(err){$('eI').textContent='सेव नहीं हुआ: '+(err&&err.message||'error')}});
 
 $('tiles').addEventListener('click',e=>{const t=e.target.closest('[data-add]');if(!t||t.disabled)return;cart[t.dataset.add]=(cart[t.dataset.add]||0)+1;renderSell()});
@@ -914,7 +956,7 @@ $('cP').addEventListener('input',()=>{const ph=p10($('cP').value);$('cPMsg').tex
   if(f.same&&f.same!==editId){$('cPMsg').textContent='यह नंबर पहले से है: '+C[f.same].name;if(!$('cN').value.trim())$('cN').value=C[f.same].name}
   else if(f.any&&!$('cN').value.trim()){$('cN').value=C[f.any].name;$('cPMsg').textContent='नाम मिल गया: '+C[f.any].name}});
 $('sell').addEventListener('click',async()=>{
-  const lines=Object.entries(cart).map(([id,qty])=>({id,name:I[id].name,price:+I[id].price,qty,...(I[id].cost!=null&&I[id].cost!==''?{cost:+I[id].cost}:{})}));if(!lines.length)return;
+  const lines=Object.entries(cart).map(([id,qty])=>({id,name:I[id].name,price:+I[id].price,qty,...(trk(I[id])?{st:1}:{}),...(I[id].cost!=null&&I[id].cost!==''?{cost:+I[id].cost}:{})}));if(!lines.length)return;
   const bc=billCalc(lines.reduce((a,l)=>a+l.price*l.qty,0)),total=bc.total,cid=$('sCust').value||null,now=Date.now(),date=today(),sid=uid();
   const wkN=cid?'':$('wkN').value.trim(),wkP=cid?'':$('wkP').value.replace(/\s/g,'');
   if(wkP&&!/^(\+?91)?\d{10}$/.test(wkP)){$('sHint').textContent='10 अंकों का मोबाइल नंबर डालें';return}
@@ -938,7 +980,10 @@ $('sell').addEventListener('click',async()=>{
     const cn=cust?((C[cust]&&C[cust].name)||wkN):wkN,cp=cust?((C[cust]&&C[cust].phone)||wkP):wkP;
     const sale={by:ROLE==='staff'?ME.uid:'owner',byName:ROLE==='staff'?STAFF.name:'',biz,cid:cust,cname:cn,cphone:cp||'',lines,total,...(bc.disc>0?{sub:bc.sub,disc:bc.disc,discPct:bc.pct}:{}),pay:pm,paid:paidNow,paidMode,dueAmt,due:dueDate,adv:advUse,advLeft:r2(advAvail-advUse),...(pm==='mix'?{cashAmt:mp.cash,upiAmt:mp.upi}:{}),...(gv>0&&cashPart>0?{cashGiven:gv,change:r2(gv-cashPart)}:{}),date,created:now,entryIds};
     await save('sales',sid,sale);
-    cart={};payMode='cash';$('disc').value='';$('wkN').value='';$('wkP').value='';$('pN').value='';$('sPaid').value='';$('sDue').value='';$('cGiven').value='';$('mixCash').value='';$('sHint').textContent='';$('dlgPay').close();renderSell();$('sDone').textContent='बिल सेव हो गया ✓ '+fmt(total);
+    const pre={};for(const l of lines)if(l.st)pre[l.id]=+I[l.id].stock||0;
+    for(const l of lines)if(l.st)await adjStock(l.id,-l.qty);
+    const lowNow=lines.filter(l=>l.st&&I[l.id]).map(l=>[l.id,{...I[l.id],stock:pre[l.id]-l.qty}]).filter(([,i])=>isLow(i));const lowMsg=notifyLow(lowNow);
+    cart={};payMode='cash';$('disc').value='';$('wkN').value='';$('wkP').value='';$('pN').value='';$('sPaid').value='';$('sDue').value='';$('cGiven').value='';$('mixCash').value='';$('sHint').textContent='';$('dlgPay').close();renderSell();$('sDone').textContent='बिल सेव हो गया ✓ '+fmt(total)+(lowMsg?'  ⚠️ स्टॉक कम — '+lowMsg:'');
     openPrint(sid,sale);
   }catch(err){$('sHint').textContent='सेव नहीं हुआ: '+(err&&err.message||'error');$('sell').disabled=false}});
 $('bills').addEventListener('click',e=>{const pr=e.target.closest('[data-pr]');if(pr){openPrint(pr.dataset.pr,S[pr.dataset.pr]);return}const b=e.target.closest('[data-bill]');if(!b)return;const s=S[b.dataset.bill];pending={kind:'s',id:b.dataset.bill};$('xMsg').textContent=fmt(s.total)+' का बिल हटेगा और खाते की एंट्री भी हटेगी।';$('dlgX').showModal()});
@@ -955,7 +1000,7 @@ $('fX').addEventListener('submit',async e=>{e.preventDefault();if(!window.__xok(
     else if(p.kind==='i'){await remove('items',p.id);delete cart[p.id]}
     else if(p.kind==='st'){await db.collection('dk_staff').doc(p.id).delete()}
     else if(p.kind==='c'){for(const [id,en] of Object.entries(E))if(en.cid===p.id)await remove('entries',id);await remove('customers',p.id);show(null)}
-    else if(p.kind==='s'){const s=S[p.id];for(const id of s.entryIds||[])if(E[id])await remove('entries',id);await remove('sales',p.id)}
+    else if(p.kind==='s'){const s=S[p.id];for(const id of s.entryIds||[])if(E[id])await remove('entries',id);await remove('sales',p.id);for(const l of s.lines||[])if(l.st&&I[l.id])await adjStock(l.id,+l.qty)}
   }catch(err){status('हटाया नहीं जा सका: '+(err&&err.message||'error'),true)}});
 
 $('copyR').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(reminder());$('copyR').textContent='कॉपी हो गया ✓'}catch{$('copyR').textContent='कॉपी नहीं हुआ'}setTimeout(()=>$('copyR').textContent='संदेश कॉपी',1800)});
@@ -970,8 +1015,8 @@ $('bkK').addEventListener('click',e=>{const rows=[['Business','Customer','Phone'
 $('bkS').addEventListener('click',e=>{const rows=[['Business','Date','Time','Customer','Payment','Items','Total']];
   Object.values(S).sort((a,b)=>(a.created||0)-(b.created||0)).forEach(s=>rows.push([bn(s),s.date,tShow(s.created),s.cname||'Walk-in',s.pay==='udh'?'उधार':s.pay==='upi'?'UPI':'नकद',(s.lines||[]).map(l=>l.name+' x'+l.qty).join(', '),s.total]));
   copyBk(e.currentTarget,rows,'बिक्री कॉपी करें')});
-$('bkI').addEventListener('click',e=>{const rows=[['Business','Item','Price']];
-  Object.values(I).sort((a,b)=>bn(a).localeCompare(bn(b))||a.name.localeCompare(b.name)).forEach(i=>rows.push([bn(i),i.name,i.price]));
+$('bkI').addEventListener('click',e=>{const rows=[['Business','Item','Price','Cost','Wholesaler','Wholesaler mobile']];
+  Object.values(I).sort((a,b)=>bn(a).localeCompare(bn(b))||a.name.localeCompare(b.name)).forEach(i=>rows.push([bn(i),i.name,i.price,i.cost!=null?i.cost:'',i.sup||'',i.supPh||'']));
   copyBk(e.currentTarget,rows,'आइटम कॉपी करें')});
 
 renderAll();
@@ -980,7 +1025,7 @@ function dl(name,rows){const csv='\ufeff'+rows.map(r=>r.map(v=>{const s=String(v
   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));a.download=name+'-'+today()+'.csv';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)}
 $('dlK').addEventListener('click',()=>dl('khata',[['Business','Customer','Phone','Date','Type','Amount','Note','ID'],...sheetRows().k.map(r=>{r[2]=String(r[2]).replace(/^'/,'');return r})]));
 $('dlS').addEventListener('click',()=>dl('bikri',[['Business','Date','Time','Customer','Payment','Items','Total','ID'],...sheetRows().s]));
-$('dlI').addEventListener('click',()=>dl('items',[['Business','Item','Price'],...sheetRows().i]));
+$('dlI').addEventListener('click',()=>dl('items',[['Business','Item','Price','Cost','Wholesaler','Wholesaler mobile'],...sheetRows().i]));
 /* table PDF (drawn on canvas so Hindi shows correctly) */
 async function tablePdf(title,head,rows,fname,numCols){const jsPDF=await loadJsPDF();
   const W=1240,H=1754,M=50,F=20,LH=34,cv=document.createElement('canvas');cv.width=W;cv.height=H;const cx=cv.getContext('2d');
@@ -1004,7 +1049,7 @@ $('dPdf').addEventListener('click',async()=>{if(!dPdf)return;const b=$('dPdf'),m
   try{await tablePdf(dPdf.title,dPdf.head,dPdf.rows,dPdf.fname,dPdf.num);m.textContent='PDF डाउनलोड हो गया ✓'}catch(err){m.textContent='PDF नहीं बना: '+(err&&err.message||'error')}finally{b.disabled=false}});
 pdfBtn('pdK',()=>tablePdf('खाता · Khata',['Business','Customer','Phone','Date','Type','Amount','Note'],sheetRows().k.map(r=>{r=r.slice(0,7);r[2]=String(r[2]).replace(/^'/,'');return r}),'khata',[5]));
 pdfBtn('pdS',()=>tablePdf('बिक्री · Sales',['Business','Date','Time','Customer','Payment','Items','Total'],sheetRows().s.map(r=>r.slice(0,7)),'bikri',[6]));
-pdfBtn('pdI',()=>tablePdf('आइटम · Items',['Business','Item','Price'],sheetRows().i,'items',[2]));
+pdfBtn('pdI',()=>tablePdf('आइटम · Items',['Business','Item','Price','Cost','Wholesaler','Wholesaler mobile'],sheetRows().i.map(r=>{r=[...r];r[5]=String(r[5]).replace(/^'/,'');return r}),'items',[2,3]));
 
 /* starter items (one-time import) */
 const SEED=[["dp01", "pizza", "BREAD CARM", 150], ["dp02", "pizza", "BROWNI (1KG)", 370], ["dp03", "pizza", "BURGER A (1KG)", 350], ["dp04", "pizza", "BURGER B (1KG)", 300], ["dp05", "pizza", "BURGER CHEESE SLICES", 400], ["dp06", "pizza", "CHICKEN A (1KG)", 550], ["dp07", "pizza", "CHICKEN B (1KG)", 500], ["dp08", "pizza", "CHICKEN TIKKA (300 g)", 250], ["dp09", "pizza", "CHILLI FLEX (1 KG)", 350], ["dp10", "pizza", "CHOCKO KAWA (1 KG)", 300], ["dp11", "pizza", "FILLER CHEESE", 220], ["dp12", "pizza", "GO CHEESE", 1050], ["dp13", "pizza", "PASTA RED SEASONING (500g)", 250], ["dp14", "pizza", "PASTA WHITE SEASONING (500g)", 250], ["dp15", "pizza", "PERI PERI (250g)", 150], ["dp16", "pizza", "PIZZA ORGINO (1KG)", 600], ["dp17", "pizza", "PIZZA PREMIX A (1KG)", 300], ["dp18", "pizza", "PIZZA PREMIX B (500g)", 225], ["dp19", "pizza", "PIZZA STOOL (250 PCS)", 500], ["dp20", "pizza", "RED PAPRIKA (3 KG)", 450], ["dp21", "pizza", "TABLE OREGANO (1KG)", 450], ["dp22", "pizza", "TORTILLA ROTI (6 inch)", 75], ["dp23", "pizza", "TORTILLA ROTI (8 inch)", 95], ["dp24", "pizza", "TORTILLA ROTI (10 inch)", 115], ["dp25", "pizza", "BOOT BOX", 600], ["dp26", "pizza", "BURGER BOX", 700], ["dp27", "pizza", "CHEESE SLICE SMALL", 100], ["dp28", "pizza", "CHILLI FLAKES 8 G", 200], ["dp29", "pizza", "FRENCH FRY BOX", 250], ["dp30", "pizza", "LARGE PIZZA BOX", 900], ["dp31", "pizza", "MEDIUM PIZZA BOX", 600], ["dp32", "pizza", "SMALL BOX", 400], ["dp33", "pizza", "ORGINO FLEX 8 G", 200], ["dp34", "pizza", "PANEER PREMIX", 160], ["dp35", "pizza", "RED BURGER PEPPER", 240], ["dp36", "pizza", "TRAY PAPER (685)", 300], ["vp01", "vprep", "PREP हिंदी व्याकरण", 349], ["vp02", "vprep", "PREP ENGLISH GRAMMAR", 499], ["vp03", "vprep", "PREP GENERAL KNOWLEDGE", 449], ["vp04", "vprep", "PREP DIARY", 100], ["vp05", "vprep", "PREP T SHIRT 26", 400], ["vp06", "vprep", "PREP T SHIRT 28", 400], ["vp07", "vprep", "PREP T SHIRT 30", 400], ["vp08", "vprep", "PREP T SHIRT 32", 400], ["vp09", "vprep", "PREP T SHIRT 34", 400], ["vp10", "vprep", "PREP T SHIRT 36", 400], ["vp11", "vprep", "PREP T SHIRT 38", 400], ["vp12", "vprep", "PREP TRACKSUIT 30", 750], ["vp13", "vprep", "PREP TRACKSUIT 32", 750], ["vp14", "vprep", "PREP TRACKSUIT 34", 750], ["vp15", "vprep", "PREP TRACKSUIT 36", 750], ["vp16", "vprep", "TONGUE CLEANER (Hostel)", 5], ["vs01", "vps", "BELT 70 CM", 150], ["vs02", "vps", "BELT 80 CM", 150], ["vs03", "vps", "BELT 90 CM", 150], ["vs04", "vps", "BELT 100 CM", 150], ["vs05", "vps", "BOOK CLASS 1", 3622], ["vs06", "vps", "BOOK CLASS 2", 3912], ["vs07", "vps", "BOOK CLASS 3", 4196], ["vs08", "vps", "BOOK CLASS 4", 4451], ["vs09", "vps", "BOOK CLASS 5", 4687], ["vs10", "vps", "BOOK CLASS 6", 4621], ["vs11", "vps", "BOOK CLASS 7", 4941], ["vs12", "vps", "BOOK NUR", 2108], ["vs13", "vps", "BOOK LKG", 2568], ["vs14", "vps", "BOOK UKG", 2748], ["vs15", "vps", "NUR HOLIDAYS", 300], ["vs16", "vps", "LKG HOLIDAYS", 300], ["vs17", "vps", "UKG HOLIDAYS", 300], ["vs18", "vps", "CLS 1 HOLIDAYS", 340], ["vs19", "vps", "CLS 2 HOLIDAYS", 350], ["vs20", "vps", "CLS 3 HOLIDAYS", 360], ["vs21", "vps", "CLS 4 HOLIDAYS", 370], ["vs22", "vps", "CLS 5 HOLIDAYS", 380], ["vs23", "vps", "CLS 6 HOLIDAYS", 480], ["vs24", "vps", "CLS 7 HOLIDAYS", 500], ["vs25", "vps", "SCHOOL DIARY", 100], ["vs26", "vps", "FULL SHIRT 18", 330], ["vs27", "vps", "FULL SHIRT 20", 345], ["vs28", "vps", "FULL SHIRT 22", 360], ["vs29", "vps", "FULL SHIRT 24", 375], ["vs30", "vps", "FULL SHIRT 26", 390], ["vs31", "vps", "FULL SHIRT 28", 405], ["vs32", "vps", "FULL SHIRT 30", 420], ["vs33", "vps", "FULL SHIRT 32", 440], ["vs34", "vps", "FULL SHIRT 34", 460], ["vs35", "vps", "FULL SHIRT 36", 480], ["vs36", "vps", "HALF SHIRT 20", 295], ["vs37", "vps", "HALF SHIRT 24", 325], ["vs38", "vps", "HALF SHIRT 28", 355], ["vs39", "vps", "HALF SHIRT 30", 370], ["vs40", "vps", "HALF SHIRT 32", 385], ["vs41", "vps", "HALF SHIRT 34", 400], ["vs42", "vps", "HALF SHIRT 36", 415], ["vs43", "vps", "HALF SHIRT 38", 410], ["vs44", "vps", "HALF SHIRT 40", 450], ["vs45", "vps", "FULL PANT 22", 330], ["vs46", "vps", "FULL PANT 24", 345], ["vs47", "vps", "FULL PANT 26", 360], ["vs48", "vps", "FULL PANT 28", 375], ["vs49", "vps", "FULL PANT 30", 390], ["vs50", "vps", "FULL PANT 32", 405], ["vs51", "vps", "FULL PANT 34", 420], ["vs52", "vps", "FULL PANT 36", 440], ["vs53", "vps", "FULL PANT 38", 460], ["vs54", "vps", "SKIRT 16", 300], ["vs55", "vps", "SKIRT 18", 315], ["vs56", "vps", "SKIRT 20", 330], ["vs57", "vps", "SKIRT 22", 345], ["vs58", "vps", "SKIRT 24", 360], ["vs59", "vps", "SKIRT 26", 375], ["vs60", "vps", "SKIRT 28", 390], ["vs61", "vps", "SKIRT 30", 400], ["vs62", "vps", "DIVIDED SKIRT 22", 410], ["vs63", "vps", "DIVIDED SKIRT 24", 430], ["vs64", "vps", "DIVIDED SKIRT 26", 450], ["vs65", "vps", "DIVIDED SKIRT 28", 470], ["vs66", "vps", "DIVIDED SKIRT 30", 490], ["vs67", "vps", "SWEATER", 300], ["vs68", "vps", "SWEATER 38", 300], ["vs69", "vps", "TIE 12 INCH", 150], ["vs70", "vps", "TIE 14 INCH", 150], ["vs71", "vps", "TIE 16", 150], ["vs72", "vps", "TIE 48 INCH", 150], ["vs73", "vps", "TIE 56 INCH", 150], ["vs74", "vps", "SOCKS 2", 68], ["vs75", "vps", "SOCKS 3", 70], ["vs76", "vps", "SOCKS 4", 72], ["vs77", "vps", "SOCKS 5", 74], ["vs78", "vps", "SOCKS 6", 77], ["vs79", "vps", "BOOK COVER", 15], ["vs80", "vps", "COPY", 48], ["vs81", "vps", "ENGLISH COPY", 40], ["vs82", "vps", "HINDI COPY", 40], ["vs83", "vps", "MATH COPY", 40], ["vs84", "vps", "SQUARE COPY", 40], ["vs85", "vps", "EXAM PAD", 80], ["vs86", "vps", "EXAM PAD WHITE", 80], ["vs87", "vps", "ERASERS", 5], ["vs88", "vps", "SHARPENER", 5]];
@@ -1187,6 +1232,10 @@ const FULL={
  '🔀 दोनों · Both':['🔀 दोनों','🔀 Both'],'💵 नकद में':['💵 नकद में','💵 In cash'],'📱 UPI में':['📱 UPI में','📱 In UPI'],'नकद और UPI दोनों की रकम डालें':['नकद और UPI दोनों की रकम डालें','Enter both cash and UPI amounts'],
  'कैसे · Mode':['कैसे','Mode'],'💵 नकद · Cash':['💵 नकद','💵 Cash'],'नकद':['नकद','Cash'],
  'कुल मुनाफ़ा':['कुल मुनाफ़ा','Total profit'],'आज का मुनाफ़ा':['आज का मुनाफ़ा','Today\'s profit'],'खरीद दाम नहीं डाला':['खरीद दाम नहीं डाला','No cost price'],'— वैकल्पिक':['— वैकल्पिक','— optional'],'जैसे: 80':['जैसे: 80','e.g. 80'],'सही खरीद दाम डालें':['सही खरीद दाम डालें','Enter a valid cost price'],
+ 'जैसे: गुप्ता ट्रेडर्स':['जैसे: गुप्ता ट्रेडर्स','e.g. Gupta Traders'],'होलसेलर का 10 अंकों का मोबाइल डालें':['होलसेलर का 10 अंकों का मोबाइल डालें','Enter a 10-digit wholesaler mobile'],
+ 'स्टॉक खत्म':['स्टॉक खत्म','Out of stock'],'— खाली = न गिनें':['— खाली = न गिनें','— blank = not tracked'],'(अलर्ट)':['(अलर्ट)','(alert)'],'जैसे: 20':['जैसे: 20','e.g. 20'],'जैसे: 5':['जैसे: 5','e.g. 5'],'जितना आया उतना लिखें':['जितना आया उतना लिखें','How many came'],
+ '⚠️ सिर्फ कम स्टॉक वाले आइटम दिख रहे हैं — सब दिखाएँ ✕':['⚠️ सिर्फ कम स्टॉक वाले आइटम दिख रहे हैं — सब दिखाएँ ✕','⚠️ Showing only low-stock items — show all ✕'],
+ 'स्टॉक में सही संख्या डालें':['स्टॉक में सही संख्या डालें','Enter a valid stock number'],'अलर्ट के लिए पहले "अभी का स्टॉक" डालें':['अलर्ट के लिए पहले "अभी का स्टॉक" डालें','Enter current stock first to use the alert'],
  'खाता PDF डाउनलोड':['खाता PDF डाउनलोड','Download khata (PDF)'],
  'बिक्री PDF डाउनलोड':['बिक्री PDF डाउनलोड','Download sales (PDF)'],
  'आइटम PDF डाउनलोड':['आइटम PDF डाउनलोड','Download items (PDF)'],
@@ -1201,6 +1250,7 @@ const FULL={
 };
 const HI2EN={'आज':'Today','बिल':'Bills','रद्द':'Cancel','आइटम':'Items','बाकी':'Balance','उधार':'Credit','खाता':'Khata','नहीं':'No','हटाएँ':'Delete','बदलें':'Edit','लॉगआउट':'Logout','← वापस':'← Back','+ आइटम':'+ Item','खोलें →':'Open →','मिलेंगे':'to get','देने हैं':'to give','देना है':'To give','नाम A–Z':'Name A–Z','मिला (+)':'Got (+)','दिया (−)':'Gave (−)','नया आइटम':'New item','+ ग्राहक':'+ Customer','सेव करें':'Save','नाम लिखें':'Enter a name','नया ग्राहक':'New customer','कुल बिक्री':'Total sales','हाँ, हटाएँ':'Yes, delete','आइटम बदलें':'Edit item','संदेश कॉपी':'Copy message','लॉगिन करें':'Log in','ताज़ा पहले':'Recent first','आइटम खोजें':'Search items','(हटाया गया)':'(deleted)','मोबाइल नहीं':'No phone','हिसाब बराबर':'Settled','बकाया मिलना':'Dues to get','बिल सेव करें':'Save bill','ग्राहक बदलें':'Edit customer','ग्राहक हटाएँ':'Delete customer','कॉपी नहीं हुआ':'Copy failed','कॉपी हो गया ✓':'Copied ✓','सही दाम डालें':'Enter a valid price','सही रकम डालें':'Enter a valid amount','आइटम कॉपी करें':'Copy items','लोड हो रहा है…':'Loading…','खाता कॉपी करें':'Copy khata','तारीख़ / विवरण':'Date / Note','उधार (खाते में)':'Credit (to khata)','पक्का हटाना है?':'Delete for sure?','मोबाइल नंबर नहीं':'No phone number','बिक्री कॉपी करें':'Copy sales','आइटम का नाम लिखें':'Enter an item name','सबसे ज़्यादा बाकी':'Highest balance','जैसे: पिछला बकाया':'e.g. previous dues','अभी कोई आइटम नहीं।':'No items yet.','कोई आइटम नहीं मिला।':'No items found.','अभी कोई बिक्री नहीं।':'No sales yet.','पुराने 140 आइटम डालें':'Add old 140 items','डाल रहे हैं…':'Adding…','10 अंकों का मोबाइल नंबर डालें':'Enter a 10-digit phone number','उधार के लिए पहले ग्राहक चुनें।':'Select a customer first for credit.','सारा हिसाब सुरक्षित सेव होता है':'All records are saved securely','पहले “आइटम” टैब में आइटम जोड़ें।':'First add items in the “Items” tab.','ऊपर आइटम पर टैप करके बिल में जोड़ें।':'Tap items above to add them to the bill.','“+ ग्राहक” दबाकर पहला खाता शुरू करें।':'Tap “+ Customer” to start the first account.','यह रकम ग्राहक के खाते में बाकी जुड़ जाएगी।':'This amount will be added to the customer’s balance.','कोई लेन-देन नहीं। नीचे “दिया” या “मिला” दबाएँ।':'No transactions. Tap “You gave” or “You got” below.','डेटा लोड होने में देर हो रही है… इंटरनेट जाँचें।':'Loading is slow… check the internet.','जैसे: Margherita Pizza (M)':'e.g. Margherita Pizza (M)','मोबाइल नंबर':'Phone number'};
 const RULES=[
+ [/^स्टॉक: (-?\d+)$/,null,'Stock: $1'],[/^⚠️ (\d+) आइटम का स्टॉक कम है — देखने के लिए दबाएँ$/,null,'⚠️ $1 items are low on stock — tap to see'],[/^⚠️ (\d+) आइटम का स्टॉक कम है$/,null,'⚠️ $1 items are low on stock'],
  [/^खरीद (₹[\d,.]+) · $/,null,'Cost $1 · '],[/^मुनाफ़ा (₹.*)$/,null,'Profit $1'],[/^घाटा (₹.*)$/,null,'Loss $1'],[/^मुनाफ़ा प्रति पीस: (.*)$/,null,'Profit per piece: $1'],[/^घाटा प्रति पीस: (.*)$/,null,'Loss per piece: $1'],
  [/^नकद (₹.*)$/,null,'Cash $1'],
  [/^छूट \((.*)\)$/,null,'Discount ($1)'],
