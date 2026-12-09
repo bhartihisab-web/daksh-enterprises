@@ -973,7 +973,23 @@ if(!window.firebase||String(firebaseConfig.apiKey||'').startsWith('PASTE')){lock
 else{
   firebase.initializeApp(firebaseConfig);
   const auth=firebase.auth();
-  $('gIn').addEventListener('click',async()=>{$('lErr').textContent='';const p=new firebase.auth.GoogleAuthProvider();p.setCustomParameters({prompt:'select_account'});
+  /* iPhone/iPad: Safari blocks the cross-site Firebase helper, so do a first-party Google redirect and sign in with the ID token */
+  const GCID='686632372590-o33crhruvjtdqevnfh5g7sive005jn2i.apps.googleusercontent.com',RURI='https://bhartihisab-web.github.io/daksh-enterprises/';
+  const isIOS=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+  const useDirect=isIOS&&location.origin==='https://bhartihisab-web.github.io';
+  const rnd=()=>{const a=new Uint8Array(16);crypto.getRandomValues(a);return [...a].map(x=>x.toString(16).padStart(2,'0')).join('')};
+  const directLogin=()=>{const st=rnd(),nn=rnd();try{localStorage.setItem('dk_oauth',JSON.stringify({st,nn,t:Date.now()}))}catch{}
+    location.href='https://accounts.google.com/o/oauth2/v2/auth?'+new URLSearchParams({client_id:GCID,redirect_uri:RURI,response_type:'id_token',scope:'openid email profile',nonce:nn,state:st,prompt:'select_account'})};
+  (async()=>{const hs=location.hash.slice(1);if(!/(^|&)(id_token|error)=/.test(hs))return;
+    const q=new URLSearchParams(hs);history.replaceState(null,'',location.pathname+location.search);
+    let saved=null;try{saved=JSON.parse(localStorage.getItem('dk_oauth')||'null');localStorage.removeItem('dk_oauth')}catch{}
+    if(q.get('error')){if(q.get('error')!=='access_denied')$('lErr').textContent='लॉगिन नहीं हुआ: '+q.get('error');return}
+    const tok=q.get('id_token');
+    try{const pl=JSON.parse(decodeURIComponent(escape(atob(tok.split('.')[1].replace(/-/g,'+').replace(/_/g,'/')))));
+      if(!saved||saved.st!==q.get('state')||pl.nonce!==saved.nn||Date.now()-saved.t>15*60e3){$('lErr').textContent='लॉगिन पुराना हो गया, फिर से दबाएँ।';return}
+      $('lErr').textContent='लॉगिन हो रहा है…';await auth.signInWithCredential(firebase.auth.GoogleAuthProvider.credential(tok));$('lErr').textContent=''}
+    catch(err){$('lErr').textContent='लॉगिन नहीं हुआ: '+(err&&err.message||'error')}})();
+  $('gIn').addEventListener('click',async()=>{$('lErr').textContent='';if(useDirect){directLogin();return}const p=new firebase.auth.GoogleAuthProvider();p.setCustomParameters({prompt:'select_account'});
     const inApp=standalone()||/; wv\)|FBAN|FBAV|Instagram|Line\//.test(navigator.userAgent);
     try{if(inApp){await auth.signInWithRedirect(p);return}await auth.signInWithPopup(p)}
     catch(err){const c=err&&err.code||'';if(/popup|operation-not-supported|web-storage/.test(c)&&c!=='auth/popup-closed-by-user'){try{await auth.signInWithRedirect(p)}catch(e2){$('lErr').textContent='लॉगिन नहीं हुआ: '+(e2&&e2.message||'error')}}
