@@ -373,7 +373,7 @@ dialog.wide{width:min(760px,96vw)}#fB{max-height:88vh;overflow:auto}
     <h4 class="bh">होलसेलर का हिसाब · Wholesalers</h4><div class="list" id="supL"></div>
     <h4 class="bh">खरीद बिल · Purchase bills <button type="button" class="cancel" id="buyPdf" style="float:right;min-height:0;padding:4px 10px;font-size:13px">📄 PDF</button></h4><div class="list" id="buyL"></div>
   </section>
-  <section class="bk"><h3>बैकअप · Backup</h3><p>Excel / Google Sheet में खोलने के लिए फ़ाइल डाउनलोड करें, या कॉपी करके Paste करें।</p>
+  <section class="bk"><h3>बैकअप · Backup</h3><div id="gsBox" style="display:none;margin:0 0 10px"><p style="margin:0 0 6px">Google Sheet (रोज़ रात की रिपोर्ट): <b id="gsStat"></b></p><div class="tools"><button id="gsNow">Sheet में भेजें</button></div></div><p>Excel / Google Sheet में खोलने के लिए फ़ाइल डाउनलोड करें, या कॉपी करके Paste करें।</p>
     <div class="tools" style="margin-bottom:10px"><button id="dlK">खाता डाउनलोड (Excel)</button><button id="dlS">बिक्री डाउनलोड (Excel)</button><button id="dlI">आइटम डाउनलोड (Excel)</button></div>
     <div class="tools" style="margin-bottom:10px"><button id="pdK">खाता PDF डाउनलोड</button><button id="pdS">बिक्री PDF डाउनलोड</button><button id="pdI">आइटम PDF डाउनलोड</button></div><p id="pdMsg" class="hint" style="margin:0 0 8px"></p>
     <div class="tools"><button id="bkK">खाता कॉपी करें</button><button id="bkS">बिक्री कॉपी करें</button><button id="bkI">आइटम कॉपी करें</button></div>
@@ -746,7 +746,36 @@ const store={purchases:()=>P,customers:()=>C,entries:()=>E,items:()=>I,sales:()=
 async function save(col,id,obj){if(db)await db.collection('dk_'+col).doc(id).set(obj);else{store[col]()[id]=obj;renderAll()}scheduleSync()}
 async function remove(col,id){if(db)await db.collection('dk_'+col).doc(id).delete();else{delete store[col]()[id];renderAll()}scheduleSync()}
 
-function scheduleSync(){}
+/* ===== Google Sheet auto-sync (owner only) — रोज़ की रिपोर्ट इसी Sheet से बनती है ===== */
+const GS_ID='1bqVAOZHv1wed47ycu5chVawsVmSQMk_wEdS9T5pDnAI',GS_CID='686632372590-o33crhruvjtdqevnfh5g7sive005jn2i.apps.googleusercontent.com',GS_URI='https://bhartihisab-web.github.io/daksh-enterprises/';
+const gsTok=()=>{try{const t=JSON.parse(localStorage.getItem('dk_gstok')||'null');return t&&t.exp>Date.now()?t.t:null}catch{return null}};
+const gsSet=(t,w)=>{const el=document.getElementById('gsStat');if(el){el.textContent=t;el.style.color=w?'var(--redk)':'var(--grn)'}};
+(function(){const hs=location.hash.slice(1);if(!/(^|&)(access_token|error)=/.test(hs))return;const q=new URLSearchParams(hs);
+  let st=null;try{st=localStorage.getItem('dk_gsst')}catch{}if(!st||q.get('state')!==st)return;
+  try{localStorage.removeItem('dk_gsst')}catch{}history.replaceState(null,'',location.pathname+location.search);
+  if(q.get('access_token'))try{localStorage.setItem('dk_gstok',JSON.stringify({t:q.get('access_token'),exp:Date.now()+Math.max(60,(+q.get('expires_in')||3600)-120)*1000}))}catch{}})();
+function gsConnect(){const a=new Uint8Array(16);crypto.getRandomValues(a);const st=[...a].map(x=>x.toString(16).padStart(2,'0')).join('');try{localStorage.setItem('dk_gsst',st)}catch{}
+  const p={client_id:GS_CID,redirect_uri:GS_URI,response_type:'token',scope:'https://www.googleapis.com/auth/spreadsheets',state:st,include_granted_scopes:'true'};if(ME&&ME.email)p.login_hint=ME.email;
+  location.href='https://accounts.google.com/o/oauth2/v2/auth?'+new URLSearchParams(p)}
+let gsLast='',gsBusy=false,gsT=null;
+async function gsSync(force){
+  const box=document.getElementById('gsBox');if(box)box.style.display=ROLE==='owner'?'':'none';
+  if(ROLE!=='owner'||!db||loaded<4)return;const t=gsTok();
+  if(!t){gsSet('जुड़ा नहीं है — रोज़ रात की रिपोर्ट के लिए “Sheet में भेजें” दबाएँ',true);return}
+  if(gsBusy)return;const rows=sheetRows();const sig=JSON.stringify(rows);if(!force&&sig===gsLast)return;gsBusy=true;gsSet('Sheet में भेजा जा रहा है…');
+  const api='https://sheets.googleapis.com/v4/spreadsheets/'+GS_ID+'/values';
+  const call=async(u,b)=>{const r=await fetch(u,{method:'POST',headers:{Authorization:'Bearer '+t,'Content-Type':'application/json'},body:JSON.stringify(b)});
+    if(r.status===401){try{localStorage.removeItem('dk_gstok')}catch{}throw new Error('अनुमति खत्म — फिर से “Sheet में भेजें” दबाएँ')}
+    if(!r.ok){let m='HTTP '+r.status;try{m=(await r.json()).error.message||m}catch{}throw new Error(m)}return r.json()};
+  try{await call(api+':batchClear',{ranges:['Khata!A2:H','Bikri!A2:H','Items!A2:F']});
+    const d=[];if(rows.k.length)d.push({range:'Khata!A2:H'+(rows.k.length+1),values:rows.k});if(rows.s.length)d.push({range:'Bikri!A2:H'+(rows.s.length+1),values:rows.s});if(rows.i.length)d.push({range:'Items!A2:F'+(rows.i.length+1),values:rows.i});
+    if(d.length)await call(api+':batchUpdate',{valueInputOption:'USER_ENTERED',data:d});
+    gsLast=sig;gsSet('Sheet में सेव ✓ '+new Date().toLocaleTimeString('en-IN',{hour:'numeric',minute:'2-digit'}))}
+  catch(err){gsSet('Sheet में नहीं गया: '+(err&&err.message||'error'),true)}
+  gsBusy=false}
+function scheduleSync(){clearTimeout(gsT);gsT=setTimeout(()=>gsSync(false),4000)}
+setInterval(()=>gsSync(false),60000);setTimeout(()=>gsSync(false),8000);
+document.getElementById('gsNow').addEventListener('click',()=>{if(!gsTok())gsConnect();else gsSync(true)});
 /* ===== Bill printing: system print, Bluetooth thermal (ESC/POS), RawBT ===== */
 let prW='58';try{const w=localStorage.getItem('khata-prw');if(w)prW=w}catch{}
 let prSale=null,prId=null,btChar=null,btDev=null;
