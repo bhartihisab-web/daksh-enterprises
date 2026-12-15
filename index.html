@@ -149,7 +149,7 @@ img,svg{-webkit-user-drag:none;user-drag:none}
 #ptr::before{content:"↻"}#ptr.go{background:#a51c1c;color:#fff}#ptr.spin{animation:ptrs .6s linear infinite;opacity:1}
 @keyframes ptrs{to{transform:translate(-50%,60px) rotate(360deg)}}.navb button{width:40px;min-height:40px;padding:0;border-radius:50%;background:rgba(255,255,255,.15);color:#fff;border:1px solid rgba(255,255,255,.4);font-size:20px;line-height:1}
 #who{display:none;align-items:center;gap:8px;font-size:13px;opacity:.95;flex-wrap:wrap;justify-content:flex-end}
-body.staff #dash,body.staff .tabs,body.staff #tot,body.staff .bk,body.staff #seedBox,body.staff #upiEdit,body.staff #upiSet,body.staff #bills [data-bill],body.staff #bills [data-ed],body.staff #biz [data-b=dash],body.staff #pKhata,body.staff #pItems,body.staff #cust{display:none!important}
+body.staff #dash,body.staff .tabs,body.staff #tot,body.staff .bk,body.staff #seedBox,body.staff #upiEdit,body.staff #upiSet,body.staff #sDateL,body.staff #sDateH,body.staff #bills [data-bill],body.staff #bills [data-ed],body.staff #biz [data-b=dash],body.staff #pKhata,body.staff #pItems,body.staff #cust{display:none!important}
 .slog{margin-top:22px;border-top:1px dashed var(--line);padding-top:16px;display:grid;gap:10px;max-width:360px}
 .slog h3{margin:0;font-size:18px}.slog input{width:100%}
 #staffBox{margin-top:18px;background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:16px;display:grid;gap:10px}
@@ -347,6 +347,7 @@ dialog.wide{width:min(760px,96vw)}#fB{max-height:88vh;overflow:auto}
 .bill .tag{font-size:12px;padding:1px 8px;border-radius:10px;background:var(--bg);border:1px solid var(--line);margin-left:6px}
 .bill .del{grid-column:2;grid-row:2}
 .bill .del.ed{color:#1d4ed8}
+.sdl.back input{border-color:#f59e0b;background:#fff7e6;color:#92400e;font-weight:700}
 .edb{display:flex;align-items:center;gap:8px;background:#eff6ff;border:1.5px solid #3b82f6;color:#1e3a8a;border-radius:10px;padding:8px 10px;margin:0 0 10px;font-weight:600;font-size:13.5px;line-height:1.35}.edb span{flex:1}.edb button{background:#fff;border:1px solid #93c5fd;color:#1d4ed8;border-radius:8px;padding:4px 10px;font-weight:700;min-height:0;cursor:pointer}
 </style>
   <section id="pSell">
@@ -363,6 +364,8 @@ dialog.wide{width:min(760px,96vw)}#fB{max-height:88vh;overflow:auto}
         <div class="ctot"><span>कुल · Total</span><b class="num" id="cTot">₹0</b></div>
         <label>ग्राहक · Customer<select id="sCust"></select></label>
         <div id="selCust" class="hint" style="display:none;margin:-4px 0 8px;font-weight:600;color:var(--ink)"></div>
+        <label id="sDateL" class="sdl">📅 बिल की तारीख · Bill date<input id="sDate" type="date"></label>
+        <small class="hint" id="sDateH" style="display:none;margin:-4px 0 8px;color:#b45309;font-weight:700"></small>
         <div id="wkBox"><label>मोबाइल नंबर (वैकल्पिक)<input id="wkP" type="tel" inputmode="numeric" maxlength="13" autocomplete="off"></label>
         <small class="hint" id="wkMsg" style="display:block;margin:-4px 0 6px"></small>
         <label>ग्राहक का नाम (वैकल्पिक)<input id="wkN" maxlength="60" autocomplete="off"></label></div>
@@ -711,6 +714,7 @@ const balX=c=>{let b=bal(c);const o=editS&&S[editS];if(o&&o.cid===c)for(const id
 function billCalc(sub){sub=r2(sub);const v=Math.max(0,+($('disc')&&$('disc').value)||0);let d=discT==='pct'?sub*Math.min(v,100)/100:v;d=r2(Math.min(Math.max(d,0),sub));return {sub,disc:d,total:r2(sub-d),pct:discT==='pct'?Math.min(v,100):0}}
 function renderSell(){
   const q=$('qi').value.trim().toLowerCase(),all=mine(I).sort((a,b)=>a[1].name.localeCompare(b[1].name));
+  {const t=today(),el=$('sDate');el.max=t;if(!el.value||el.value>t)el.value=t;const bk=el.value<t,en=window.khataLang&&khataLang()==='en';$('sDateL').classList.toggle('back',bk);$('sDateH').style.display=bk&&ROLE==='owner'?'':'none';$('sDateH').textContent=bk?(en?'⚠️ Back-dated bill: ':'⚠️ पुरानी तारीख का बिल: ')+dShow(el.value):''}
   if(editS&&(!S[editS]||bz(S[editS])!==biz)){editS=null;editP=null}
   $('editBar').style.display=editS?'':'none';if(editS){const o=S[editS],en=window.khataLang&&khataLang()==='en';$('editTxt').textContent=(en?'✏️ Editing bill: ':'✏️ बिल बदल रहे हैं: ')+fmt(o.total)+' · '+(o.cname||'Walk-in')+' · '+dShow(o.date)}
   for(const id in cart)if(!I[id]||bz(I[id])!==biz)delete cart[id];
@@ -1163,7 +1167,7 @@ $('upiSave').addEventListener('click',async()=>{const v=$('upiId').value.trim();
 $('pUdh').addEventListener('click',()=>{payMode='udh';renderSell()});$('sPaid').addEventListener('input',renderSell);$('useAdv').addEventListener('change',renderSell);
 $('payNow').addEventListener('click',()=>{if(!Object.keys(cart).length)return;$('cGiven').value='';$('mixCash').value='';lastQR='';$('sHint').textContent='';$('sDone').textContent='';$('pN').value='';renderSell();$('sell').disabled=false;$('dlgPay').showModal()});
 $('pN').addEventListener('input',()=>{$('wkN').value=$('pN').value});
-$('sCust').addEventListener('change',renderSell);
+$('sCust').addEventListener('change',renderSell);$('sDate').addEventListener('change',renderSell);
 const p10=s=>String(s||'').replace(/\D/g,'').slice(-10);
 const findByPhone=(ph,bizId)=>{const k=Object.keys(C).filter(id=>p10(C[id].phone)===ph);return {same:k.find(id=>bz(C[id])===bizId)||null,any:k[0]||null}};
 $('wkP').addEventListener('input',()=>{const ph=p10($('wkP').value);$('wkMsg').textContent='';if(ph.length!==10)return;
@@ -1179,14 +1183,14 @@ function startEdit(id){const o=S[id];if(!o||ROLE!=='owner')return;const en=windo
   editS=id;editP={};cart={};let miss=[];for(const l of o.lines||[]){if(!I[l.id]||bz(I[l.id])!==biz){miss.push(l.name);continue}cart[l.id]=(cart[l.id]||0)+(+l.qty||0);editP[l.id]=+l.price}
   if(+o.disc>0){discT=+o.discPct>0?'pct':'amt';$('disc').value=+o.discPct>0?o.discPct:o.disc}else{discT='amt';$('disc').value=''}
   $('dSym').textContent=discT==='pct'?'%':'₹';document.querySelectorAll('[data-dt]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.dt===discT));
-  payMode=o.pay==='adv'?'cash':(o.pay||'cash');$('useAdv').checked=+o.adv>0;$('sPaid').value=o.pay==='udh'&&+o.paid>0?o.paid:'';$('sDue').value=o.due||'';
+  payMode=o.pay==='adv'?'cash':(o.pay||'cash');$('useAdv').checked=+o.adv>0;$('sDate').value=o.date||today();$('sPaid').value=o.pay==='udh'&&+o.paid>0?o.paid:'';$('sDue').value=o.due||'';
   renderSell();if(o.cid&&C[o.cid]){$('sCust').value=o.cid;$('wkN').value='';$('wkP').value=''}else{$('sCust').value='';$('wkN').value=o.cname||'';$('wkP').value=o.cphone||''}
   renderSell();$('sDone').textContent=miss.length?((en?'⚠️ Item no longer exists, removed: ':'⚠️ ये आइटम अब नहीं हैं, हटाए गए: ')+miss.join(', ')):(en?'Change items/qty, then tap Pay to save the bill again.':'आइटम/मात्रा बदलें, फिर “भुगतान करें” दबाकर बिल दोबारा सेव करें।');
   document.querySelector('#pSell .cart').scrollIntoView({behavior:'smooth',block:'start'})}
-$('editCancel').addEventListener('click',()=>{editS=null;editP=null;cart={};$('disc').value='';payMode='cash';$('useAdv').checked=false;$('sPaid').value='';$('sDue').value='';$('wkN').value='';$('wkP').value='';$('sCust').value='';$('sDone').textContent='';renderSell()});
+$('editCancel').addEventListener('click',()=>{editS=null;editP=null;cart={};$('sDate').value=today();$('disc').value='';payMode='cash';$('useAdv').checked=false;$('sPaid').value='';$('sDue').value='';$('wkN').value='';$('wkP').value='';$('sCust').value='';$('sDone').textContent='';renderSell()});
 $('sell').addEventListener('click',async()=>{
   const lines=Object.entries(cart).map(([id,qty])=>({id,name:I[id].name,price:prc(id),qty,...(trk(I[id])?{st:1}:{}),...(I[id].cost!=null&&I[id].cost!==''?{cost:+I[id].cost}:{})}));if(!lines.length)return;
-  const bc=billCalc(lines.reduce((a,l)=>a+l.price*l.qty,0)),total=bc.total,cid=$('sCust').value||null,old=editS&&S[editS]?S[editS]:null,now=old?(old.created||Date.now()):Date.now(),date=old?(old.date||today()):today(),sid=old?editS:uid();
+  const bc=billCalc(lines.reduce((a,l)=>a+l.price*l.qty,0)),total=bc.total,cid=$('sCust').value||null,old=editS&&S[editS]?S[editS]:null,pick=ROLE==='owner'&&/^\d{4}-\d{2}-\d{2}$/.test($('sDate').value)&&$('sDate').value<=today()?$('sDate').value:null,date=pick||(old?(old.date||today()):today()),now=old&&date===old.date?(old.created||Date.now()):date===today()?Date.now():(()=>{const d=new Date(date+'T00:00:00'),n=new Date();d.setHours(n.getHours(),n.getMinutes(),n.getSeconds());return d.getTime()})(),sid=old?editS:uid();
   const wkN=cid?'':$('wkN').value.trim(),wkP=cid?'':$('wkP').value.replace(/\s/g,'');
   if(wkP&&!/^(\+?91)?\d{10}$/.test(wkP)){$('sHint').textContent='10 अंकों का मोबाइल नंबर डालें';return}
   const advAvail=cid&&C[cid]?Math.max(0,-balX(cid)):0,advUse=$('useAdv').checked?Math.min(advAvail,total):0,need=r2(total-advUse);
@@ -1213,7 +1217,7 @@ $('sell').addEventListener('click',async()=>{
     const pre={};for(const l of lines)if(l.st)pre[l.id]=(+I[l.id].stock||0)+(old?(old.lines||[]).filter(x=>x.st&&x.id===l.id).reduce((a,x)=>a+(+x.qty||0),0):0);
     {const d={};for(const l of (old&&old.lines)||[])if(l.st&&I[l.id])d[l.id]=(d[l.id]||0)+(+l.qty||0);for(const l of lines)if(l.st)d[l.id]=(d[l.id]||0)-l.qty;for(const [id,v] of Object.entries(d))if(v)await adjStock(id,v)}
     const lowNow=lines.filter(l=>l.st&&I[l.id]).map(l=>[l.id,{...I[l.id],stock:pre[l.id]-l.qty}]).filter(([,i])=>isLow(i));const lowMsg=notifyLow(lowNow);
-    const wasEd=!!old;editS=null;editP=null;cart={};payMode='cash';$('disc').value='';$('wkN').value='';$('wkP').value='';$('pN').value='';$('sPaid').value='';$('sDue').value='';$('cGiven').value='';$('mixCash').value='';$('sHint').textContent='';$('dlgPay').close();renderSell();$('sDone').textContent=(wasEd?'बिल बदल गया ✓ ':'बिल सेव हो गया ✓ ')+fmt(total)+(lowMsg?'  ⚠️ स्टॉक कम — '+lowMsg:'');
+    const wasEd=!!old;editS=null;editP=null;cart={};$('sDate').value=today();payMode='cash';$('disc').value='';$('wkN').value='';$('wkP').value='';$('pN').value='';$('sPaid').value='';$('sDue').value='';$('cGiven').value='';$('mixCash').value='';$('sHint').textContent='';$('dlgPay').close();renderSell();$('sDone').textContent=(wasEd?'बिल बदल गया ✓ ':'बिल सेव हो गया ✓ ')+fmt(total)+(lowMsg?'  ⚠️ स्टॉक कम — '+lowMsg:'');
     openPrint(sid,sale);
   }catch(err){$('sHint').textContent='सेव नहीं हुआ: '+(err&&err.message||'error');$('sell').disabled=false}});
 $('bills').addEventListener('click',e=>{const pr=e.target.closest('[data-pr]');if(pr){openPrint(pr.dataset.pr,S[pr.dataset.pr]);return}const ed=e.target.closest('[data-ed]');if(ed){startEdit(ed.dataset.ed);return}const b=e.target.closest('[data-bill]');if(!b)return;const s=S[b.dataset.bill];pending={kind:'s',id:b.dataset.bill};$('xMsg').textContent=fmt(s.total)+' का बिल हटेगा और खाते की एंट्री भी हटेगी।';$('dlgX').showModal()});
