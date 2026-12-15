@@ -149,7 +149,7 @@ img,svg{-webkit-user-drag:none;user-drag:none}
 #ptr::before{content:"↻"}#ptr.go{background:#a51c1c;color:#fff}#ptr.spin{animation:ptrs .6s linear infinite;opacity:1}
 @keyframes ptrs{to{transform:translate(-50%,60px) rotate(360deg)}}.navb button{width:40px;min-height:40px;padding:0;border-radius:50%;background:rgba(255,255,255,.15);color:#fff;border:1px solid rgba(255,255,255,.4);font-size:20px;line-height:1}
 #who{display:none;align-items:center;gap:8px;font-size:13px;opacity:.95;flex-wrap:wrap;justify-content:flex-end}
-body.staff #dash,body.staff .tabs,body.staff #tot,body.staff .bk,body.staff #seedBox,body.staff #upiEdit,body.staff #upiSet,body.staff #bills [data-bill],body.staff #biz [data-b=dash],body.staff #pKhata,body.staff #pItems,body.staff #cust{display:none!important}
+body.staff #dash,body.staff .tabs,body.staff #tot,body.staff .bk,body.staff #seedBox,body.staff #upiEdit,body.staff #upiSet,body.staff #bills [data-bill],body.staff #bills [data-ed],body.staff #biz [data-b=dash],body.staff #pKhata,body.staff #pItems,body.staff #cust{display:none!important}
 .slog{margin-top:22px;border-top:1px dashed var(--line);padding-top:16px;display:grid;gap:10px;max-width:360px}
 .slog h3{margin:0;font-size:18px}.slog input{width:100%}
 #staffBox{margin-top:18px;background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:16px;display:grid;gap:10px}
@@ -346,6 +346,8 @@ dialog.wide{width:min(760px,96vw)}#fB{max-height:88vh;overflow:auto}
 .bill small{color:var(--mute);font-size:13px;grid-column:1}
 .bill .tag{font-size:12px;padding:1px 8px;border-radius:10px;background:var(--bg);border:1px solid var(--line);margin-left:6px}
 .bill .del{grid-column:2;grid-row:2}
+.bill .del.ed{color:#1d4ed8}
+.edb{display:flex;align-items:center;gap:8px;background:#eff6ff;border:1.5px solid #3b82f6;color:#1e3a8a;border-radius:10px;padding:8px 10px;margin:0 0 10px;font-weight:600;font-size:13.5px;line-height:1.35}.edb span{flex:1}.edb button{background:#fff;border:1px solid #93c5fd;color:#1d4ed8;border-radius:8px;padding:4px 10px;font-weight:700;min-height:0;cursor:pointer}
 </style>
   <section id="pSell">
     <div class="bar"><input id="qi" type="search" placeholder="आइटम खोजें · Search item" aria-label="Search item"></div>
@@ -353,6 +355,7 @@ dialog.wide{width:min(760px,96vw)}#fB{max-height:88vh;overflow:auto}
       <div class="tiles" id="tiles"></div>
       <aside class="cart">
         <h3>बिल · Bill</h3>
+        <div id="editBar" class="edb" style="display:none"><span id="editTxt"></span><button type="button" id="editCancel">✕ रद्द</button></div>
         <div id="cartL"></div>
         <div class="dsc" id="dscBox"><span>छूट · Discount</span><span class="dinp"><span class="dst" role="group" aria-label="Discount type"><button type="button" data-dt="amt" aria-pressed="true">₹</button><button type="button" data-dt="pct" aria-pressed="false">%</button></span><input id="disc" type="number" inputmode="decimal" min="0" step="any" placeholder="0" aria-label="Discount"><i id="dSym">₹</i></span></div>
         <div class="csub" id="cSubRow" style="display:none"><span>उप-योग · Subtotal</span><span class="num" id="cSub"></span></div>
@@ -703,16 +706,19 @@ function renderItems(){
   if(!list.length){$('items').innerHTML='<div class="empty">कोई आइटम नहीं मिला।</div>';return}
   $('items').innerHTML=list.map(([id,i])=>'<button class="row'+(trk(i)&&+i.stock<=0?' rOut':isLow(i)?' rLow':'')+'" data-i="'+esc(id)+'"><span class="who"><b>'+esc(i.name)+(i.unit&&i.unit!=='pc'?' <small style="font-weight:500;color:var(--mute)">/ '+un(i)+'</small>':'')+'</b>'+(i.cost!=null&&i.cost!==''?(()=>{const m=r2(i.price-i.cost),pc=i.cost>0?Math.round(m/i.cost*100):0;return '<small>खरीद '+fmt(i.cost)+' · <span class="'+(m<0?'neg':'pos')+'">'+(m<0?'घाटा ':'मुनाफ़ा ')+fmt(Math.abs(m))+(i.cost>0?' ('+pc+'%)':'')+'</span></small>'})():'<small style="opacity:.7">खरीद दाम नहीं डाला</small>')+(trk(i)?stBadge(i):'<span class="stb none" data-stk="1">📦 स्टॉक नहीं डाला — डालें</span>')+((i.buys||[]).length?(()=>{const x=i.buys[i.buys.length-1];return '<small class="sup">🛒 आखिरी खरीद: '+qn(x.qty)+' '+un(i)+', '+esc(dShow(x.date))+'</small>'})():'')+(i.sup?'<small class="sup">🏪 '+esc(i.sup)+(i.supPh?'  📞 '+esc(i.supPh):'')+'</small>':'')+'</span><span class="amt"><b class="num">'+fmt(i.price)+'</b><small>बदलें</small></span><span class="dlc" role="button" tabindex="0" data-deli="'+esc(id)+'" aria-label="आइटम हटाएँ" title="आइटम हटाएँ">🗑</span></button>').join('');
 }
-let discT='amt';
+let discT='amt',editS=null,editP=null;const prc=id=>editP&&editP[id]!=null?+editP[id]:+I[id].price;
+const balX=c=>{let b=bal(c);const o=editS&&S[editS];if(o&&o.cid===c)for(const id of o.entryIds||[]){const e=E[id];if(e)b-=e.type==='gave'?+e.amt:-e.amt}return r2(b)};
 function billCalc(sub){sub=r2(sub);const v=Math.max(0,+($('disc')&&$('disc').value)||0);let d=discT==='pct'?sub*Math.min(v,100)/100:v;d=r2(Math.min(Math.max(d,0),sub));return {sub,disc:d,total:r2(sub-d),pct:discT==='pct'?Math.min(v,100):0}}
 function renderSell(){
   const q=$('qi').value.trim().toLowerCase(),all=mine(I).sort((a,b)=>a[1].name.localeCompare(b[1].name));
+  if(editS&&(!S[editS]||bz(S[editS])!==biz)){editS=null;editP=null}
+  $('editBar').style.display=editS?'':'none';if(editS){const o=S[editS],en=window.khataLang&&khataLang()==='en';$('editTxt').textContent=(en?'✏️ Editing bill: ':'✏️ बिल बदल रहे हैं: ')+fmt(o.total)+' · '+(o.cname||'Walk-in')+' · '+dShow(o.date)}
   for(const id in cart)if(!I[id]||bz(I[id])!==biz)delete cart[id];
   const list=all.filter(([,i])=>!q||i.name.toLowerCase().includes(q)||(i.sup||'').toLowerCase().includes(q));
   $('tiles').innerHTML=!all.length?'<div class="empty" style="grid-column:1/-1">पहले “आइटम” टैब में आइटम जोड़ें।</div>':list.map(([id,i])=>'<button class="tile" data-add="'+esc(id)+'"><b>'+esc(i.name)+'</b><span class="num">'+fmt(i.price)+'</span>'+stBadge(i)+(cart[id]?'<i class="c">'+cart[id]+'</i>':'')+'</button>').join('');
   const lines=Object.entries(cart);let tot=0;
-  $('cartL').innerHTML=lines.length?lines.map(([id,q])=>{const i=I[id],amt=r2(q*i.price);tot+=amt;
-    return '<div class="cl"><div><b>'+esc(i.name)+'</b><small class="num">'+q+' × '+fmt(i.price)+'</small></div><span class="qty"><button data-q="'+esc(id)+'" data-d="-1" aria-label="कम करें">−</button><span>'+q+'</span><button data-q="'+esc(id)+'" data-d="1" aria-label="बढ़ाएँ">+</button></span><b class="num">'+fmt(amt)+'</b></div>'}).join(''):'<p class="hint">ऊपर आइटम पर टैप करके बिल में जोड़ें।</p>';
+  $('cartL').innerHTML=lines.length?lines.map(([id,q])=>{const i=I[id],amt=r2(q*prc(id));tot+=amt;
+    return '<div class="cl"><div><b>'+esc(i.name)+'</b><small class="num">'+q+' × '+fmt(prc(id))+'</small></div><span class="qty"><button data-q="'+esc(id)+'" data-d="-1" aria-label="कम करें">−</button><span>'+q+'</span><button data-q="'+esc(id)+'" data-d="1" aria-label="बढ़ाएँ">+</button></span><b class="num">'+fmt(amt)+'</b></div>'}).join(''):'<p class="hint">ऊपर आइटम पर टैप करके बिल में जोड़ें।</p>';
   {const bc=billCalc(tot);tot=bc.total;$('cSubRow').style.display=$('cDiscRow').style.display=bc.disc>0?'':'none';$('cSub').textContent=fmt(bc.sub);$('cDisc').textContent='- '+fmt(bc.disc);{const pc=bc.sub?Math.round(bc.disc/bc.sub*1000)/10:0;$('cDiscL').textContent='छूट ('+pc+'%)'}}
   $('cTot').textContent=fmt(tot);
   const sel=$('sCust').value;
@@ -721,16 +727,16 @@ function renderSell(){
   ['cash','upi','mix','udh'].forEach(m=>$('p'+{cash:'Cash',upi:'Upi',mix:'Mix',udh:'Udh'}[m]).setAttribute('aria-pressed',payMode===m));
   $('payNow').disabled=!lines.length;$('payNow').textContent=(window.khataLang&&window.khataLang()==='en'?'Pay ':'भुगतान करें ')+$('cTot').textContent;$('payAmt').textContent=$('cTot').textContent;
   {const c=$('sCust').value;$('payWho').textContent=c&&C[c]?'ग्राहक: '+C[c].name+(C[c].phone?' · '+C[c].phone:''):($('wkN').value.trim()||$('wkP').value.trim()?'ग्राहक: '+[$('wkN').value.trim(),$('wkP').value.trim()].filter(Boolean).join(' · '):'नकद ग्राहक');$('pNL').style.display=!c&&!$('wkN').value.trim()?'':'none';
-    const adv=c&&C[c]?Math.max(0,-bal(c)):0,use=$('useAdv').checked?Math.min(adv,tot):0,need=r2(tot-use);
+    const adv=c&&C[c]?Math.max(0,-balX(c)):0,use=$('useAdv').checked?Math.min(adv,tot):0,need=r2(tot-use);
     $('advL').style.display=adv>0?'':'none';$('advTxt').textContent='एडवांस से काटें — जमा: '+fmt(adv)+(use?' · कटेगा: '+fmt(use):'');
     $('needBox').style.display=use>0?'':'none';$('needAmt').textContent=fmt(need);
     document.querySelector('#dlgPay .pay3').style.display=need>0?'':'none';$('udhBox').dataset.z=need<=0?'1':''
     {const pd=Math.min(r2(parseFloat($('sPaid').value)||0),need);$('sDueAmt').textContent=payMode==='udh'&&need>0?'बाकी (उधार): '+fmt(r2(need-pd)):''}
     payUI(need)}
-  $('wkBox').style.display=$('sCust').value?'none':'';{const c=$('sCust').value&&C[$('sCust').value];$('selCust').style.display=c?'':'none';$('selCust').textContent=c?('📞 '+(c.phone||'मोबाइल नहीं')+(bal($('sCust').value)>0?' · बाकी '+fmt(bal($('sCust').value)):bal($('sCust').value)<0?' · एडवांस '+fmt(-bal($('sCust').value)):'')):''}$('udhBox').style.display=payMode==='udh'&&$('udhBox').dataset.z!=='1'?'':'none';
+  $('wkBox').style.display=$('sCust').value?'none':'';{const c=$('sCust').value&&C[$('sCust').value];$('selCust').style.display=c?'':'none';$('selCust').textContent=c?('📞 '+(c.phone||'मोबाइल नहीं')+(balX($('sCust').value)>0?' · बाकी '+fmt(balX($('sCust').value)):balX($('sCust').value)<0?' · एडवांस '+fmt(-balX($('sCust').value)):'')):''}$('udhBox').style.display=payMode==='udh'&&$('udhBox').dataset.z!=='1'?'':'none';
   $('sHint').textContent=payMode==='udh'?($('sCust').value?'बाकी रकम ग्राहक के खाते में जुड़ जाएगी।':'उधार के लिए ग्राहक का नाम डालें — नया खाता अपने आप बन जाएगा।'):$('sCust').value?'भुगतान मिला — खाते में बिल और भुगतान दोनों दर्ज होंगे।':'';
   const bills=mine(S).sort((a,b)=>(b[1].created||0)-(a[1].created||0)).slice(0,30);
-  $('bills').innerHTML=bills.length?bills.map(([id,s])=>'<div class="bill"><div><b class="num">'+fmt(s.total)+'</b><span class="tag">'+(s.pay==='udh'?'उधार'+(s.dueAmt!=null&&s.dueAmt<s.total?' (बाकी '+fmt(s.dueAmt)+')':''):s.pay==='upi'?'UPI':s.pay==='mix'?'नकद+UPI':s.pay==='adv'?'एडवांस':'नकद')+(+s.adv>0&&s.pay!=='adv'?' + एडवांस':'')+'</span>'+(s.byName?' · 👤 '+esc(s.byName):'')+' · '+esc(s.cname||'Walk-in')+(s.cphone?' · '+esc(s.cphone):'')+'</div><span><button class="del" data-pr="'+esc(id)+'">प्रिंट</button><button class="del" data-bill="'+esc(id)+'">हटाएँ</button></span><small>'+esc(dShow(s.date))+', '+esc(tShow(s.created))+' — '+esc((s.lines||[]).map(l=>l.name+' ×'+l.qty).join(', '))+'</small></div>').join(''):'<div class="empty">अभी कोई बिक्री नहीं।</div>';
+  $('bills').innerHTML=bills.length?bills.map(([id,s])=>'<div class="bill"><div><b class="num">'+fmt(s.total)+'</b><span class="tag">'+(s.pay==='udh'?'उधार'+(s.dueAmt!=null&&s.dueAmt<s.total?' (बाकी '+fmt(s.dueAmt)+')':''):s.pay==='upi'?'UPI':s.pay==='mix'?'नकद+UPI':s.pay==='adv'?'एडवांस':'नकद')+(+s.adv>0&&s.pay!=='adv'?' + एडवांस':'')+'</span>'+(s.byName?' · 👤 '+esc(s.byName):'')+' · '+esc(s.cname||'Walk-in')+(s.cphone?' · '+esc(s.cphone):'')+'</div><span><button class="del" data-pr="'+esc(id)+'">प्रिंट</button><button class="del ed" data-ed="'+esc(id)+'">बदलें</button><button class="del" data-bill="'+esc(id)+'">हटाएँ</button></span><small>'+esc(dShow(s.date))+', '+esc(tShow(s.created))+' — '+esc((s.lines||[]).map(l=>l.name+' ×'+l.qty).join(', '))+'</small></div>').join(''):'<div class="empty">अभी कोई बिक्री नहीं।</div>';
 }
 function renderCust(){
   if(!cur)return;const c=C[cur];if(!c){show(null);return}
@@ -1169,12 +1175,21 @@ $('cP').addEventListener('input',()=>{const ph=p10($('cP').value);$('cPMsg').tex
   const f=findByPhone(ph,biz);
   if(f.same&&f.same!==editId){$('cPMsg').textContent='यह नंबर पहले से है: '+C[f.same].name;if(!$('cN').value.trim())$('cN').value=C[f.same].name}
   else if(f.any&&!$('cN').value.trim()){$('cN').value=C[f.any].name;$('cPMsg').textContent='नाम मिल गया: '+C[f.any].name}});
+function startEdit(id){const o=S[id];if(!o||ROLE!=='owner')return;const en=window.khataLang&&khataLang()==='en';
+  editS=id;editP={};cart={};let miss=[];for(const l of o.lines||[]){if(!I[l.id]||bz(I[l.id])!==biz){miss.push(l.name);continue}cart[l.id]=(cart[l.id]||0)+(+l.qty||0);editP[l.id]=+l.price}
+  if(+o.disc>0){discT=+o.discPct>0?'pct':'amt';$('disc').value=+o.discPct>0?o.discPct:o.disc}else{discT='amt';$('disc').value=''}
+  $('dSym').textContent=discT==='pct'?'%':'₹';document.querySelectorAll('[data-dt]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.dt===discT));
+  payMode=o.pay==='adv'?'cash':(o.pay||'cash');$('useAdv').checked=+o.adv>0;$('sPaid').value=o.pay==='udh'&&+o.paid>0?o.paid:'';$('sDue').value=o.due||'';
+  renderSell();if(o.cid&&C[o.cid]){$('sCust').value=o.cid;$('wkN').value='';$('wkP').value=''}else{$('sCust').value='';$('wkN').value=o.cname||'';$('wkP').value=o.cphone||''}
+  renderSell();$('sDone').textContent=miss.length?((en?'⚠️ Item no longer exists, removed: ':'⚠️ ये आइटम अब नहीं हैं, हटाए गए: ')+miss.join(', ')):(en?'Change items/qty, then tap Pay to save the bill again.':'आइटम/मात्रा बदलें, फिर “भुगतान करें” दबाकर बिल दोबारा सेव करें।');
+  document.querySelector('#pSell .cart').scrollIntoView({behavior:'smooth',block:'start'})}
+$('editCancel').addEventListener('click',()=>{editS=null;editP=null;cart={};$('disc').value='';payMode='cash';$('useAdv').checked=false;$('sPaid').value='';$('sDue').value='';$('wkN').value='';$('wkP').value='';$('sCust').value='';$('sDone').textContent='';renderSell()});
 $('sell').addEventListener('click',async()=>{
-  const lines=Object.entries(cart).map(([id,qty])=>({id,name:I[id].name,price:+I[id].price,qty,...(trk(I[id])?{st:1}:{}),...(I[id].cost!=null&&I[id].cost!==''?{cost:+I[id].cost}:{})}));if(!lines.length)return;
-  const bc=billCalc(lines.reduce((a,l)=>a+l.price*l.qty,0)),total=bc.total,cid=$('sCust').value||null,now=Date.now(),date=today(),sid=uid();
+  const lines=Object.entries(cart).map(([id,qty])=>({id,name:I[id].name,price:prc(id),qty,...(trk(I[id])?{st:1}:{}),...(I[id].cost!=null&&I[id].cost!==''?{cost:+I[id].cost}:{})}));if(!lines.length)return;
+  const bc=billCalc(lines.reduce((a,l)=>a+l.price*l.qty,0)),total=bc.total,cid=$('sCust').value||null,old=editS&&S[editS]?S[editS]:null,now=old?(old.created||Date.now()):Date.now(),date=old?(old.date||today()):today(),sid=old?editS:uid();
   const wkN=cid?'':$('wkN').value.trim(),wkP=cid?'':$('wkP').value.replace(/\s/g,'');
   if(wkP&&!/^(\+?91)?\d{10}$/.test(wkP)){$('sHint').textContent='10 अंकों का मोबाइल नंबर डालें';return}
-  const advAvail=cid&&C[cid]?Math.max(0,-bal(cid)):0,advUse=$('useAdv').checked?Math.min(advAvail,total):0,need=r2(total-advUse);
+  const advAvail=cid&&C[cid]?Math.max(0,-balX(cid)):0,advUse=$('useAdv').checked?Math.min(advAvail,total):0,need=r2(total-advUse);
   const pm=need<=0?'adv':payMode;
   const paidNow=pm==='adv'?0:pm==='udh'?Math.min(Math.max(r2(parseFloat($('sPaid').value)||0),0),need):need;
   if(pm==='udh'&&!cid&&!wkN){$('sHint').textContent='उधार के लिए ग्राहक का नाम डालें';$('pNL').style.display='';$('pN').focus();return}
@@ -1183,6 +1198,7 @@ $('sell').addEventListener('click',async()=>{
   const note='बिल: '+lines.map(l=>l.name+' ×'+l.qty).join(', ');const entryIds=[];
   $('sell').disabled=true;
   try{
+    if(old){for(const id of old.entryIds||[])if(E[id])await remove('entries',id)}
     let cust=cid;
     if(!cust&&pm==='udh'){const p10=wkP.replace(/\D/g,'').slice(-10);
       cust=Object.keys(C).find(k=>bz(C[k])===biz&&((p10&&(C[k].phone||'').replace(/\D/g,'').slice(-10)===p10)||(!p10&&C[k].name.trim().toLowerCase()===wkN.toLowerCase())))||null;
@@ -1192,15 +1208,15 @@ $('sell').addEventListener('click',async()=>{
       if(pm==='mix'){let t=1;for(const [amt,lb] of [[mp.cash,'नकद'],[mp.upi,'UPI']])if(amt>0){const b=uid();entryIds.push(b);await save('entries',b,{biz,cid:cust,type:'got',amt,note:'बिल का भुगतान ('+lb+')',date,created:now+(t++),sale:sid})}}
       else if(paidNow>0){const b=uid();entryIds.push(b);await save('entries',b,{biz,cid:cust,type:'got',amt:paidNow,note:(pm==='udh'?'बिल पर आंशिक भुगतान':'बिल का भुगतान')+' ('+(paidMode==='upi'?'UPI':'नकद')+')',date,created:now+1,sale:sid})}}
     const cn=cust?((C[cust]&&C[cust].name)||wkN):wkN,cp=cust?((C[cust]&&C[cust].phone)||wkP):wkP;
-    const sale={by:ROLE==='staff'?ME.uid:'owner',byName:ROLE==='staff'?STAFF.name:'',biz,cid:cust,cname:cn,cphone:cp||'',lines,total,...(bc.disc>0?{sub:bc.sub,disc:bc.disc,discPct:bc.pct}:{}),pay:pm,paid:paidNow,paidMode,dueAmt,due:dueDate,adv:advUse,advLeft:r2(advAvail-advUse),...(pm==='mix'?{cashAmt:mp.cash,upiAmt:mp.upi}:{}),...(gv>0&&cashPart>0?{cashGiven:gv,change:r2(gv-cashPart)}:{}),date,created:now,entryIds};
+    const sale={by:old?old.by:ROLE==='staff'?ME.uid:'owner',byName:old?(old.byName||''):ROLE==='staff'?STAFF.name:'',...(old?{edited:Date.now()}:{}),biz,cid:cust,cname:cn,cphone:cp||'',lines,total,...(bc.disc>0?{sub:bc.sub,disc:bc.disc,discPct:bc.pct}:{}),pay:pm,paid:paidNow,paidMode,dueAmt,due:dueDate,adv:advUse,advLeft:r2(advAvail-advUse),...(pm==='mix'?{cashAmt:mp.cash,upiAmt:mp.upi}:{}),...(gv>0&&cashPart>0?{cashGiven:gv,change:r2(gv-cashPart)}:{}),date,created:now,entryIds};
     await save('sales',sid,sale);
-    const pre={};for(const l of lines)if(l.st)pre[l.id]=+I[l.id].stock||0;
-    for(const l of lines)if(l.st)await adjStock(l.id,-l.qty);
+    const pre={};for(const l of lines)if(l.st)pre[l.id]=(+I[l.id].stock||0)+(old?(old.lines||[]).filter(x=>x.st&&x.id===l.id).reduce((a,x)=>a+(+x.qty||0),0):0);
+    {const d={};for(const l of (old&&old.lines)||[])if(l.st&&I[l.id])d[l.id]=(d[l.id]||0)+(+l.qty||0);for(const l of lines)if(l.st)d[l.id]=(d[l.id]||0)-l.qty;for(const [id,v] of Object.entries(d))if(v)await adjStock(id,v)}
     const lowNow=lines.filter(l=>l.st&&I[l.id]).map(l=>[l.id,{...I[l.id],stock:pre[l.id]-l.qty}]).filter(([,i])=>isLow(i));const lowMsg=notifyLow(lowNow);
-    cart={};payMode='cash';$('disc').value='';$('wkN').value='';$('wkP').value='';$('pN').value='';$('sPaid').value='';$('sDue').value='';$('cGiven').value='';$('mixCash').value='';$('sHint').textContent='';$('dlgPay').close();renderSell();$('sDone').textContent='बिल सेव हो गया ✓ '+fmt(total)+(lowMsg?'  ⚠️ स्टॉक कम — '+lowMsg:'');
+    const wasEd=!!old;editS=null;editP=null;cart={};payMode='cash';$('disc').value='';$('wkN').value='';$('wkP').value='';$('pN').value='';$('sPaid').value='';$('sDue').value='';$('cGiven').value='';$('mixCash').value='';$('sHint').textContent='';$('dlgPay').close();renderSell();$('sDone').textContent=(wasEd?'बिल बदल गया ✓ ':'बिल सेव हो गया ✓ ')+fmt(total)+(lowMsg?'  ⚠️ स्टॉक कम — '+lowMsg:'');
     openPrint(sid,sale);
   }catch(err){$('sHint').textContent='सेव नहीं हुआ: '+(err&&err.message||'error');$('sell').disabled=false}});
-$('bills').addEventListener('click',e=>{const pr=e.target.closest('[data-pr]');if(pr){openPrint(pr.dataset.pr,S[pr.dataset.pr]);return}const b=e.target.closest('[data-bill]');if(!b)return;const s=S[b.dataset.bill];pending={kind:'s',id:b.dataset.bill};$('xMsg').textContent=fmt(s.total)+' का बिल हटेगा और खाते की एंट्री भी हटेगी।';$('dlgX').showModal()});
+$('bills').addEventListener('click',e=>{const pr=e.target.closest('[data-pr]');if(pr){openPrint(pr.dataset.pr,S[pr.dataset.pr]);return}const ed=e.target.closest('[data-ed]');if(ed){startEdit(ed.dataset.ed);return}const b=e.target.closest('[data-bill]');if(!b)return;const s=S[b.dataset.bill];pending={kind:'s',id:b.dataset.bill};$('xMsg').textContent=fmt(s.total)+' का बिल हटेगा और खाते की एंट्री भी हटेगी।';$('dlgX').showModal()});
 
 $('ent').addEventListener('click',e=>{const b=e.target.closest('[data-e]');if(!b)return;const en=E[b.dataset.e];pending={kind:'e',id:b.dataset.e};$('xMsg').textContent=dShow(en.date)+' की '+fmt(en.amt)+' वाली एंट्री हट जाएगी।';$('dlgX').showModal()});
 $('delC').addEventListener('click',()=>{pending={kind:'c',id:cur};$('xMsg').textContent=C[cur].name+' और उनकी सारी एंट्री हमेशा के लिए हट जाएँगी।';$('dlgX').showModal()});
@@ -1453,7 +1469,7 @@ const FULL={
  '⚠️ सिर्फ कम स्टॉक वाले आइटम दिख रहे हैं — सब दिखाएँ ✕':['⚠️ सिर्फ कम स्टॉक वाले आइटम दिख रहे हैं — सब दिखाएँ ✕','⚠️ Showing only low-stock items — show all ✕'],
  'स्टॉक में सही संख्या डालें':['स्टॉक में सही संख्या डालें','Enter a valid stock number'],'अलर्ट के लिए पहले "अभी का स्टॉक" डालें':['अलर्ट के लिए पहले "अभी का स्टॉक" डालें','Enter current stock first to use the alert'],
  'खरीद का रिकॉर्ड':['खरीद का रिकॉर्ड','Purchase record'],'— कितना लिया':['— कितना लिया','— how much bought'],
- 'होलसेलर या आइटम खोजें':['होलसेलर या आइटम खोजें','Search wholesaler or item'],'+ खरीद बिल':['+ खरीद बिल','+ Purchase bill'],'+ होलसेलर':['+ होलसेलर','+ Wholesaler'],'📦 स्टॉक भरें':['📦 स्टॉक भरें','📦 Fill stock'],'📦 स्टॉक भरें · Fill stock':['📦 स्टॉक भरें','📦 Fill stock'],'📦 स्टॉक नहीं डाला — डालें':['📦 स्टॉक नहीं डाला — डालें','📦 No stock — add'],'अभी स्टॉक':['अभी स्टॉक','Stock now'],'कम से कम':['कम से कम','Minimum'],'हर आइटम के आगे अभी कितना माल है और कम से कम कितना रहना चाहिए वह लिखें। खाली छोड़ा तो वह आइटम नहीं बदलेगा।':['हर आइटम के आगे अभी कितना माल है और कम से कम कितना रहना चाहिए वह लिखें। खाली छोड़ा तो वह आइटम नहीं बदलेगा।','Enter current stock and minimum stock for each item. Blank fields are left unchanged.'],'📦 अभी किसी आइटम में स्टॉक नहीं डाला — “📦 स्टॉक भरें” दबाकर सब में एक साथ डालें।':['📦 अभी किसी आइटम में स्टॉक नहीं डाला — “📦 स्टॉक भरें” दबाकर सब में एक साथ डालें।','📦 No stock entered yet — tap “📦 Fill stock” to add for all items at once.'],'🏪 होलसेलर बनाएँ':['🏪 होलसेलर बनाएँ','🏪 Make wholesaler'],'नाम डालें':['नाम डालें','Enter name'],'यह होलसेलर पहले से है':['यह होलसेलर पहले से है','Wholesaler already exists'],'+ और आइटम':['+ और आइटम','+ More items'],'भुगतान दिया':['भुगतान दिया','Paid'],'बाकी':['बाकी','Due'],'पूरा':['पूरा','Clear'],
+ 'होलसेलर या आइटम खोजें':['होलसेलर या आइटम खोजें','Search wholesaler or item'],'+ खरीद बिल':['+ खरीद बिल','+ Purchase bill'],'+ होलसेलर':['+ होलसेलर','+ Wholesaler'],'✕ रद्द':['✕ रद्द','✕ Cancel'],'आइटम/मात्रा बदलें, फिर “भुगतान करें” दबाकर बिल दोबारा सेव करें।':['आइटम/मात्रा बदलें, फिर “भुगतान करें” दबाकर बिल दोबारा सेव करें।','Change items/qty, then tap Pay to save the bill again.'],'📦 स्टॉक भरें':['📦 स्टॉक भरें','📦 Fill stock'],'📦 स्टॉक भरें · Fill stock':['📦 स्टॉक भरें','📦 Fill stock'],'📦 स्टॉक नहीं डाला — डालें':['📦 स्टॉक नहीं डाला — डालें','📦 No stock — add'],'अभी स्टॉक':['अभी स्टॉक','Stock now'],'कम से कम':['कम से कम','Minimum'],'हर आइटम के आगे अभी कितना माल है और कम से कम कितना रहना चाहिए वह लिखें। खाली छोड़ा तो वह आइटम नहीं बदलेगा।':['हर आइटम के आगे अभी कितना माल है और कम से कम कितना रहना चाहिए वह लिखें। खाली छोड़ा तो वह आइटम नहीं बदलेगा।','Enter current stock and minimum stock for each item. Blank fields are left unchanged.'],'📦 अभी किसी आइटम में स्टॉक नहीं डाला — “📦 स्टॉक भरें” दबाकर सब में एक साथ डालें।':['📦 अभी किसी आइटम में स्टॉक नहीं डाला — “📦 स्टॉक भरें” दबाकर सब में एक साथ डालें।','📦 No stock entered yet — tap “📦 Fill stock” to add for all items at once.'],'🏪 होलसेलर बनाएँ':['🏪 होलसेलर बनाएँ','🏪 Make wholesaler'],'नाम डालें':['नाम डालें','Enter name'],'यह होलसेलर पहले से है':['यह होलसेलर पहले से है','Wholesaler already exists'],'+ और आइटम':['+ और आइटम','+ More items'],'भुगतान दिया':['भुगतान दिया','Paid'],'बाकी':['बाकी','Due'],'पूरा':['पूरा','Clear'],
  'मात्रा':['मात्रा','Qty'],'इकाई':['इकाई','Unit'],'खरीद ₹':['खरीद ₹','Cost ₹'],'बिक्री ₹':['बिक्री ₹','Sell ₹'],'आइटम का नाम':['आइटम का नाम','Item name'],
  'सेव करते ही इन आइटम का स्टॉक बढ़ जाएगा और खरीद दाम अपडेट हो जाएगा। नया नाम हो तो नया आइटम बन जाएगा।':['सेव करते ही इन आइटम का स्टॉक बढ़ जाएगा और खरीद दाम अपडेट हो जाएगा। नया नाम हो तो नया आइटम बन जाएगा।','Saving adds this stock and updates the cost price. A new name creates a new item.'],
  'होलसेलर का नाम लिखें':['होलसेलर का नाम लिखें','Enter wholesaler name'],'कम से कम एक आइटम डालें':['कम से कम एक आइटम डालें','Add at least one item'],'चुकाया हुआ कुल से ज़्यादा नहीं हो सकता':['चुकाया हुआ कुल से ज़्यादा नहीं हो सकता','Paid cannot exceed total'],
@@ -1490,6 +1506,7 @@ const RULES=[
  [/^(\d+) ग्राहक$/,'$1 ग्राहक','$1 customers'],
  [/^“(.*)” से कोई ग्राहक नहीं मिला।$/,null,'No customer found for “$1”.'],
  [/^बिल सेव हो गया ✓ (.*)$/,null,'Bill saved ✓ $1'],
+ [/^बिल बदल गया ✓ (.*)$/,null,'Bill updated ✓ $1'],
  [/^बिल: (.*)$/,null,'Bill: $1'],
  [/^(.*) \((₹.*)\) आइटम सूची से हट जाएगा। पुराने बिलों पर असर नहीं होगा।$/,null,'$1 ($2) will be removed from the item list. Old bills are not affected.'],
  [/^वापस करें: (.*)$/,null,'Return change: $1'],[/^अभी कम है: (.*)$/,null,'Short by: $1'],[/^UPI हिस्सा: (.*)$/,null,'UPI part: $1'],[/^पूरे (₹.*)$/,null,'Exact $1'],
