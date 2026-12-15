@@ -303,9 +303,18 @@ dialog.wide{width:min(760px,96vw)}#fB{max-height:88vh;overflow:auto}
 .stk2{display:grid;grid-template-columns:1fr 1fr;gap:10px}.stk2 label{margin:0}
 .stb{display:inline-block;font-size:11.5px;font-weight:700;padding:1px 8px;border-radius:20px;background:color-mix(in srgb,var(--grn) 13%,transparent);color:var(--grn);margin-top:3px;width:max-content}
 .stkl{display:grid;gap:6px;max-height:55vh;overflow:auto;padding:2px}.stkl .sr2{display:grid;grid-template-columns:1fr 78px 78px;gap:6px;align-items:center;border-bottom:1px dashed var(--line);padding:4px 0}.stkl .sr2 b{font-size:14px;font-weight:600}.stkl .sr2 small{display:block;color:var(--mute);font-size:11.5px}.stkl input{min-height:38px;padding:6px 8px;width:100%}.stkl .hd{font-size:12px;color:var(--mute);font-weight:700}
+.row.rOut{border-left:5px solid #dc2626!important;background:color-mix(in srgb,#dc2626 7%,var(--card,#fff))}.row.rLow{border-left:5px solid #f59e0b!important;background:color-mix(in srgb,#f59e0b 8%,var(--card,#fff))}
 .stb.none{background:color-mix(in srgb,var(--mute,#64748b) 14%,transparent);color:var(--mute,#64748b);font-weight:600}.stb.low{background:color-mix(in srgb,#d97706 16%,transparent);color:#b45309}.stb.out{background:color-mix(in srgb,#dc2626 14%,transparent);color:#dc2626}
 .tile .stb{display:block;margin-top:4px}
-.lowA{display:block;width:100%;text-align:left;background:#fff7e6;border:1.5px dashed #f59e0b;color:#92400e;border-radius:12px;padding:10px 14px;margin:0 0 14px;font-weight:600;line-height:1.5}
+.lowA{display:block;width:100%;text-align:left;background:linear-gradient(135deg,#fff1f1,#fff7e6);border:2px solid #ef4444;color:#7f1d1d;border-radius:14px;padding:12px 14px;margin:0 0 14px;font-weight:600;line-height:1.4;box-shadow:0 0 0 0 rgba(239,68,68,.45);animation:lowP 2.4s ease-out infinite;cursor:pointer}
+@keyframes lowP{0%{box-shadow:0 0 0 0 rgba(239,68,68,.45)}70%{box-shadow:0 0 0 10px rgba(239,68,68,0)}100%{box-shadow:0 0 0 0 rgba(239,68,68,0)}}
+@media (prefers-reduced-motion:reduce){.lowA{animation:none}}
+.lowA .lh{display:flex;align-items:center;gap:10px}.lowA .li{font-size:26px;animation:lowS 1.2s ease-in-out infinite alternate}@keyframes lowS{to{transform:scale(1.18)}}
+.lowA .lh b{display:block;font-size:17px;color:#b91c1c}.lowA .lcnt{display:flex;gap:10px;flex-wrap:wrap;margin-top:2px}.lowA .lcnt i{font-style:normal;font-size:13px;font-weight:700}.lowA .lcnt .o{color:#dc2626}.lowA .lcnt .w{color:#b45309}
+.lowA .lgo{margin-left:auto;background:#dc2626;color:#fff;border-radius:20px;padding:5px 12px;font-size:13px;white-space:nowrap}
+.lowA .lg{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}.lowA .lbn{flex-basis:100%;font-size:12.5px;font-weight:800;color:#7f1d1d;text-transform:uppercase;letter-spacing:.3px}
+.lowA .lc{display:inline-flex;align-items:center;gap:6px;border-radius:20px;padding:3px 4px 3px 10px;font-size:12.5px;font-weight:600;border:1px solid}.lowA .lc em{font-style:normal;font-weight:800;border-radius:14px;padding:1px 7px;font-size:11.5px}
+.lowA .lc.o{background:#fee2e2;border-color:#fca5a5;color:#991b1b}.lowA .lc.o em{background:#dc2626;color:#fff}.lowA .lc.w{background:#fff7e6;border-color:#fcd34d;color:#92400e}.lowA .lc.w em{background:#f59e0b;color:#fff}
 .lowA small{display:block;font-weight:500;color:#a16207}
 .emode small{display:block;color:var(--mute);font-size:14px;margin-bottom:6px}.emb{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:12px}.emb button{padding:6px 4px;font-size:14.5px}
 .emix{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:-2px 0 6px}.emix label{margin:0}
@@ -373,7 +382,7 @@ dialog.wide{width:min(760px,96vw)}#fB{max-height:88vh;overflow:auto}
     <h4 class="bh">होलसेलर का हिसाब · Wholesalers</h4><div class="list" id="supL"></div>
     <h4 class="bh">खरीद बिल · Purchase bills <button type="button" class="cancel" id="buyPdf" style="float:right;min-height:0;padding:4px 10px;font-size:13px">📄 PDF</button></h4><div class="list" id="buyL"></div>
   </section>
-  <section class="bk"><h3>बैकअप · Backup</h3><div id="gsBox" style="display:none;margin:0 0 10px"><p style="margin:0 0 6px">Google Sheet (रोज़ रात की रिपोर्ट): <b id="gsStat"></b></p><div class="tools"><button id="gsNow">Sheet में भेजें</button></div></div><p>Excel / Google Sheet में खोलने के लिए फ़ाइल डाउनलोड करें, या कॉपी करके Paste करें।</p>
+  <section class="bk"><h3>बैकअप · Backup</h3><p>Excel / Google Sheet में खोलने के लिए फ़ाइल डाउनलोड करें, या कॉपी करके Paste करें।</p>
     <div class="tools" style="margin-bottom:10px"><button id="dlK">खाता डाउनलोड (Excel)</button><button id="dlS">बिक्री डाउनलोड (Excel)</button><button id="dlI">आइटम डाउनलोड (Excel)</button></div>
     <div class="tools" style="margin-bottom:10px"><button id="pdK">खाता PDF डाउनलोड</button><button id="pdS">बिक्री PDF डाउनलोड</button><button id="pdI">आइटम PDF डाउनलोड</button></div><p id="pdMsg" class="hint" style="margin:0 0 8px"></p>
     <div class="tools"><button id="bkK">खाता कॉपी करें</button><button id="bkS">बिक्री कॉपी करें</button><button id="bkI">आइटम कॉपी करें</button></div>
@@ -651,10 +660,17 @@ function stats(id){const t=today();let get=0,give=0;
   let prof=0,profT=0,noCost=0;for(const s of ss){const p=saleProfit(s);if(p==null){noCost++;continue}prof+=p;if(s.date===t)profT+=p}
   return {prof:r2(prof),profT:r2(profT),noCost,get,give,sale:ss.reduce((a,s)=>a+(+s.total||0),0),today:ss.filter(s=>s.date===t).reduce((a,s)=>a+(+s.total||0),0),bills:ss.length,
     cust:Object.values(C).filter(c=>bz(c)===id).length,items:it.length,over:Object.keys(C).filter(k=>bz(C[k])===id&&dueInfo(k)&&(dueInfo(k).over||dueInfo(k).todayDue)).length}}
-function renderLow(){const bn=id=>(BIZ.find(x=>x.id===id)||{}).name||'';
-  if(biz==='dash'){const l=lowOf();$('lowD').style.display=l.length?'':'none';if(l.length){const g={};l.forEach(([,i])=>(g[bz(i)]=g[bz(i)]||[]).push(i));
-    $('lowD').innerHTML='⚠️ '+l.length+' आइटम का स्टॉक कम है'+Object.entries(g).map(([b,a])=>'<small>'+esc(bn(b))+': '+a.map(i=>esc(i.name)+' ('+(+i.stock<=0?'खत्म':+i.stock)+')').join(', ')+'</small>').join('');$('lowD').dataset.b=Object.keys(g)[0]}}
-  else{const l=lowOf(biz);const show=l.length&&ROLE==='owner';$('lowB').style.display=show?'':'none';if(show)$('lowB').innerHTML='⚠️ '+l.length+' आइटम का स्टॉक कम है — देखने के लिए दबाएँ<small>'+l.map(([,i])=>esc(i.name)+' ('+(+i.stock<=0?'खत्म':+i.stock)+')').join(', ')+'</small>'}}
+function lowHTML(l,grp){const en=window.khataLang&&khataLang()==='en',bn=id=>(BIZ.find(x=>x.id===id)||{}).name||'';
+  const out=l.filter(([,i])=>+i.stock<=0).length,lo=l.length-out;
+  const chip=i=>{const o=+i.stock<=0;return '<span class="lc '+(o?'o':'w')+'">'+esc(i.name)+'<em>'+(o?(en?'Out':'खत्म'):qn(i.stock)+(i.minStock!=null&&i.minStock!==''?' / '+qn(i.minStock):''))+'</em></span>'};
+  const srt=a=>a.slice().sort((x,y)=>(+x.stock)-(+y.stock)||x.name.localeCompare(y.name));
+  let h='<span class="lh"><span class="li">⚠️</span><span><b>'+(en?l.length+' items low on stock':l.length+' आइटम का स्टॉक कम है')+'</b><span class="lcnt">'+(out?'<i class="o">🔴 '+(en?'Out: ':'खत्म: ')+out+'</i>':'')+(lo?'<i class="w">🟠 '+(en?'Low: ':'कम: ')+lo+'</i>':'')+'</span></span><span class="lgo">'+(en?'See ›':'देखें ›')+'</span></span>';
+  if(grp){const g={};l.forEach(([,i])=>(g[bz(i)]=g[bz(i)]||[]).push(i));h+=Object.entries(g).map(([b,a])=>'<span class="lg" data-lb="'+b+'"><span class="lbn">'+esc(bn(b))+' ('+a.length+')</span>'+srt(a).map(chip).join('')+'</span>').join('')}
+  else h+='<span class="lg">'+srt(l.map(([,i])=>i)).map(chip).join('')+'</span>';
+  return h}
+function renderLow(){
+  if(biz==='dash'){const l=lowOf();$('lowD').style.display=l.length?'':'none';if(l.length){$('lowD').innerHTML=lowHTML(l,true);$('lowD').dataset.b=bz(l[0][1])}}
+  else{const l=lowOf(biz);const show=l.length&&ROLE==='owner';$('lowB').style.display=show?'':'none';if(show)$('lowB').innerHTML=lowHTML(l,false)}}
 function renderDash(){if(biz!=='dash')return;const all=BIZ.map(b=>({b,s:stats(b.id)}));
   const sum=k=>all.reduce((a,x)=>a+x.s[k],0);
   $('gSale').textContent=fmt(sum('sale'));$('gToday').textContent=fmt(sum('today'));$('gDue').textContent=fmt(sum('get'));$('gGive').textContent=fmt(sum('give'));{let d=0;for(const b of BIZ)for(const g of Object.values(supAgg(b.id)))d+=g.due;$('gSupD').textContent=fmt(r2(d))}{const a=sum('prof'),b=sum('profT');$('gProf').textContent=pf(a);$('gProfT').textContent=pf(b);$('gProf').className='num '+(a<0?'neg':'pos');$('gProfT').className='num '+(b<0?'neg':'pos')}
@@ -685,7 +701,7 @@ function renderItems(){
   if(!all.length){$('items').innerHTML='<div class="empty">अभी कोई आइटम नहीं।<br>“+ आइटम” से नाम, दाम और स्टॉक डालें।</div>';return}
   {const tk=all.filter(([,i])=>trk(i)).length,lw=all.filter(([,i])=>isLow(i)).length;$('stkInfo').innerHTML=tk?'📦 स्टॉक वाले आइटम: <b>'+tk+'</b> / '+all.length+(lw?' · <span class="neg">⚠️ कम स्टॉक: '+lw+'</span>':''):'📦 अभी किसी आइटम में स्टॉक नहीं डाला — “📦 स्टॉक भरें” दबाकर सब में एक साथ डालें।'}
   if(!list.length){$('items').innerHTML='<div class="empty">कोई आइटम नहीं मिला।</div>';return}
-  $('items').innerHTML=list.map(([id,i])=>'<button class="row" data-i="'+esc(id)+'"><span class="who"><b>'+esc(i.name)+(i.unit&&i.unit!=='pc'?' <small style="font-weight:500;color:var(--mute)">/ '+un(i)+'</small>':'')+'</b>'+(i.cost!=null&&i.cost!==''?(()=>{const m=r2(i.price-i.cost),pc=i.cost>0?Math.round(m/i.cost*100):0;return '<small>खरीद '+fmt(i.cost)+' · <span class="'+(m<0?'neg':'pos')+'">'+(m<0?'घाटा ':'मुनाफ़ा ')+fmt(Math.abs(m))+(i.cost>0?' ('+pc+'%)':'')+'</span></small>'})():'<small style="opacity:.7">खरीद दाम नहीं डाला</small>')+(trk(i)?stBadge(i):'<span class="stb none" data-stk="1">📦 स्टॉक नहीं डाला — डालें</span>')+((i.buys||[]).length?(()=>{const x=i.buys[i.buys.length-1];return '<small class="sup">🛒 आखिरी खरीद: '+qn(x.qty)+' '+un(i)+', '+esc(dShow(x.date))+'</small>'})():'')+(i.sup?'<small class="sup">🏪 '+esc(i.sup)+(i.supPh?'  📞 '+esc(i.supPh):'')+'</small>':'')+'</span><span class="amt"><b class="num">'+fmt(i.price)+'</b><small>बदलें</small></span><span class="dlc" role="button" tabindex="0" data-deli="'+esc(id)+'" aria-label="आइटम हटाएँ" title="आइटम हटाएँ">🗑</span></button>').join('');
+  $('items').innerHTML=list.map(([id,i])=>'<button class="row'+(trk(i)&&+i.stock<=0?' rOut':isLow(i)?' rLow':'')+'" data-i="'+esc(id)+'"><span class="who"><b>'+esc(i.name)+(i.unit&&i.unit!=='pc'?' <small style="font-weight:500;color:var(--mute)">/ '+un(i)+'</small>':'')+'</b>'+(i.cost!=null&&i.cost!==''?(()=>{const m=r2(i.price-i.cost),pc=i.cost>0?Math.round(m/i.cost*100):0;return '<small>खरीद '+fmt(i.cost)+' · <span class="'+(m<0?'neg':'pos')+'">'+(m<0?'घाटा ':'मुनाफ़ा ')+fmt(Math.abs(m))+(i.cost>0?' ('+pc+'%)':'')+'</span></small>'})():'<small style="opacity:.7">खरीद दाम नहीं डाला</small>')+(trk(i)?stBadge(i):'<span class="stb none" data-stk="1">📦 स्टॉक नहीं डाला — डालें</span>')+((i.buys||[]).length?(()=>{const x=i.buys[i.buys.length-1];return '<small class="sup">🛒 आखिरी खरीद: '+qn(x.qty)+' '+un(i)+', '+esc(dShow(x.date))+'</small>'})():'')+(i.sup?'<small class="sup">🏪 '+esc(i.sup)+(i.supPh?'  📞 '+esc(i.supPh):'')+'</small>':'')+'</span><span class="amt"><b class="num">'+fmt(i.price)+'</b><small>बदलें</small></span><span class="dlc" role="button" tabindex="0" data-deli="'+esc(id)+'" aria-label="आइटम हटाएँ" title="आइटम हटाएँ">🗑</span></button>').join('');
 }
 let discT='amt';
 function billCalc(sub){sub=r2(sub);const v=Math.max(0,+($('disc')&&$('disc').value)||0);let d=discT==='pct'?sub*Math.min(v,100)/100:v;d=r2(Math.min(Math.max(d,0),sub));return {sub,disc:d,total:r2(sub-d),pct:discT==='pct'?Math.min(v,100):0}}
@@ -746,36 +762,7 @@ const store={purchases:()=>P,customers:()=>C,entries:()=>E,items:()=>I,sales:()=
 async function save(col,id,obj){if(db)await db.collection('dk_'+col).doc(id).set(obj);else{store[col]()[id]=obj;renderAll()}scheduleSync()}
 async function remove(col,id){if(db)await db.collection('dk_'+col).doc(id).delete();else{delete store[col]()[id];renderAll()}scheduleSync()}
 
-/* ===== Google Sheet auto-sync (owner only) — रोज़ की रिपोर्ट इसी Sheet से बनती है ===== */
-const GS_ID='1bqVAOZHv1wed47ycu5chVawsVmSQMk_wEdS9T5pDnAI',GS_CID='686632372590-o33crhruvjtdqevnfh5g7sive005jn2i.apps.googleusercontent.com',GS_URI='https://bhartihisab-web.github.io/daksh-enterprises/';
-const gsTok=()=>{try{const t=JSON.parse(localStorage.getItem('dk_gstok')||'null');return t&&t.exp>Date.now()?t.t:null}catch{return null}};
-const gsSet=(t,w)=>{const el=document.getElementById('gsStat');if(el){el.textContent=t;el.style.color=w?'var(--redk)':'var(--grn)'}};
-(function(){const hs=location.hash.slice(1);if(!/(^|&)(access_token|error)=/.test(hs))return;const q=new URLSearchParams(hs);
-  let st=null;try{st=localStorage.getItem('dk_gsst')}catch{}if(!st||q.get('state')!==st)return;
-  try{localStorage.removeItem('dk_gsst')}catch{}history.replaceState(null,'',location.pathname+location.search);
-  if(q.get('access_token'))try{localStorage.setItem('dk_gstok',JSON.stringify({t:q.get('access_token'),exp:Date.now()+Math.max(60,(+q.get('expires_in')||3600)-120)*1000}))}catch{}})();
-function gsConnect(){const a=new Uint8Array(16);crypto.getRandomValues(a);const st=[...a].map(x=>x.toString(16).padStart(2,'0')).join('');try{localStorage.setItem('dk_gsst',st)}catch{}
-  const p={client_id:GS_CID,redirect_uri:GS_URI,response_type:'token',scope:'https://www.googleapis.com/auth/spreadsheets',state:st,include_granted_scopes:'true'};if(ME&&ME.email)p.login_hint=ME.email;
-  location.href='https://accounts.google.com/o/oauth2/v2/auth?'+new URLSearchParams(p)}
-let gsLast='',gsBusy=false,gsT=null;
-async function gsSync(force){
-  const box=document.getElementById('gsBox');if(box)box.style.display=ROLE==='owner'?'':'none';
-  if(ROLE!=='owner'||!db||loaded<4)return;const t=gsTok();
-  if(!t){gsSet('जुड़ा नहीं है — रोज़ रात की रिपोर्ट के लिए “Sheet में भेजें” दबाएँ',true);return}
-  if(gsBusy)return;const rows=sheetRows();const sig=JSON.stringify(rows);if(!force&&sig===gsLast)return;gsBusy=true;gsSet('Sheet में भेजा जा रहा है…');
-  const api='https://sheets.googleapis.com/v4/spreadsheets/'+GS_ID+'/values';
-  const call=async(u,b)=>{const r=await fetch(u,{method:'POST',headers:{Authorization:'Bearer '+t,'Content-Type':'application/json'},body:JSON.stringify(b)});
-    if(r.status===401){try{localStorage.removeItem('dk_gstok')}catch{}throw new Error('अनुमति खत्म — फिर से “Sheet में भेजें” दबाएँ')}
-    if(!r.ok){let m='HTTP '+r.status;try{m=(await r.json()).error.message||m}catch{}throw new Error(m)}return r.json()};
-  try{await call(api+':batchClear',{ranges:['Khata!A2:H','Bikri!A2:H','Items!A2:F']});
-    const d=[];if(rows.k.length)d.push({range:'Khata!A2:H'+(rows.k.length+1),values:rows.k});if(rows.s.length)d.push({range:'Bikri!A2:H'+(rows.s.length+1),values:rows.s});if(rows.i.length)d.push({range:'Items!A2:F'+(rows.i.length+1),values:rows.i});
-    if(d.length)await call(api+':batchUpdate',{valueInputOption:'USER_ENTERED',data:d});
-    gsLast=sig;gsSet('Sheet में सेव ✓ '+new Date().toLocaleTimeString('en-IN',{hour:'numeric',minute:'2-digit'}))}
-  catch(err){gsSet('Sheet में नहीं गया: '+(err&&err.message||'error'),true)}
-  gsBusy=false}
-function scheduleSync(){clearTimeout(gsT);gsT=setTimeout(()=>gsSync(false),4000)}
-setInterval(()=>gsSync(false),60000);setTimeout(()=>gsSync(false),8000);
-document.getElementById('gsNow').addEventListener('click',()=>{if(!gsTok())gsConnect();else gsSync(true)});
+function scheduleSync(){}
 /* ===== Bill printing: system print, Bluetooth thermal (ESC/POS), RawBT ===== */
 let prW='58';try{const w=localStorage.getItem('khata-prw');if(w)prW=w}catch{}
 let prSale=null,prId=null,btChar=null,btDev=null;
@@ -995,7 +982,7 @@ function fillSup(){const m={};for(const i of Object.values(I))if(i.sup)m[i.sup]=
 $('iS').addEventListener('change',()=>{const ph=(window.__supPh||{})[$('iS').value.trim()];if(ph&&!$('iSP').value)$('iSP').value=ph});
 function iMarg(){const p=parseFloat($('iP').value),c=parseFloat($('iC').value);if(isNaN(p)||isNaN(c)){$('iM').textContent='';return}const m=r2(p-c);$('iM').innerHTML='<span class="'+(m<0?'neg':'pos')+'">'+(m<0?'घाटा':'मुनाफ़ा')+' प्रति '+(UNIT[$('iU').value]||'पीस')+': '+fmt(Math.abs(m))+(c>0?' ('+Math.round(m/c*100)+'%)':'')+'</span>'}
 $('iP').addEventListener('input',iMarg);$('iU').addEventListener('change',iMarg);$('iC').addEventListener('input',iMarg);
-$('lowD').addEventListener('click',()=>{const b=$('lowD').dataset.b;if(!b)return;biz=b;try{localStorage.setItem('khata-biz',biz)}catch{}pushNav();renderAll();setTab('items');lowOnly=true;renderItems();scrollTo(0,0)});
+$('lowD').addEventListener('click',e=>{const g=e.target.closest('[data-lb]');const b=g?g.dataset.lb:$('lowD').dataset.b;if(!b)return;biz=b;try{localStorage.setItem('khata-biz',biz)}catch{}pushNav();renderAll();setTab('items');lowOnly=true;renderItems();scrollTo(0,0)});
 $('lowOnlyB').addEventListener('click',()=>{lowOnly=false;renderItems()});
 $('lowB').addEventListener('click',()=>{setTab('items');lowOnly=true;renderItems();$('items').scrollIntoView({behavior:'smooth'})});
 /* ===== purchases (khareed) ===== */
